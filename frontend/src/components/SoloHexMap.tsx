@@ -1,0 +1,688 @@
+import { useEffect, useRef, useState } from "react";
+import maplibregl from "maplibre-gl";
+import { MapboxOverlay } from "@deck.gl/mapbox";
+import { H3HexagonLayer } from "@deck.gl/geo-layers";
+import { ArcLayer, GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
+import { cellToBoundary } from "h3-js";
+import { Box, Droplets, Eye, Globe, Layers, Route, Scale, Sparkles, X } from "lucide-react";
+import { formatFloodBadge, formatPoiSource } from "../config/brand";
+import type {
+  AlternativeResponse,
+  AnchorPoint,
+  FloodFilterType,
+  HexCellSummary,
+  MapModeType,
+  NearbyAmenity,
+  RegionFilterType,
+} from "../types/terassolo";
+
+interface Props {
+  theme: "light" | "dark";
+  cells: HexCellSummary[];
+  topRecommendations: HexCellSummary[];
+  selectedCellId: string | null;
+  onSelectCell: (h3Id: string, shouldFly?: boolean) => void;
+  anchor: AnchorPoint | null;
+  floodFilter: FloodFilterType;
+  onChangeFloodFilter: (ff: FloodFilterType) => void;
+  regionFilter: RegionFilterType;
+  onChangeRegionFilter: (rf: RegionFilterType) => void;
+  extruded: boolean;
+  onToggleExtruded: () => void;
+  showPois: boolean;
+  onToggleShowPois: () => void;
+  nearbyAmenities: NearbyAmenity[];
+  alternative: AlternativeResponse | null;
+  boundaryGeoJson: Record<string, unknown> | null;
+  roadsGeoJson: Record<string, unknown> | null;
+  focusTarget: { lat: number; lon: number; ts: number } | null;
+  savedCount: number;
+  onOpenCompare: () => void;
+  onClearSaved: () => void;
+}
+
+const LIGHT_STYLE = "https://basemaps.cartocdn.com/gl/voyager-gl-style/style.json";
+const DARK_STYLE = "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json";
+
+const SATELLITE_STYLE: maplibregl.StyleSpecification = {
+  version: 8,
+  sources: {
+    "esri-satellite": {
+      type: "raster",
+      tiles: [
+        "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
+      ],
+      tileSize: 256,
+      maxzoom: 19,
+    },
+    "carto-labels": {
+      type: "raster",
+      tiles: [
+        "https://a.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png",
+        "https://b.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png",
+      ],
+      tileSize: 256,
+      maxzoom: 19,
+    },
+  },
+  layers: [
+    { id: "esri-satellite-layer", type: "raster", source: "esri-satellite" },
+    { id: "carto-labels-layer", type: "raster", source: "carto-labels" },
+  ],
+};
+
+function getActiveMapStyle(
+  theme: "light" | "dark",
+  basemap: "map" | "satellite"
+): string | maplibregl.StyleSpecification {
+  if (basemap === "satellite") return SATELLITE_STYLE;
+  return theme === "dark" ? DARK_STYLE : LIGHT_STYLE;
+}
+
+function buildFocusHexGeoJson(selectedId: string | null, targetId: string | null) {
+  const features: {
+    type: "Feature";
+    properties: { kind: "selected" | "target" };
+    geometry: { type: "Polygon"; coordinates: [number, number][][] };
+  }[] = [];
+
+  const addHex = (h3Id: string | null, kind: "selected" | "target") => {
+    if (!h3Id) return;
+    const ring = cellToBoundary(h3Id, true) as [number, number][];
+    if (ring.length === 0) return;
+    features.push({
+      type: "Feature",
+      properties: { kind },
+      geometry: { type: "Polygon", coordinates: [[...ring, ring[0]]] },
+    });
+  };
+
+  addHex(selectedId, "selected");
+  if (targetId && targetId !== selectedId) {
+    addHex(targetId, "target");
+  }
+  return { type: "FeatureCollection", features };
+}
+
+function fitToRgba(
+  cell: HexCellSummary,
+  isSelected: boolean,
+  isTarget: boolean,
+  isDark: boolean,
+  opacityPct: number
+): [number, number, number, number] {
+  const factor = Math.max(0, Math.min(100, opacityPct)) / 100;
+  const fillAlpha = Math.round(255 * factor);
+  const accentAlpha = factor === 0 ? 0 : Math.max(110, Math.round(245 * factor));
+  if (isTarget) return isDark ? [16, 185, 129, accentAlpha] : [5, 150, 105, accentAlpha];
+  if (isSelected) return isDark ? [45, 212, 191, accentAlpha] : [13, 148, 136, accentAlpha];
+  if (cell.flood_risk_level === "tinggi") {
+    return isDark ? [244, 63, 94, fillAlpha] : [225, 29, 72, fillAlpha];
+  }
+  if (cell.fit_score >= 70) {
+    return isDark ? [16, 185, 129, fillAlpha] : [5, 150, 105, fillAlpha];
+  }
+  if (cell.fit_score >= 52) {
+    return isDark ? [20, 184, 166, fillAlpha] : [15, 118, 110, fillAlpha];
+  }
+  return isDark ? [245, 158, 11, fillAlpha] : [217, 119, 6, fillAlpha];
+}
+
+function floodToRgba(
+  cell: HexCellSummary,
+  isSelected: boolean,
+  isDark: boolean,
+  opacityPct: number
+): [number, number, number, number] {
+  const factor = Math.max(0, Math.min(100, opacityPct)) / 100;
+  const fillAlpha = Math.round(255 * factor);
+  if (isSelected) return isDark ? [45, 212, 191, 240] : [13, 148, 136, 240];
+  if (cell.flood_risk_level === "tinggi") return isDark ? [244, 63, 94, fillAlpha] : [225, 29, 72, fillAlpha];
+  if (cell.flood_risk_level === "sedang") return isDark ? [245, 158, 11, fillAlpha] : [217, 119, 6, fillAlpha];
+  return [16, 185, 129, fillAlpha];
+}
+
+export function SoloHexMap({
+  theme,
+  cells,
+  topRecommendations,
+  selectedCellId,
+  onSelectCell,
+  anchor,
+  floodFilter,
+  onChangeFloodFilter,
+  regionFilter,
+  onChangeRegionFilter,
+  extruded,
+  onToggleExtruded,
+  showPois,
+  onToggleShowPois,
+  nearbyAmenities,
+  alternative,
+  boundaryGeoJson,
+  roadsGeoJson,
+  focusTarget,
+  savedCount,
+  onOpenCompare,
+  onClearSaved,
+}: Props) {
+  const containerRef = useRef<HTMLDivElement | null>(null);
+  const mapRef = useRef<maplibregl.Map | null>(null);
+  const overlayRef = useRef<MapboxOverlay | null>(null);
+  const lastStyleKeyRef = useRef<string>(`${theme}-map`);
+  const onSelectRef = useRef(onSelectCell);
+  onSelectRef.current = onSelectCell;
+
+  const [basemap, setBasemap] = useState<"map" | "satellite">("map");
+  const [mapMode, setMapMode] = useState<MapModeType>("fit");
+  const [showRoadCorridors, setShowRoadCorridors] = useState(false);
+  const [hexOpacity, setHexOpacity] = useState<number>(68);
+  const [hoverInfo, setHoverInfo] = useState<{
+    x: number;
+    y: number;
+    cell: HexCellSummary;
+  } | null>(null);
+  const [poiHoverInfo, setPoiHoverInfo] = useState<{
+    x: number;
+    y: number;
+    poi: NearbyAmenity;
+  } | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || mapRef.current) return;
+
+    const map = new maplibregl.Map({
+      container: containerRef.current,
+      style: getActiveMapStyle(theme, basemap),
+      center: [110.805, -7.565],
+      zoom: 11.9,
+      pitch: 42,
+      bearing: -10,
+      attributionControl: false,
+    });
+
+    map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+
+    const overlay = new MapboxOverlay({
+      interleaved: false,
+      layers: [],
+    });
+    map.addControl(overlay);
+
+    mapRef.current = map;
+    overlayRef.current = overlay;
+    lastStyleKeyRef.current = `${theme}-${basemap}`;
+
+    return () => {
+      map.remove();
+      mapRef.current = null;
+      overlayRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    const nextKey = `${theme}-${basemap}`;
+    if (!mapRef.current || lastStyleKeyRef.current === nextKey) return;
+    lastStyleKeyRef.current = nextKey;
+    mapRef.current.setStyle(getActiveMapStyle(theme, basemap));
+  }, [theme, basemap]);
+
+  useEffect(() => {
+    if (!focusTarget || !mapRef.current) return;
+    mapRef.current.flyTo({
+      center: [focusTarget.lon, focusTarget.lat],
+      zoom: 13.5,
+      pitch: 46,
+      duration: 850,
+    });
+  }, [focusTarget]);
+
+  useEffect(() => {
+    if (!overlayRef.current) return;
+    const isDark = theme === "dark";
+    const targetCellId = alternative && !alternative.is_already_optimal
+      ? alternative.recommended_shift.h3_id
+      : null;
+    const layers: unknown[] = [];
+
+    if (boundaryGeoJson) {
+      layers.push(
+        new GeoJsonLayer({
+          id: "surakarta-boundary-layer",
+          data: boundaryGeoJson as never,
+          pickable: false,
+          stroked: true,
+          filled: false,
+          getLineColor: isDark ? [45, 212, 191, 165] : [15, 118, 110, 190],
+          lineWidthMinPixels: 2,
+        })
+      );
+    }
+
+    const showExtruded = extruded && hexOpacity > 0 && mapMode !== "roads";
+    layers.push(
+      new H3HexagonLayer<HexCellSummary>({
+        id: "soloraya-h3-layer",
+        data: cells,
+        pickable: true,
+        wireframe: true,
+        filled: true,
+        extruded: showExtruded,
+        elevationScale: showExtruded ? 4.8 : 0,
+        getHexagon: (d) => d.h3_id,
+        getElevation: (d) => d.fit_score,
+        getFillColor: (d) => {
+          if (mapMode === "flood") {
+            return floodToRgba(d, d.h3_id === selectedCellId, isDark, hexOpacity);
+          }
+          if (mapMode === "roads") {
+            const alpha = Math.round(255 * (hexOpacity / 100));
+            if (d.h3_id === selectedCellId) return [13, 148, 136, 240];
+            if (d.road_access_score >= 65) return [16, 185, 129, alpha];
+            if (d.road_access_score >= 40) return [245, 158, 11, alpha];
+            return [148, 163, 184, Math.round(alpha * 0.65)];
+          }
+          return fitToRgba(d, d.h3_id === selectedCellId, d.h3_id === targetCellId, isDark, hexOpacity);
+        },
+        getLineColor: (d) => {
+          if (d.h3_id === selectedCellId) return isDark ? [45, 212, 191, 255] : [13, 148, 136, 255];
+          if (d.h3_id === targetCellId) return [16, 185, 129, 255];
+          return isDark ? [148, 163, 184, 55] : [71, 85, 105, 70];
+        },
+        lineWidthMinPixels: 1,
+        updateTriggers: {
+          getFillColor: [selectedCellId, targetCellId, isDark, hexOpacity, mapMode],
+          getLineColor: [selectedCellId, targetCellId, isDark],
+          getElevation: [extruded, hexOpacity > 0, mapMode],
+        },
+        onHover: (info) => {
+          if (info.object) {
+            setHoverInfo({ x: info.x, y: info.y, cell: info.object as HexCellSummary });
+          } else {
+            setHoverInfo(null);
+          }
+        },
+        onClick: (info) => {
+          if (info.object) {
+            onSelectRef.current((info.object as HexCellSummary).h3_id, false);
+          }
+        },
+      })
+    );
+
+    if (showRoadCorridors && roadsGeoJson) {
+      layers.push(
+        new GeoJsonLayer({
+          id: "official-roads-layer",
+          data: roadsGeoJson as never,
+          pickable: false,
+          stroked: true,
+          filled: false,
+          lineWidthUnits: "pixels",
+          getLineWidth: (f: { properties?: { tier?: string } }) =>
+            f.properties?.tier === "arteri" ? 3.2 : f.properties?.tier === "kolektor" ? 2.2 : 1.5,
+          getLineColor: (f: { properties?: { tier?: string } }) =>
+            f.properties?.tier === "arteri"
+              ? [217, 119, 6, 220]
+              : f.properties?.tier === "kolektor"
+              ? [2, 132, 199, 200]
+              : [100, 116, 139, 170],
+        })
+      );
+    }
+
+    if (selectedCellId || targetCellId) {
+      layers.push(
+        new GeoJsonLayer({
+          id: "selected-hex-boundary",
+          data: buildFocusHexGeoJson(selectedCellId, targetCellId) as never,
+          pickable: false,
+          stroked: true,
+          filled: false,
+          getLineColor: (f: { properties?: { kind?: string } }) =>
+            f.properties?.kind === "target" ? [5, 150, 105, 255] : [13, 148, 136, 255],
+          lineWidthMinPixels: 3,
+        })
+      );
+    }
+
+    if (anchor) {
+      layers.push(
+        new ScatterplotLayer<AnchorPoint>({
+          id: "anchor-point-pin",
+          data: [anchor],
+          pickable: false,
+          radiusMinPixels: 10,
+          radiusMaxPixels: 14,
+          getPosition: (d) => [d.lon, d.lat, 90],
+          getFillColor: [15, 118, 110, 255],
+          getLineColor: [255, 255, 255, 255],
+          stroked: true,
+          lineWidthMinPixels: 3,
+        })
+      );
+    }
+
+    if (showPois && nearbyAmenities.length > 0) {
+      layers.push(
+        new ScatterplotLayer<NearbyAmenity>({
+          id: "nearby-amenities-layer",
+          data: nearbyAmenities,
+          pickable: true,
+          radiusMinPixels: 5,
+          radiusMaxPixels: 9,
+          getPosition: (d) => [d.lon, d.lat, 40],
+          getFillColor: (d) =>
+            d.amenity_group === "health" || d.amenity_group === "education"
+              ? [13, 148, 136, 235]
+              : [217, 119, 6, 225],
+          getLineColor: isDark ? [15, 23, 42, 255] : [255, 255, 255, 255],
+          stroked: true,
+          lineWidthMinPixels: 1.5,
+          onHover: (info) => {
+            if (info.object) {
+              setHoverInfo(null);
+              setPoiHoverInfo({ x: info.x, y: info.y, poi: info.object as NearbyAmenity });
+            } else {
+              setPoiHoverInfo(null);
+            }
+          },
+        })
+      );
+    }
+
+    if (alternative && !alternative.is_already_optimal) {
+      layers.push(
+        new ArcLayer<AlternativeResponse>({
+          id: "alternative-arc-layer",
+          data: [alternative],
+          pickable: false,
+          getWidth: 4.5,
+          getHeight: 0.4,
+          getSourcePosition: (d) => [d.origin.lon, d.origin.lat, 35],
+          getTargetPosition: (d) => [d.recommended_shift.lon, d.recommended_shift.lat, 45],
+          getSourceColor: [225, 29, 72, 240],
+          getTargetColor: [5, 150, 105, 240],
+        })
+      );
+    }
+
+    overlayRef.current.setProps({ layers: layers as never });
+  }, [
+    cells,
+    selectedCellId,
+    theme,
+    extruded,
+    showPois,
+    nearbyAmenities,
+    alternative,
+    boundaryGeoJson,
+    roadsGeoJson,
+    showRoadCorridors,
+    basemap,
+    mapMode,
+    hexOpacity,
+    anchor,
+  ]);
+
+  const mapWidth = containerRef.current?.clientWidth ?? 900;
+  const mapHeight = containerRef.current?.clientHeight ?? 650;
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-stone-100 dark:bg-slate-950">
+      <div ref={containerRef} className="h-full w-full" />
+
+      {/* Top-Left Map Controls */}
+      <div className="pointer-events-auto absolute left-3 top-3 z-10 flex max-w-[calc(100%-24px)] flex-wrap items-center gap-1.5">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          {[
+            { value: "all" as RegionFilterType, label: "Solo Raya" },
+            { value: "kota" as RegionFilterType, label: "Kota Solo" },
+            { value: "penyangga" as RegionFilterType, label: "Penyangga" },
+          ].map((r) => (
+            <button
+              key={r.value}
+              type="button"
+              onClick={() => onChangeRegionFilter(r.value)}
+              className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
+                regionFilter === r.value
+                  ? "bg-teal-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          {[
+            { value: "all" as FloodFilterType, label: "Semua Area" },
+            { value: "aman" as FloodFilterType, label: "Aman Banjir" },
+          ].map((f) => (
+            <button
+              key={f.value}
+              type="button"
+              onClick={() => onChangeFloodFilter(f.value)}
+              className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
+                floodFilter === f.value
+                  ? "bg-emerald-600 text-white"
+                  : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
+              }`}
+            >
+              {f.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <button
+            type="button"
+            onClick={() => setMapMode("fit")}
+            className={`min-h-[30px] rounded-lg px-2 text-[11px] font-bold transition ${
+              mapMode === "fit"
+                ? "bg-slate-900 text-white dark:bg-teal-500"
+                : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            Skor Cocok
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapMode("flood")}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition ${
+              mapMode === "flood"
+                ? "bg-rose-600 text-white"
+                : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            <Droplets className="h-3 w-3" />
+            <span>Banjir</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setMapMode("roads")}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition ${
+              mapMode === "roads"
+                ? "bg-amber-600 text-white"
+                : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            <Route className="h-3 w-3" />
+            <span>Jalan</span>
+          </button>
+        </div>
+
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <button
+            type="button"
+            onClick={onToggleExtruded}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold ${
+              extruded ? "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300" : "text-slate-500"
+            }`}
+          >
+            <Box className="h-3 w-3" />
+            <span>3D</span>
+          </button>
+          <button
+            type="button"
+            onClick={onToggleShowPois}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold ${
+              showPois ? "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300" : "text-slate-500"
+            }`}
+          >
+            <Eye className="h-3 w-3" />
+            <span>Fasilitas</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowRoadCorridors((v) => !v)}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold ${
+              showRoadCorridors ? "bg-amber-50 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" : "text-slate-500"
+            }`}
+          >
+            <Layers className="h-3 w-3" />
+            <span>Koridor</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setBasemap((b) => (b === "map" ? "satellite" : "map"))}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold ${
+              basemap === "satellite" ? "bg-slate-900 text-white" : "text-slate-600 dark:text-slate-300"
+            }`}
+          >
+            <Globe className="h-3 w-3" />
+            <span>{basemap === "satellite" ? "Satelit" : "Peta"}</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Bottom-Left Legend + Quick Top Pick */}
+      <div className="pointer-events-auto absolute bottom-3 left-3 z-10 flex flex-col gap-2">
+        {!selectedCellId && topRecommendations.length > 0 && (
+          <div className="flex md:hidden items-center gap-2 rounded-xl border border-teal-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-md dark:border-teal-500/30 dark:bg-slate-900/95">
+            <Sparkles className="h-4 w-4 text-teal-600" />
+            <button
+              type="button"
+              onClick={() => onSelectCell(topRecommendations[0].h3_id, true)}
+              className="text-left text-xs font-bold text-slate-900 dark:text-white"
+            >
+              Buka #1: {topRecommendations[0].zone_name} ({topRecommendations[0].fit_score.toFixed(0)})
+            </button>
+          </div>
+        )}
+
+        <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-[11px] shadow-md backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+          <div className="flex flex-wrap items-center gap-3 font-semibold text-slate-700 dark:text-slate-300">
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+              Sangat Cocok (&ge;70)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
+              Cocok (52–69)
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+              Moderat
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
+              Rawan Banjir Tinggi
+            </span>
+          </div>
+          <div className="mt-1.5 flex items-center gap-2 text-[10px] text-slate-500">
+            <span>Transparansi</span>
+            <input
+              type="range"
+              min={15}
+              max={95}
+              value={hexOpacity}
+              onChange={(e) => setHexOpacity(Number(e.target.value))}
+              aria-label="Transparansi warna peta"
+              className="h-1.5 w-24 accent-teal-600"
+            />
+            <span className="tabular-nums">{hexOpacity}%</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom-Center Floating Compare Tray */}
+      {savedCount > 0 && (
+        <div className="pointer-events-auto absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2 rounded-2xl border border-slate-200 bg-white px-3.5 py-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+          <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
+            {savedCount}/3 lokasi disimpan
+          </span>
+          <button
+            type="button"
+            onClick={onOpenCompare}
+            className="flex min-h-[32px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1 text-xs font-bold text-white hover:bg-teal-500"
+          >
+            <Scale className="h-3.5 w-3.5" />
+            <span>Bandingkan</span>
+          </button>
+          <button
+            type="button"
+            onClick={onClearSaved}
+            aria-label="Hapus semua simpanan"
+            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
+      {/* Hover Tooltip */}
+      {hoverInfo && (
+        <div
+          className="pointer-events-none absolute z-30 w-60 rounded-xl border border-slate-200 bg-white/95 p-2.5 text-xs shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95"
+          style={{
+            left: Math.min(Math.max(12, hoverInfo.x + 14), mapWidth - 252),
+            top: Math.min(Math.max(12, hoverInfo.y + 14), mapHeight - 135),
+          }}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <div>
+              <div className="font-extrabold text-slate-900 dark:text-white">
+                {hoverInfo.cell.zone_name}
+              </div>
+              <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                {hoverInfo.cell.kelurahan_name ? `${hoverInfo.cell.kelurahan_name}, ` : ""}
+                {hoverInfo.cell.kabupaten_kota}
+              </div>
+            </div>
+            <span className="rounded-md bg-teal-50 px-1.5 py-0.5 text-xs font-extrabold tabular-nums text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
+              {hoverInfo.cell.fit_score.toFixed(0)}
+            </span>
+          </div>
+          <div className="mt-1.5 text-[10px] font-semibold text-slate-700 dark:text-slate-300">
+            {hoverInfo.cell.archetype_label}
+          </div>
+          <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
+            <span className="tabular-nums">
+              {hoverInfo.cell.anchor_distance_km.toFixed(1)} km (~{hoverInfo.cell.est_commute_min.toFixed(0)} mnt)
+            </span>
+            <span>{formatFloodBadge(hoverInfo.cell.flood_risk_level).label}</span>
+          </div>
+        </div>
+      )}
+
+      {poiHoverInfo && (
+        <div
+          className="pointer-events-none absolute z-30 max-w-[220px] rounded-xl border border-slate-200 bg-white/95 p-2 text-[11px] shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95"
+          style={{
+            left: Math.min(Math.max(12, poiHoverInfo.x + 12), mapWidth - 230),
+            top: Math.min(Math.max(12, poiHoverInfo.y + 12), mapHeight - 80),
+          }}
+        >
+          <div className="truncate font-bold text-slate-900 dark:text-white">
+            {poiHoverInfo.poi.name}
+          </div>
+          <div className="text-[10px] text-slate-500">
+            {poiHoverInfo.poi.distance_m.toFixed(0)} m · {formatPoiSource(poiHoverInfo.poi.source)}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
