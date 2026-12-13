@@ -43,7 +43,15 @@ def test_kmeans_archetypes_and_auxiliary_tables():
     anchors = con.execute("SELECT COUNT(*) FROM anchor_presets").fetchone()[0]
     bottlenecks = con.execute("SELECT COUNT(*) FROM bottleneck_points").fetchone()[0]
     pois = con.execute("SELECT COUNT(*) FROM poi_entities").fetchone()[0]
+    orphan_anchors = con.execute(
+        "SELECT COUNT(*) FROM anchor_presets a LEFT JOIN h3_cells c ON a.h3_id = c.h3_id WHERE c.h3_id IS NULL"
+    ).fetchone()[0]
+    orphan_pois = con.execute(
+        "SELECT COUNT(*) FROM poi_entities p LEFT JOIN h3_cells c ON p.h3_id = c.h3_id WHERE c.h3_id IS NULL"
+    ).fetchone()[0]
     assert anchors >= 8
     assert bottlenecks >= 5
     assert pois >= 15000
+    assert orphan_anchors == 0, f"Found {orphan_anchors} anchor_presets pointing outside h3_cells"
+    assert orphan_pois == 0, f"Found {orphan_pois} poi_entities pointing outside h3_cells"
     con.close()

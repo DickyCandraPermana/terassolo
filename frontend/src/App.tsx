@@ -256,13 +256,21 @@ export function App() {
   const handleSelectSearchResult = useCallback(
     (item: SearchResultItem) => {
       setFocusTarget({ lat: item.lat, lon: item.lon, ts: Date.now() });
-      void handleSelectCell(item.h3_id, true, selectedProfile, {
-        label: item.label,
-        sublabel: item.sublabel,
-        lat: item.lat,
-        lon: item.lon,
-        h3_id: item.h3_id,
-      });
+      if (item.kind === "zone") {
+        void handleSelectCell(item.h3_id, true, selectedProfile, {
+          label: item.label,
+          sublabel: item.sublabel,
+          lat: item.lat,
+          lon: item.lon,
+          h3_id: item.h3_id,
+        });
+      } else {
+        inspectAbortRef.current?.abort();
+        setSelectedCellId(null);
+        setInspection(null);
+        setAlternative(null);
+        setLoadingInspect(false);
+      }
     },
     [handleSelectCell, selectedProfile]
   );

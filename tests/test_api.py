@@ -24,7 +24,13 @@ def test_health_profiles_methodology_and_anchors():
 
     ra = client.get("/api/v1/anchors")
     assert ra.status_code == 200
-    assert len(ra.json()) >= 8
+    presets = ra.json()
+    assert len(presets) >= 8
+    for preset in presets:
+        ri = client.get(
+            f"/api/v1/inspect/{preset['h3_id']}?profile=keluarga_muda&anchor_lat={preset['lat']}&anchor_lon={preset['lon']}"
+        )
+        assert ri.status_code == 200, f"Preset {preset['id']} ({preset['h3_id']}) failed inspect"
 
 
 def test_search_and_hexgrid_dynamic_anchor():

@@ -1442,8 +1442,19 @@ def build_store() -> None:
     df_bn = pd.DataFrame(
         BOTTLENECK_POINTS, columns=["id", "name", "kind", "lat", "lon", "note"]
     )
+    active_h3_set = set(cells["h3_id"])
+    cell_latlon_rows = list(zip(cells["h3_id"], cells["lat"], cells["lon"]))
+
     anchor_rows = []
     for aid, alabel, asub, acat, ala, alo in CURATED_ANCHOR_PRESETS:
+        raw_h3 = h3.latlng_to_cell(ala, alo, H3_RES)
+        if raw_h3 in active_h3_set:
+            snap_h3 = raw_h3
+        else:
+            snap_h3 = min(
+                cell_latlon_rows,
+                key=lambda row: _haversine_m(ala, alo, float(row[1]), float(row[2])),
+            )[0]
         anchor_rows.append(
             {
                 "id": aid,
@@ -1452,12 +1463,11 @@ def build_store() -> None:
                 "category": acat,
                 "lat": ala,
                 "lon": alo,
-                "h3_id": h3.latlng_to_cell(ala, alo, H3_RES),
+                "h3_id": snap_h3,
             }
         )
     df_anchors = pd.DataFrame(anchor_rows)
 
-    active_h3_set = set(cells["h3_id"])
     df_places_active = df_places[df_places["h3_id"].isin(active_h3_set)].copy()
     poi_cols = [
         "id",
