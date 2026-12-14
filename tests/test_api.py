@@ -80,3 +80,66 @@ def test_inspect_additive_factor_invariant_and_alternatives():
     assert ralt.status_code == 200
     alt = ralt.json()
     assert alt["recommended_shift"]["fit_score"] >= alt["origin"]["fit_score"] - 0.1
+
+
+def test_soloraya_roads_endpoint():
+    r = client.get("/api/v1/roads?tier=major")
+    assert r.status_code == 200
+    data = r.json()
+    assert data["count"] >= 1000
+    features = data["geojson"]["features"]
+    assert len(features) == data["count"]
+    sources = {f["properties"].get("source") for f in features}
+    assert "pemkot_surakarta" in sources
+    assert "osm_soloraya" in sources
+
+
+def test_multi_anchor_scoring_and_validation():
+    import json
+
+    two_anchors = [
+        {"label": "UNS Kentingan", "lat": -7.5588, "lon": 110.8565},
+        {"label": "Tugu Kartasura", "lat": -7.5553, "lon": 110.7410},
+    ]
+    rg = client.get(
+        "/api/v1/hexgrid",
+        params={"profile": "pekerja_muda", "anchors": json.dumps(two_anchors)},
+    )
+    assert rg.status_code == 200
+    grid = rg.json()
+    assert len(grid["anchors"]) == 2
+    assert len(grid["top_recommendations"]) == 5
+    top_lon = grid["top_recommendations"][0]["lon"]
+    assert 110.75 < top_lon < 110.85, f"Expected balanced midpoint between anchors, got lon={top_lon}"
+
+    sample_id = grid["top_recommendations"][0]["h3_id"]
+    ri = client.get(
+        f"/api/v1/inspect/{sample_id}",
+        params={"profile": "keluarga_muda", "anchors": json.dumps(two_anchors)},
+    )
+    assert ri.status_code == 200
+    insp = ri.json()
+    assert len(insp["anchor_distances"]) == 2
+    contrib_sum = sum(c["contribution"] for c in insp["factor_contributions"])
+    assert abs(insp["base_score"] + contrib_sum - insp["fit_score"]) <= 0.25
+
+    ralt = client.post(
+        "/api/v1/alternatives",
+        json={
+            "h3_id": sample_id,
+            "profile": "keluarga_muda",
+            "anchors": two_anchors,
+            "max_shift_meters": 1500,
+        },
+    )
+    assert ralt.status_code == 200
+
+    too_many = two_anchors * 3  # 6 anchors > max 4
+    r_bad = client.get(
+        "/api/v1/hexgrid",
+        params={"profile": "keluarga_muda", "anchors": json.dumps(too_many)},
+    )
+    assert r_bad.status_code == 422
+
+    r_malformed = client.get("/api/v1/hexgrid?anchors={not-json")
+    assert r_malformed.status_code == 422

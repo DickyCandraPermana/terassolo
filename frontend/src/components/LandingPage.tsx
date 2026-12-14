@@ -14,8 +14,17 @@ import {
   Search,
   ShieldCheck,
   Sun,
+  X,
 } from "lucide-react";
-import { BRAND, formatFloodBadge, formatIdNumber, PROFILE_UI } from "../config/brand";
+import {
+  ANCHOR_BADGE_BG,
+  BRAND,
+  formatFloodBadge,
+  formatIdNumber,
+  isSameAnchor,
+  MAX_ANCHORS,
+  PROFILE_UI,
+} from "../config/brand";
 import { fetchAnchors, fetchHealth, fetchHexgrid, searchLocations } from "../lib/api";
 import type {
   AnchorPoint,
@@ -32,7 +41,7 @@ interface Props {
   onOpenWorkspace: (opts?: {
     profile?: ProfileType;
     h3Id?: string;
-    anchor?: AnchorPoint | null;
+    anchors?: AnchorPoint[];
   }) => void;
   onOpenMethodology: () => void;
 }
@@ -46,7 +55,7 @@ const PROFILE_ICONS: Record<ProfileType, typeof Home> = {
 const FAQ_ITEMS: { q: string; a: string }[] = [
   {
     q: "Bagaimana jika saya belum hafal nama kecamatan atau wilayah di Solo?",
-    a: "Kamu cukup memilih profil kebutuhanmu lalu menetapkan satu titik tujuan pasti, misalnya kantor baru, kampus UNS atau UMS, Stasiun Balapan, maupun Bandara Adi Soemarmo. Peta langsung menyusun zona paling pas di sekitar titik itu.",
+    a: "Cukup pilih profilmu lalu pasang satu sampai empat titik tujuan harian, misalnya tempat kerja kamu, tempat kerja pasangan, kampus UNS, Stasiun Balapan, atau Bandara Adi Soemarmo. Peta langsung menyusun zona terbaik di antara titik itu.",
   },
   {
     q: "Apakah cakupannya hanya di dalam Kota Surakarta?",
@@ -76,7 +85,7 @@ export function LandingPage({
   const [showcaseProfile, setShowcaseProfile] = useState<ProfileType>("keluarga_muda");
   const [health, setHealth] = useState<HealthResponse | null>(null);
   const [presets, setPresets] = useState<AnchorPreset[]>([]);
-  const [selectedAnchor, setSelectedAnchor] = useState<AnchorPoint | null>(null);
+  const [selectedAnchors, setSelectedAnchors] = useState<AnchorPoint[]>([]);
 
   const [query, setQuery] = useState("");
   const [searchResults, setSearchResults] = useState<SearchResultItem[]>([]);
@@ -102,13 +111,15 @@ export function LandingPage({
       .then((list) => {
         setPresets(list);
         if (list.length > 0) {
-          setSelectedAnchor({
-            label: list[0].label,
-            sublabel: list[0].sublabel,
-            lat: list[0].lat,
-            lon: list[0].lon,
-            h3_id: list[0].h3_id,
-          });
+          setSelectedAnchors([
+            {
+              label: list[0].label,
+              sublabel: list[0].sublabel,
+              lat: list[0].lat,
+              lon: list[0].lon,
+              h3_id: list[0].h3_id,
+            },
+          ]);
         }
       })
       .catch(() => {});
@@ -143,11 +154,38 @@ export function LandingPage({
     };
   }, [query]);
 
+  const addSelectedAnchor = useCallback((next: AnchorPoint) => {
+    setSelectedAnchors((prev) => {
+      if (prev.length >= MAX_ANCHORS || prev.some((a) => isSameAnchor(a, next))) {
+        return prev;
+      }
+      return [...prev, next];
+    });
+  }, []);
+
+  const togglePresetAnchor = useCallback((preset: AnchorPreset) => {
+    const pt: AnchorPoint = {
+      label: preset.label,
+      sublabel: preset.sublabel,
+      lat: preset.lat,
+      lon: preset.lon,
+      h3_id: preset.h3_id,
+    };
+    setSelectedAnchors((prev) => {
+      const existsIdx = prev.findIndex((a) => isSameAnchor(a, pt));
+      if (existsIdx >= 0) {
+        return prev.filter((_, i) => i !== existsIdx);
+      }
+      if (prev.length >= MAX_ANCHORS) return prev;
+      return [...prev, pt];
+    });
+  }, []);
+
   const loadHeroPreview = useCallback(
     (signal?: AbortSignal) => {
       setLoadingHero(true);
       setHeroError(null);
-      fetchHexgrid(heroProfile, selectedAnchor, "all", "all", signal)
+      fetchHexgrid(heroProfile, selectedAnchors, "all", "all", signal)
         .then((res) => {
           setHeroTop(res.top_recommendations);
           setHeroAll(res.cells);
@@ -161,14 +199,14 @@ export function LandingPage({
           if (!signal?.aborted) setLoadingHero(false);
         });
     },
-    [heroProfile, selectedAnchor]
+    [heroProfile, selectedAnchors]
   );
 
   const loadShowcase = useCallback(
     (signal?: AbortSignal) => {
       setLoadingShowcase(true);
       setShowcaseError(null);
-      fetchHexgrid(showcaseProfile, selectedAnchor, "all", "all", signal)
+      fetchHexgrid(showcaseProfile, selectedAnchors, "all", "all", signal)
         .then((res) => {
           setShowcaseTop(res.top_recommendations);
           setShowcaseAll(res.cells);
@@ -182,7 +220,7 @@ export function LandingPage({
           if (!signal?.aborted) setLoadingShowcase(false);
         });
     },
-    [showcaseProfile, selectedAnchor]
+    [showcaseProfile, selectedAnchors]
   );
 
   useEffect(() => {
@@ -215,7 +253,7 @@ export function LandingPage({
     e.preventDefault();
     onOpenWorkspace({
       profile: heroProfile,
-      anchor: selectedAnchor,
+      anchors: selectedAnchors,
       h3Id: heroPair.best?.h3_id,
     });
   };
@@ -265,7 +303,7 @@ export function LandingPage({
             </button>
             <button
               type="button"
-              onClick={() => onOpenWorkspace({ profile: heroProfile, anchor: selectedAnchor })}
+              onClick={() => onOpenWorkspace({ profile: heroProfile, anchors: selectedAnchors })}
               className="flex min-h-[44px] md:min-h-[38px] items-center rounded-xl bg-teal-600 px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:bg-teal-500"
             >
               Buka Peta Solo Raya
@@ -324,8 +362,39 @@ export function LandingPage({
                 htmlFor="hero-anchor-input"
                 className="mt-4 block text-xs font-bold text-slate-900 dark:text-white"
               >
-                2. Di mana titik tujuan utamamu (kantor, kampus, atau stasiun)?
+                2. Di mana titik tujuan harianmu? (bisa pilih sampai {MAX_ANCHORS} titik)
               </label>
+
+              {selectedAnchors.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {selectedAnchors.map((anc, idx) => (
+                    <span
+                      key={`${anc.label}-${anc.lat}-${anc.lon}`}
+                      className="inline-flex min-h-[32px] items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50/70 pl-1.5 pr-2 py-0.5 text-[11px] font-semibold text-teal-900 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-200"
+                    >
+                      <span
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-extrabold text-white ${
+                          ANCHOR_BADGE_BG[idx % ANCHOR_BADGE_BG.length]
+                        }`}
+                      >
+                        {idx + 1}
+                      </span>
+                      <span className="max-w-[190px] truncate">{anc.label}</span>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setSelectedAnchors((prev) => prev.filter((_, i) => i !== idx))
+                        }
+                        aria-label={`Hapus titik tujuan ${anc.label}`}
+                        className="rounded-full p-0.5 text-teal-700 hover:bg-teal-200/70 dark:text-teal-200 dark:hover:bg-teal-500/30"
+                      >
+                        <X className="h-3 w-3" aria-hidden="true" />
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+
               <div ref={searchWrapRef} className="relative mt-2">
                 <Search
                   className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -341,75 +410,84 @@ export function LandingPage({
                     setDropdownOpen(true);
                   }}
                   placeholder={
-                    selectedAnchor
-                      ? `Dipilih: ${selectedAnchor.label} (ketik untuk ubah...)`
+                    selectedAnchors.length >= MAX_ANCHORS
+                      ? `Sudah ${MAX_ANCHORS} titik tujuan (hapus salah satu untuk ganti)`
+                      : selectedAnchors.length > 0
+                      ? `Tambah titik tujuan lagi (${selectedAnchors.length}/${MAX_ANCHORS})...`
                       : "Cari UNS, UMS, Solo Balapan, Solo Baru, Kartasura..."
                   }
                   className="min-h-[44px] w-full rounded-xl border border-slate-200 bg-stone-50 pl-9 pr-3 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-950 dark:text-white dark:placeholder:text-slate-400"
                 />
                 {dropdownOpen && searchResults.length > 0 && (
                   <div className="absolute left-0 right-0 z-30 mt-1 max-h-56 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-                    {searchResults.map((item) => (
-                      <button
-                        key={`${item.kind}-${item.h3_id}-${item.label}`}
-                        type="button"
-                        onClick={() => {
-                          setSelectedAnchor({
-                            label: item.label,
-                            sublabel: item.sublabel,
-                            lat: item.lat,
-                            lon: item.lon,
-                            h3_id: item.h3_id,
-                          });
-                          setQuery("");
-                          setDropdownOpen(false);
-                        }}
-                        className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-teal-50 dark:hover:bg-slate-800"
-                      >
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold text-slate-900 dark:text-white">
-                            {item.label}
+                    {searchResults.map((item) => {
+                      const full = selectedAnchors.length >= MAX_ANCHORS;
+                      return (
+                        <button
+                          key={`${item.kind}-${item.h3_id}-${item.label}`}
+                          type="button"
+                          disabled={full}
+                          onClick={() => {
+                            addSelectedAnchor({
+                              label: item.label,
+                              sublabel: item.sublabel,
+                              lat: item.lat,
+                              lon: item.lon,
+                              h3_id: item.h3_id,
+                            });
+                            setQuery("");
+                            setDropdownOpen(false);
+                          }}
+                          className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-teal-50 disabled:cursor-not-allowed disabled:opacity-50 dark:hover:bg-slate-800"
+                        >
+                          <div className="min-w-0">
+                            <div className="truncate font-semibold text-slate-900 dark:text-white">
+                              {item.label}
+                            </div>
+                            <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+                              {item.sublabel}
+                            </div>
                           </div>
-                          <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
-                            {item.sublabel}
-                          </div>
-                        </div>
-                        <span className="shrink-0 text-[10px] font-bold text-teal-700 dark:text-teal-300">
-                          Pilih
-                        </span>
-                      </button>
-                    ))}
+                          <span className="shrink-0 text-[10px] font-bold text-teal-700 dark:text-teal-300">
+                            {full ? "Maks. 4" : "+ Tambah"}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
               </div>
 
               {presets.length > 0 && (
-                <div className="mt-2.5 flex flex-wrap gap-1.5">
-                  {presets.slice(0, 6).map((p) => {
-                    const active = selectedAnchor?.label === p.label;
-                    return (
-                      <button
-                        key={p.id}
-                        type="button"
-                        onClick={() =>
-                          setSelectedAnchor({
-                            label: p.label,
-                            sublabel: p.sublabel,
-                            lat: p.lat,
-                            lon: p.lon,
-                            h3_id: p.h3_id,
-                          })
-                        }
-                        className={`min-h-[34px] rounded-full px-3 py-1 text-[11px] font-semibold transition ${
-                          active
-                            ? "bg-teal-600 text-white"
-                            : "bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300"
-                        }`}
-                      >
-                        {p.label.split("(")[0].trim()}
-                      </button>
-                    );
-                  })}
+                <div className="mt-2.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    {presets.slice(0, 6).map((p) => {
+                      const activeIdx = selectedAnchors.findIndex((a) =>
+                        isSameAnchor(a, { label: p.label, lat: p.lat, lon: p.lon })
+                      );
+                      const active = activeIdx >= 0;
+                      const full = !active && selectedAnchors.length >= MAX_ANCHORS;
+                      return (
+                        <button
+                          key={p.id}
+                          type="button"
+                          disabled={full}
+                          onClick={() => togglePresetAnchor(p)}
+                          className={`min-h-[34px] rounded-full px-3 py-1 text-[11px] font-semibold transition disabled:opacity-45 ${
+                            active
+                              ? "bg-teal-600 text-white"
+                              : "bg-stone-100 text-slate-700 hover:bg-stone-200 dark:bg-slate-800 dark:text-slate-300"
+                          }`}
+                        >
+                          {active ? `${activeIdx + 1}. ` : "+ "}
+                          {p.label.split("(")[0].trim()}
+                        </button>
+                      );
+                    })}
+                  </div>
+                  <p className="mt-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+                    Pilih lebih dari satu titik jika kamu dan pasangan beraktivitas di lokasi berbeda.
+                  </p>
                 </div>
               )}
 
@@ -441,8 +519,12 @@ export function LandingPage({
                 </span>
               </div>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-                {selectedAnchor
-                  ? `Patokan tujuan: ${selectedAnchor.label}`
+                {selectedAnchors.length > 1
+                  ? `Titik seimbang untuk ${selectedAnchors.length} tujuan: ${selectedAnchors
+                      .map((a) => a.label.split("(")[0].trim())
+                      .join(" + ")}`
+                  : selectedAnchors.length === 1
+                  ? `Patokan tujuan: ${selectedAnchors[0].label}`
                   : "Patokan tujuan: Pusat Kota Solo"}
               </p>
 
@@ -478,6 +560,7 @@ export function LandingPage({
                     </div>
                     <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
                       {formatFloodBadge(heroPair.risky.flood_risk_level).label} ·{" "}
+                      {selectedAnchors.length > 1 ? "Rata-rata " : ""}
                       {formatIdNumber(heroPair.risky.anchor_distance_km)} km ke tujuan
                     </div>
                   </div>
@@ -496,6 +579,7 @@ export function LandingPage({
                     </div>
                     <div className="mt-1 text-[11px] text-slate-600 dark:text-slate-300">
                       {heroPair.best.archetype_label} ·{" "}
+                      {selectedAnchors.length > 1 ? "Rata-rata " : ""}
                       {formatIdNumber(heroPair.best.anchor_distance_km)} km (~
                       {heroPair.best.est_commute_min.toFixed(0)} mnt) · Biaya{" "}
                       {heroPair.best.cost_tier}
@@ -505,7 +589,7 @@ export function LandingPage({
                       onClick={() =>
                         onOpenWorkspace({
                           profile: heroProfile,
-                          anchor: selectedAnchor,
+                          anchors: selectedAnchors,
                           h3Id: heroPair.best?.h3_id,
                         })
                       }
@@ -666,7 +750,7 @@ export function LandingPage({
                     onClick={() =>
                       onOpenWorkspace({
                         profile: showcaseProfile,
-                        anchor: selectedAnchor,
+                        anchors: selectedAnchors,
                         h3Id: rec.h3_id,
                       })
                     }

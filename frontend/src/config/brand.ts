@@ -5,6 +5,22 @@ import type {
   ProfileType,
 } from "../types/terassolo";
 
+export const MAX_ANCHORS = 4;
+
+export const ANCHOR_COLORS: [number, number, number][] = [
+  [15, 118, 110], // Teal
+  [217, 119, 6],  // Amber
+  [79, 70, 229],  // Indigo
+  [225, 29, 72],  // Rose
+];
+
+export const ANCHOR_BADGE_BG = [
+  "bg-teal-600",
+  "bg-amber-600",
+  "bg-indigo-600",
+  "bg-rose-600",
+] as const;
+
 export const BRAND = {
   name: "TerasSolo",
   nameNote: "Nama sementara",
@@ -60,6 +76,18 @@ export function formatCostHint(tier: string): {
   return { hint: "Area pinggiran atau penyangga (lebih terjangkau)", tone: "emerald" };
 }
 
+export function formatRoadSource(source?: string): string {
+  if (source === "pemkot_surakarta") return "Pemkot Surakarta";
+  if (source === "osm_soloraya") return "OpenStreetMap Solo Raya";
+  return source || "Data Jaringan Jalan";
+}
+
+export function formatRoadTier(tier?: string): string {
+  if (tier === "arteri") return "Jalan Utama / Arteri";
+  if (tier === "kolektor") return "Jalan Penghubung / Kolektor";
+  return "Jalan Lingkungan / Lokal";
+}
+
 export function formatPoiSource(source: string): string {
   if (source === "overture") return "Overture Maps";
   if (source === "foursquare_os") return "Foursquare OS";
@@ -101,9 +129,15 @@ export function buildPropertyLookupUrls(insp: InspectResponse): {
   };
 }
 
+export function isSameAnchor(a: AnchorPoint, b: AnchorPoint): boolean {
+  const dLat = Math.abs(a.lat - b.lat);
+  const dLon = Math.abs(a.lon - b.lon);
+  return a.label.trim().toLowerCase() === b.label.trim().toLowerCase() || (dLat < 0.0005 && dLon < 0.0005);
+}
+
 export function buildSingleWhatsappSummary(
   insp: InspectResponse,
-  anchor?: AnchorPoint | null,
+  anchors: AnchorPoint[] = [],
   alt?: AlternativeResponse | null
 ): string {
   const profLabel = PROFILE_UI[insp.profile].label;
@@ -112,16 +146,37 @@ export function buildSingleWhatsappSummary(
     ? `${insp.kelurahan_name}, ${insp.kecamatan_name} (${insp.kabupaten_kota})`
     : `${insp.zone_name} (${insp.kabupaten_kota})`;
 
+  const targetLine =
+    anchors.length > 1
+      ? `Titik Tujuan (${anchors.length}): *${anchors.map((a) => a.label).join("* + *")}*`
+      : anchors.length === 1
+      ? `Titik Tujuan: *${anchors[0].label}*`
+      : `Patokan: Pusat Kota Solo`;
+
+  const anchorDists = insp.anchor_distances ?? [];
+  const commuteLines =
+    anchorDists.length > 1
+      ? [
+          `- Rata-rata ke ${anchorDists.length} Tujuan: *${formatIdNumber(insp.anchor_distance_km)} km* (~${insp.est_commute_min.toFixed(0)} mnt)`,
+          ...anchorDists.map(
+            (ad, idx) =>
+              `  ${idx + 1}. ${ad.label}: ${formatIdNumber(ad.distance_km)} km (~${ad.est_commute_min.toFixed(0)} mnt)`
+          ),
+        ]
+      : [
+          `- Komuter ke Tujuan: *${formatIdNumber(insp.anchor_distance_km)} km* (~${insp.est_commute_min.toFixed(0)} mnt)`,
+        ];
+
   const lines = [
     `*Ringkasan Zona Hunian ${BRAND.name} (${BRAND.city})*`,
     `Profil: *${profLabel}*`,
-    anchor ? `Titik Tujuan: *${anchor.label}*` : `Patokan: Pusat Kota Solo`,
+    targetLine,
     `Zona: *${areaLine}* (#${insp.h3_id.slice(-6)})`,
     `Karakter: *${insp.archetype_label}*`,
     `Kesimpulan: *${insp.verdict_label}*`,
     "",
     `- Skor Hunian: *${insp.fit_score.toFixed(0)}/100*`,
-    `- Komuter ke Tujuan: *${formatIdNumber(insp.anchor_distance_km)} km* (~${insp.est_commute_min.toFixed(0)} mnt)`,
+    ...commuteLines,
     `- Banjir: *${floodLabel}* (~${Math.round(insp.dist_river_m)} m ke sungai)`,
     `- Indikasi Biaya Kawasan: *${insp.cost_tier}*`,
     `- Lingkungan: ${insp.res_buildings} rumah, ${insp.health_1km} faskes, ${insp.edu_1km} sekolah (1 km), ${insp.bst_stops_500m} halte BST`,
@@ -159,19 +214,27 @@ export function buildSingleWhatsappSummary(
 
 export function buildCompareWhatsappSummary(
   items: InspectResponse[],
-  anchor?: AnchorPoint | null
+  anchors: AnchorPoint[] = []
 ): string {
+  const targetLine =
+    anchors.length > 1
+      ? `Titik Tujuan (${anchors.length}): *${anchors.map((a) => a.label).join("* + *")}*`
+      : anchors.length === 1
+      ? `Titik Tujuan: *${anchors[0].label}*`
+      : "";
+
   const lines = [
     `*Perbandingan ${items.length} Zona Tinggal (${BRAND.name} ${BRAND.city})*`,
-    anchor ? `Titik Tujuan: *${anchor.label}*` : "",
+    targetLine,
     "",
   ].filter((x, i) => i !== 1 || x !== "");
 
   items.forEach((item, idx) => {
     const floodLabel = formatFloodBadge(item.flood_risk_level).label;
+    const distLabel = anchors.length > 1 ? "Rata-rata jarak" : "Jarak";
     lines.push(
       `${idx + 1}. *${item.zone_name}* (${item.kabupaten_kota})`,
-      `   Skor Hunian: *${item.fit_score.toFixed(0)}/100* | Jarak: ${formatIdNumber(item.anchor_distance_km)} km (~${item.est_commute_min.toFixed(0)} mnt) | ${floodLabel} | Biaya: ${item.cost_tier}`,
+      `   Skor Hunian: *${item.fit_score.toFixed(0)}/100* | ${distLabel}: ${formatIdNumber(item.anchor_distance_km)} km (~${item.est_commute_min.toFixed(0)} mnt) | ${floodLabel} | Biaya: ${item.cost_tier}`,
       `   Maps: https://maps.google.com/?q=${item.lat.toFixed(5)},${item.lon.toFixed(5)}`
     );
   });

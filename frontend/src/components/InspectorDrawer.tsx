@@ -20,6 +20,7 @@ import {
   X,
 } from "lucide-react";
 import {
+  ANCHOR_BADGE_BG,
   buildGoogleMapsUrl,
   buildPropertyLookupUrls,
   buildSingleWhatsappSummary,
@@ -43,7 +44,7 @@ import { FactorWaterfallChart } from "./FactorWaterfallChart";
 
 interface Props {
   profile: ProfileType;
-  anchor: AnchorPoint | null;
+  anchors: AnchorPoint[];
   topRecommendations: HexCellSummary[];
   inspection: InspectResponse | null;
   loadingInspect: boolean;
@@ -69,7 +70,7 @@ const BADGE_CLASSES: Record<"emerald" | "teal" | "amber" | "rose", string> = {
 
 export function InspectorDrawer({
   profile,
-  anchor,
+  anchors,
   topRecommendations,
   inspection,
   loadingInspect,
@@ -100,7 +101,11 @@ export function InspectorDrawer({
           </div>
           <div>
             <h2 className="text-sm font-extrabold text-slate-900 dark:text-white">
-              {anchor ? `Rekomendasi dekat ${anchor.label}` : "Mulai Kenali Zona Solo Raya"}
+              {anchors.length > 1
+                ? `Rekomendasi Seimbang (${anchors.length} Tujuan)`
+                : anchors.length === 1
+                ? `Rekomendasi dekat ${anchors[0].label}`
+                : "Mulai Kenali Zona Solo Raya"}
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               Profil aktif: {PROFILE_UI[profile].label}
@@ -108,8 +113,30 @@ export function InspectorDrawer({
           </div>
         </div>
 
+        {anchors.length > 1 && (
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {anchors.map((a, idx) => (
+              <span
+                key={`${a.label}-${a.lat}-${a.lon}`}
+                className="inline-flex items-center gap-1 rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-semibold text-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <span
+                  className={`flex h-3.5 w-3.5 items-center justify-center rounded-full text-[8px] font-extrabold text-white ${
+                    ANCHOR_BADGE_BG[idx % ANCHOR_BADGE_BG.length]
+                  }`}
+                >
+                  {idx + 1}
+                </span>
+                <span className="max-w-[140px] truncate">{a.label}</span>
+              </span>
+            ))}
+          </div>
+        )}
+
         <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Pilih salah satu rekomendasi berikut atau klik area mana saja di peta untuk melihat skor hunian, keamanan banjir, serta checklist survei lapangan.
+          {anchors.length > 1
+            ? "Skor zona disusun agar jarak tempuhmu ke semua titik tujuan tetap seimbang. Klik salah satu rekomendasi atau area peta."
+            : "Pilih salah satu rekomendasi berikut atau klik area mana saja di peta untuk melihat skor hunian, keamanan banjir, serta checklist survei lapangan."}
         </p>
 
         {topRecommendations.length > 0 && (
@@ -200,7 +227,7 @@ export function InspectorDrawer({
   const handleCopyWa = async () => {
     try {
       await navigator.clipboard.writeText(
-        buildSingleWhatsappSummary(inspection, anchor, alternative)
+        buildSingleWhatsappSummary(inspection, anchors, alternative)
       );
       setCopiedWa(true);
       window.setTimeout(() => setCopiedWa(false), 1800);
@@ -303,7 +330,11 @@ export function InspectorDrawer({
 
           <div className="rounded-xl border border-slate-200 bg-stone-50 p-2.5 dark:border-slate-800 dark:bg-slate-950">
             <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-              {anchor ? "Ke Tujuan" : "Ke Pusat"}
+              {anchors.length > 1
+                ? "Rata-rata Tujuan"
+                : anchors.length === 1
+                ? "Ke Tujuan"
+                : "Ke Pusat"}
             </div>
             <div className="mt-0.5 text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
               {formatIdNumber(inspection.anchor_distance_km)} km
@@ -429,6 +460,44 @@ export function InspectorDrawer({
       <div className="flex-1 space-y-3 overflow-y-auto p-4">
         {activeTab === "lingkungan" ? (
           <>
+            {/* Per-anchor breakdown when >= 2 anchors are active */}
+            {inspection.anchor_distances && inspection.anchor_distances.length > 1 && (
+              <div className="rounded-2xl border border-teal-200 bg-white p-3.5 text-xs dark:border-teal-500/30 dark:bg-slate-900">
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                    Jarak ke Tiap Titik Tujuan ({inspection.anchor_distances.length})
+                  </h3>
+                  <span className="text-[10px] font-semibold text-teal-700 dark:text-teal-300">
+                    Rata-rata {formatIdNumber(inspection.anchor_distance_km)} km
+                  </span>
+                </div>
+                <ul className="mt-2.5 space-y-2">
+                  {inspection.anchor_distances.map((ad, idx) => (
+                    <li
+                      key={`${ad.label}-${idx}`}
+                      className="flex items-center justify-between gap-2 rounded-xl bg-stone-50 px-2.5 py-2 dark:bg-slate-950"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-extrabold text-white ${
+                            ANCHOR_BADGE_BG[idx % ANCHOR_BADGE_BG.length]
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                        <span className="truncate font-semibold text-slate-800 dark:text-slate-200">
+                          {ad.label}
+                        </span>
+                      </div>
+                      <span className="shrink-0 font-bold tabular-nums text-slate-900 dark:text-white">
+                        {formatIdNumber(ad.distance_km)} km (~{ad.est_commute_min.toFixed(0)} mnt)
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
             {/* Bottleneck Warning */}
             {inspection.bottleneck_warnings.length > 0 && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs dark:border-amber-500/30 dark:bg-amber-500/15">

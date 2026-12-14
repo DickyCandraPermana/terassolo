@@ -11,7 +11,7 @@ import type { AnchorPoint, InspectResponse } from "../types/terassolo";
 interface Props {
   open: boolean;
   items: InspectResponse[];
-  anchor: AnchorPoint | null;
+  anchors: AnchorPoint[];
   onClose: () => void;
   onFocusCell: (h3Id: string) => void;
   onRemoveItem: (h3Id: string) => void;
@@ -20,7 +20,7 @@ interface Props {
 export function CompareModal({
   open,
   items,
-  anchor,
+  anchors,
   onClose,
   onFocusCell,
   onRemoveItem,
@@ -45,7 +45,7 @@ export function CompareModal({
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(buildCompareWhatsappSummary(items, anchor));
+      await navigator.clipboard.writeText(buildCompareWhatsappSummary(items, anchors));
       setCopied(true);
       window.setTimeout(() => setCopied(false), 1800);
     } catch {
@@ -70,8 +70,10 @@ export function CompareModal({
               Perbandingan Calon Zona Hunian ({items.length})
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              {anchor
-                ? `Dihitung menuju titik tujuan: ${anchor.label}`
+              {anchors.length > 1
+                ? `Rata-rata jarak ke ${anchors.length} tujuan: ${anchors.map((a) => a.label).join(" + ")}`
+                : anchors.length === 1
+                ? `Dihitung menuju titik tujuan: ${anchors[0].label}`
                 : "Dihitung dari pusat Kota Solo. Nilai terbaik tiap baris disorot hijau."}
             </p>
           </div>
@@ -167,7 +169,7 @@ export function CompareModal({
                 </tr>
                 <tr>
                   <td className="py-2.5 pr-4 font-medium text-slate-600 dark:text-slate-300">
-                    Jarak & Estimasi Komuter
+                    {anchors.length > 1 ? "Rata-rata Jarak & Komuter" : "Jarak & Estimasi Komuter"}
                   </td>
                   {items.map((item) => (
                     <td

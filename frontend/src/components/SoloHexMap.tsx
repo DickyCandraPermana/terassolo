@@ -3,7 +3,7 @@ import maplibregl from "maplibre-gl";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import { H3HexagonLayer } from "@deck.gl/geo-layers";
 import { ArcLayer, GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
-import { cellToBoundary } from "h3-js";
+import { cellToBoundary, latLngToCell } from "h3-js";
 import {
   Box,
   ChevronDown,
@@ -19,7 +19,14 @@ import {
   SlidersHorizontal,
   X,
 } from "lucide-react";
-import { formatFloodBadge, formatIdNumber, formatPoiSource } from "../config/brand";
+import {
+  ANCHOR_COLORS,
+  formatFloodBadge,
+  formatIdNumber,
+  formatPoiSource,
+  formatRoadSource,
+  formatRoadTier,
+} from "../config/brand";
 import type {
   AlternativeResponse,
   AnchorPoint,
@@ -38,7 +45,7 @@ interface Props {
   selectedCellId: string | null;
   onSelectCell: (h3Id: string, shouldFly?: boolean) => void;
   onResetFilters: () => void;
-  anchor: AnchorPoint | null;
+  anchors: AnchorPoint[];
   floodFilter: FloodFilterType;
   onChangeFloodFilter: (ff: FloodFilterType) => void;
   regionFilter: RegionFilterType;
@@ -166,7 +173,7 @@ export function SoloHexMap({
   selectedCellId,
   onSelectCell,
   onResetFilters,
-  anchor,
+  anchors,
   floodFilter,
   onChangeFloodFilter,
   regionFilter,
@@ -210,7 +217,15 @@ export function SoloHexMap({
   const [anchorHover, setAnchorHover] = useState<{
     x: number;
     y: number;
+    index: number;
     label: string;
+  } | null>(null);
+  const [roadHover, setRoadHover] = useState<{
+    x: number;
+    y: number;
+    name: string;
+    tier: string;
+    source: string;
   } | null>(null);
 
   useEffect(() => {
@@ -272,6 +287,8 @@ export function SoloHexMap({
     const selectedCell = selectedCellId
       ? cells.find((c) => c.h3_id === selectedCellId) ?? null
       : null;
+    const cellIdSet = new Set(cells.map((c) => c.h3_id));
+    const displayRoads = showRoadCorridors || mapMode === "roads";
     const layers: unknown[] = [];
 
     if (boundaryGeoJson) {
@@ -326,6 +343,7 @@ export function SoloHexMap({
         },
         onHover: (info) => {
           setAnchorHover(null);
+          setRoadHover(null);
           if (info.object) {
             setHoverInfo({ x: info.x, y: info.y, cell: info.object as HexCellSummary });
           } else {
@@ -340,12 +358,14 @@ export function SoloHexMap({
       })
     );
 
-    if (showRoadCorridors && roadsGeoJson) {
+    if (displayRoads && roadsGeoJson) {
       layers.push(
         new GeoJsonLayer({
           id: "official-roads-layer",
           data: roadsGeoJson as never,
-          pickable: false,
+          pickable: true,
+          autoHighlight: true,
+          highlightColor: [255, 255, 255, 180],
           stroked: true,
           filled: false,
           lineWidthUnits: "pixels",
@@ -353,10 +373,37 @@ export function SoloHexMap({
             f.properties?.tier === "arteri" ? 3.2 : f.properties?.tier === "kolektor" ? 2.2 : 1.5,
           getLineColor: (f: { properties?: { tier?: string } }) =>
             f.properties?.tier === "arteri"
-              ? [217, 119, 6, 220]
+              ? [217, 119, 6, 225]
               : f.properties?.tier === "kolektor"
-              ? [2, 132, 199, 200]
-              : [100, 116, 139, 170],
+              ? [2, 132, 199, 205]
+              : [100, 116, 139, 175],
+          onHover: (info) => {
+            const obj = info.object as
+              | { properties?: { remark?: string; tier?: string; source?: string } }
+              | undefined;
+            if (obj?.properties) {
+              setHoverInfo(null);
+              setPoiHoverInfo(null);
+              setAnchorHover(null);
+              setRoadHover({
+                x: info.x,
+                y: info.y,
+                name: obj.properties.remark || "Ruas Jalan Utama Solo Raya",
+                tier: obj.properties.tier || "lokal",
+                source: obj.properties.source || "pemkot_surakarta",
+              });
+            } else {
+              setRoadHover(null);
+            }
+          },
+          onClick: (info) => {
+            if (info.coordinate && info.coordinate.length >= 2) {
+              const hid = latLngToCell(info.coordinate[1], info.coordinate[0], 9);
+              if (cellIdSet.has(hid)) {
+                onSelectRef.current(hid, false);
+              }
+            }
+          },
         })
       );
     }
@@ -376,40 +423,63 @@ export function SoloHexMap({
       );
     }
 
-    if (anchor && selectedCell && selectedCell.anchor_distance_km > 0.25) {
-      layers.push(
-        new ArcLayer({
-          id: "anchor-commute-arc",
-          data: [{ from: selectedCell, to: anchor }],
-          pickable: false,
-          getWidth: 2.5,
-          getHeight: 0.28,
-          getSourcePosition: (d: { from: HexCellSummary; to: AnchorPoint }) => [d.from.lon, d.from.lat, 30],
-          getTargetPosition: (d: { from: HexCellSummary; to: AnchorPoint }) => [d.to.lon, d.to.lat, 65],
-          getSourceColor: [20, 184, 166, 190],
-          getTargetColor: [15, 118, 110, 230],
-        })
-      );
+    if (anchors.length > 0 && selectedCell) {
+      const arcData = anchors
+        .map((anc, idx) => ({ from: selectedCell, to: anc, idx }))
+        .filter(({ from, to }) => {
+          const dLat = Math.abs(from.lat - to.lat);
+          const dLon = Math.abs(from.lon - to.lon);
+          return dLat > 0.002 || dLon > 0.002;
+        });
+      if (arcData.length > 0) {
+        layers.push(
+          new ArcLayer({
+            id: "anchor-commute-arcs",
+            data: arcData,
+            pickable: false,
+            getWidth: 2.5,
+            getHeight: 0.28,
+            getSourcePosition: (d: { from: HexCellSummary; to: AnchorPoint }) => [d.from.lon, d.from.lat, 30],
+            getTargetPosition: (d: { from: HexCellSummary; to: AnchorPoint }) => [d.to.lon, d.to.lat, 65],
+            getSourceColor: [20, 184, 166, 175],
+            getTargetColor: (d: { idx: number }) => {
+              const rgb = ANCHOR_COLORS[d.idx % ANCHOR_COLORS.length];
+              return [rgb[0], rgb[1], rgb[2], 235];
+            },
+          })
+        );
+      }
     }
 
-    if (anchor) {
+    if (anchors.length > 0) {
+      const pinData = anchors.map((anc, idx) => ({ ...anc, idx }));
       layers.push(
-        new ScatterplotLayer<AnchorPoint>({
-          id: "anchor-point-pin",
-          data: [anchor],
+        new ScatterplotLayer<AnchorPoint & { idx: number }>({
+          id: "anchor-point-pins",
+          data: pinData,
           pickable: true,
           radiusMinPixels: 10,
           radiusMaxPixels: 14,
           getPosition: (d) => [d.lon, d.lat, 90],
-          getFillColor: [15, 118, 110, 255],
+          getFillColor: (d) => {
+            const rgb = ANCHOR_COLORS[d.idx % ANCHOR_COLORS.length];
+            return [rgb[0], rgb[1], rgb[2], 255];
+          },
           getLineColor: [255, 255, 255, 255],
           stroked: true,
           lineWidthMinPixels: 3,
           onHover: (info) => {
             if (info.object) {
+              const obj = info.object as AnchorPoint & { idx: number };
               setHoverInfo(null);
               setPoiHoverInfo(null);
-              setAnchorHover({ x: info.x, y: info.y, label: (info.object as AnchorPoint).label });
+              setRoadHover(null);
+              setAnchorHover({
+                x: info.x,
+                y: info.y,
+                index: obj.idx,
+                label: obj.label,
+              });
             } else {
               setAnchorHover(null);
             }
@@ -478,7 +548,7 @@ export function SoloHexMap({
     basemap,
     mapMode,
     hexOpacity,
-    anchor,
+    anchors,
   ]);
 
   const mapWidth = containerRef.current?.clientWidth ?? 900;
@@ -802,6 +872,23 @@ export function SoloHexMap({
             </div>
           )}
 
+          {(showRoadCorridors || mapMode === "roads") && (
+            <div className="mt-1.5 flex flex-wrap items-center gap-3 border-t border-slate-200/80 pt-1.5 text-[10px] font-semibold text-slate-600 dark:border-slate-800 dark:text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4 rounded bg-amber-600" />
+                Arteri / Tol
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4 rounded bg-sky-600" />
+                Kolektor Solo Raya
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-0.5 w-4 rounded bg-slate-500" />
+                Lokal Surakarta
+              </span>
+            </div>
+          )}
+
           <div className="mt-1.5 flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
             <label htmlFor="hex-opacity-slider">Transparansi</label>
             <input
@@ -904,10 +991,27 @@ export function SoloHexMap({
           }}
         >
           <div className="text-[10px] font-bold uppercase text-teal-700 dark:text-teal-300">
-            Titik Tujuanmu
+            Titik Tujuan #{anchorHover.index + 1}
           </div>
           <div className="truncate font-bold text-slate-900 dark:text-white">
             {anchorHover.label}
+          </div>
+        </div>
+      )}
+
+      {roadHover && (
+        <div
+          className="pointer-events-none absolute z-30 max-w-[240px] rounded-xl border border-amber-200 bg-white p-2 text-[11px] shadow-lg dark:border-slate-700 dark:bg-slate-900"
+          style={{
+            left: Math.min(Math.max(12, roadHover.x + 12), mapWidth - 250),
+            top: Math.min(Math.max(12, roadHover.y + 12), mapHeight - 75),
+          }}
+        >
+          <div className="truncate font-bold text-slate-900 dark:text-white">
+            {roadHover.name}
+          </div>
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
+            {formatRoadTier(roadHover.tier)} · {formatRoadSource(roadHover.source)}
           </div>
         </div>
       )}

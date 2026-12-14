@@ -21,6 +21,20 @@ class AnchorPreset(BaseModel):
     h3_id: str
 
 
+class AnchorPointInput(BaseModel):
+    label: str = Field(default="Titik Tujuan", max_length=120)
+    lat: float = Field(ge=-8.0, le=-7.2)
+    lon: float = Field(ge=110.5, le=111.2)
+
+
+class AnchorDistanceItem(BaseModel):
+    label: str
+    lat: float
+    lon: float
+    distance_km: float
+    est_commute_min: float
+
+
 class ProfileMetadata(BaseModel):
     profile: ProfileType
     label: str
@@ -100,6 +114,7 @@ class HexgridResponse(BaseModel):
     profile: ProfileType
     anchor_lat: float | None = None
     anchor_lon: float | None = None
+    anchors: list[AnchorPointInput] = Field(default_factory=list)
     count: int
     cells: list[HexCellSummary]
     top_recommendations: list[HexCellSummary]
@@ -165,6 +180,7 @@ class InspectResponse(BaseModel):
     verdict_tone: Literal["emerald", "teal", "amber", "rose"]
     anchor_distance_km: float
     est_commute_min: float
+    anchor_distances: list[AnchorDistanceItem] = Field(default_factory=list)
     flood_risk_level: Literal["rendah", "sedang", "tinggi"]
     flood_risk_score: float
     flood_note: str
@@ -213,6 +229,7 @@ class AlternativeRequest(BaseModel):
     profile: ProfileType = "keluarga_muda"
     anchor_lat: float | None = None
     anchor_lon: float | None = None
+    anchors: list[AnchorPointInput] = Field(default_factory=list, max_length=4)
     max_shift_meters: int = Field(default=1500, ge=300, le=3000)
 
 

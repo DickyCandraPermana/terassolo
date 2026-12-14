@@ -54,4 +54,18 @@ def test_kmeans_archetypes_and_auxiliary_tables():
     assert pois >= 15000
     assert orphan_anchors == 0, f"Found {orphan_anchors} anchor_presets pointing outside h3_cells"
     assert orphan_pois == 0, f"Found {orphan_pois} poi_entities pointing outside h3_cells"
+
+    # Solo Raya expanded road corridors invariant
+    road_sources = dict(con.execute("SELECT source, COUNT(*) FROM official_roads GROUP BY source").fetchall())
+    assert road_sources.get("pemkot_surakarta", 0) >= 800
+    assert road_sources.get("osm_soloraya", 0) >= 500
+    assert sum(road_sources.values()) >= 1500
+    west_roads = con.execute(
+        "SELECT COUNT(*) FROM official_roads WHERE source = 'osm_soloraya' AND geom_json LIKE '%110.74%'"
+    ).fetchone()[0]
+    south_roads = con.execute(
+        "SELECT COUNT(*) FROM official_roads WHERE source = 'osm_soloraya' AND geom_json LIKE '%-7.60%'"
+    ).fetchone()[0]
+    assert west_roads >= 10, "Expected Solo Raya OSM roads extending to Kartasura/Colomadu"
+    assert south_roads >= 10, "Expected Solo Raya OSM roads extending to Solo Baru/Baki"
     con.close()

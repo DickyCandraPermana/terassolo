@@ -94,10 +94,10 @@ export function MethodologyModal({ open, onClose }: Props) {
           <div className="rounded-xl border border-slate-200 bg-stone-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950">
             <Layers className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
             <h3 className="mt-2 text-xs font-bold text-slate-900 dark:text-white">
-              Skor Dinamis ke Titik Tujuan
+              Skor Dinamis hingga 4 Titik Tujuan
             </h3>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-              Tiap zona dinilai dari jarak ke titik tujuanmu, ketenangan lingkungan, fasilitas harian, keamanan banjir, serta indikasi biaya kawasan.
+              Tiap zona dinilai seimbang dari satu hingga empat titik tujuanmu, koridor jalan Solo Raya (Pemkot Surakarta dan OpenStreetMap), ketenangan, fasilitas, banjir, serta indikasi biaya kawasan.
             </p>
           </div>
 

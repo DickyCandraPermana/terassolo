@@ -11,6 +11,14 @@ export interface AnchorPoint {
   h3_id?: string;
 }
 
+export interface AnchorDistanceItem {
+  label: string;
+  lat: number;
+  lon: number;
+  distance_km: number;
+  est_commute_min: number;
+}
+
 export interface AnchorPreset {
   id: string;
   label: string;
@@ -100,6 +108,7 @@ export interface HexgridResponse {
   profile: ProfileType;
   anchor_lat: number | null;
   anchor_lon: number | null;
+  anchors?: AnchorPoint[];
   count: number;
   cells: HexCellSummary[];
   top_recommendations: HexCellSummary[];
@@ -165,6 +174,7 @@ export interface InspectResponse {
   verdict_tone: "emerald" | "teal" | "amber" | "rose";
   anchor_distance_km: number;
   est_commute_min: number;
+  anchor_distances?: AnchorDistanceItem[];
   flood_risk_level: "rendah" | "sedang" | "tinggi";
   flood_risk_score: number;
   flood_note: string;

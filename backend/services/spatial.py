@@ -14,6 +14,8 @@ import h3
 from backend.schemas import (
     AlternativeCellSummary,
     AlternativeResponse,
+    AnchorDistanceItem,
+    AnchorPointInput,
     AnchorPreset,
     ArchetypeSummary,
     BottleneckWarning,
@@ -172,25 +174,60 @@ class SpatialService:
         ]
         return self._bottlenecks_cache
 
+    def _normalize_anchors(
+        self,
+        anchor_lat: Optional[float] = None,
+        anchor_lon: Optional[float] = None,
+        anchors: Optional[list[AnchorPointInput]] = None,
+    ) -> list[AnchorPointInput]:
+        if anchors:
+            return list(anchors)[:4]
+        if anchor_lat is not None and anchor_lon is not None:
+            return [AnchorPointInput(label="Titik Tujuan", lat=anchor_lat, lon=anchor_lon)]
+        return []
+
     def _score_cell(
         self,
         cell: dict[str, Any],
         profile: ProfileType,
-        anchor_lat: Optional[float],
-        anchor_lon: Optional[float],
+        anchors: list[AnchorPointInput],
     ) -> dict[str, Any]:
         lat, lon = float(cell["lat"]), float(cell["lon"])
-        if anchor_lat is not None and anchor_lon is not None:
-            anchor_dist_km = round(haversine_m(lat, lon, anchor_lat, anchor_lon) / 1000.0, 2)
-            dist_decay = 100.0 * math.exp(-(anchor_dist_km ** 1.35) / 16.0)
+        anchor_distances: list[AnchorDistanceItem] = []
+
+        if anchors:
+            decays: list[float] = []
+            for a in anchors:
+                d_km = round(haversine_m(lat, lon, a.lat, a.lon) / 1000.0, 2)
+                est_m = round(d_km * 2.6 + 3.0, 1)
+                decays.append(100.0 * math.exp(-(d_km ** 1.35) / 16.0))
+                anchor_distances.append(
+                    AnchorDistanceItem(
+                        label=a.label,
+                        lat=a.lat,
+                        lon=a.lon,
+                        distance_km=d_km,
+                        est_commute_min=est_m,
+                    )
+                )
+
+            if len(anchor_distances) == 1:
+                anchor_dist_km = anchor_distances[0].distance_km
+                est_commute_min = anchor_distances[0].est_commute_min
+                dist_decay = decays[0]
+            else:
+                anchor_dist_km = round(sum(d.distance_km for d in anchor_distances) / len(anchor_distances), 2)
+                est_commute_min = round(sum(d.est_commute_min for d in anchor_distances) / len(anchor_distances), 1)
+                mean_decay = sum(decays) / len(decays)
+                # Blend average distance with worst-leg distance so midpoints beat extreme one-sided cells
+                dist_decay = 0.70 * mean_decay + 0.30 * min(decays)
+
             commute_base = 0.78 * dist_decay + 0.22 * float(cell["road_access_score"])
             if profile == "perantau_awal":
                 bst_bonus = min(10.0, float(cell["bst_stops_500m"]) * 1.2)
                 commute_score = min(100.0, 0.92 * commute_base + bst_bonus)
             else:
                 commute_score = commute_base
-            # Practical urban Solo Raya commute time estimate (avg ~23 km/h + 3 min buffer)
-            est_commute_min = round(anchor_dist_km * 2.6 + 3.0, 1)
         else:
             anchor_dist_km = round(float(cell["dist_ppk_km"]), 2)
             centrality = 100.0 * math.exp(-(anchor_dist_km ** 1.25) / 14.0)
@@ -257,6 +294,7 @@ class SpatialService:
         return {
             "anchor_distance_km": anchor_dist_km,
             "est_commute_min": est_commute_min,
+            "anchor_distances": anchor_distances,
             "fit_score": fit_score,
             "sub_scores": sub_scores,
             "weights": weights,
@@ -350,14 +388,26 @@ class SpatialService:
         if tier == "major":
             where_clause = "WHERE road_class IN ('arteri_primer', 'arteri_sekunder', 'kolektor_primer', 'kolektor_sekunder')"
         with self._cursor() as cur:
-            rows = cur.execute(f"SELECT road_class, remark, geom_json FROM official_roads {where_clause}").fetchall()
+            cols = {
+                str(r[0])
+                for r in cur.execute("DESCRIBE official_roads").fetchall()
+            }
+            src_expr = "COALESCE(source, 'pemkot_surakarta')" if "source" in cols else "'pemkot_surakarta'"
+            rows = cur.execute(
+                f"SELECT road_class, remark, geom_json, {src_expr} AS src FROM official_roads {where_clause}"
+            ).fetchall()
         features = []
-        for rcls, remark, gjson in rows:
+        for rcls, remark, gjson, src in rows:
             tier_grp = "arteri" if "arteri" in rcls else ("kolektor" if "kolektor" in rcls else "lokal")
             features.append(
                 {
                     "type": "Feature",
-                    "properties": {"road_class": rcls, "tier": tier_grp, "remark": remark},
+                    "properties": {
+                        "road_class": rcls,
+                        "tier": tier_grp,
+                        "remark": remark or "",
+                        "source": str(src or "pemkot_surakarta"),
+                    },
                     "geometry": json.loads(gjson),
                 }
             )
@@ -407,9 +457,11 @@ class SpatialService:
         profile: ProfileType = "keluarga_muda",
         anchor_lat: Optional[float] = None,
         anchor_lon: Optional[float] = None,
+        anchors: Optional[list[AnchorPointInput]] = None,
         flood_filter: FloodFilterType = "all",
         region_filter: RegionFilterType = "all",
     ) -> tuple[list[HexCellSummary], list[HexCellSummary]]:
+        resolved_anchors = self._normalize_anchors(anchor_lat, anchor_lon, anchors)
         raw_cells = self._ensure_cells_loaded()
         summaries: list[HexCellSummary] = []
         for c in raw_cells:
@@ -420,7 +472,7 @@ class SpatialService:
                 continue
             if flood_filter == "waspada" and fl == "rendah":
                 continue
-            scored = self._score_cell(c, profile, anchor_lat, anchor_lon)
+            scored = self._score_cell(c, profile, resolved_anchors)
             summaries.append(self._to_summary(c, scored))
 
         # Top 5 diversified recommendations (prefer low flood risk, avoid picking 5 adjacent hexes in same zone if possible)
@@ -441,8 +493,14 @@ class SpatialService:
     def _build_factor_details(self, cell: dict[str, Any], scored: dict[str, Any]) -> list[FactorContribution]:
         sub = scored["sub_scores"]
         w = scored["weights"]
+        n_anchors = len(scored.get("anchor_distances") or [])
+        commute_prefix = (
+            f"Rata-rata {scored['anchor_distance_km']:.1f} km (~{scored['est_commute_min']:.0f} mnt) ke {n_anchors} tujuan"
+            if n_anchors > 1
+            else f"Jarak {scored['anchor_distance_km']:.1f} km (~{scored['est_commute_min']:.0f} mnt)"
+        )
         details = {
-            "commute": f"Jarak {scored['anchor_distance_km']:.1f} km (~{scored['est_commute_min']:.0f} mnt) · Akses jalan {float(cell['road_access_score']):.0f}/100",
+            "commute": f"{commute_prefix} · Akses jalan {float(cell['road_access_score']):.0f}/100",
             "tranquility": f"Dominasi rumah {round(float(cell['rdtr_res_share']) * 100)}% · Jalan sempit/terbatas {round(float(cell['restricted_road_ratio']) * 100)}%",
             "amenity": f"{int(cell['health_1km'])} faskes, {int(cell['edu_1km'])} sekolah, {int(cell['food_1km'])} kuliner (1 km)",
             "flood_safety": f"Risiko banjir {str(cell['flood_risk_level']).upper()} · ~{int(round(float(cell['dist_river_m'])))} m ke sungai",
@@ -541,34 +599,40 @@ class SpatialService:
         profile: ProfileType = "keluarga_muda",
         anchor_lat: Optional[float] = None,
         anchor_lon: Optional[float] = None,
+        anchors: Optional[list[AnchorPointInput]] = None,
     ) -> Optional[InspectResponse]:
         self._ensure_cells_loaded()
         cell = self._cells_by_id.get(h3_id)
         if cell is None:
             return None
 
-        scored = self._score_cell(cell, profile, anchor_lat, anchor_lon)
+        resolved_anchors = self._normalize_anchors(anchor_lat, anchor_lon, anchors)
+        scored = self._score_cell(cell, profile, resolved_anchors)
         sub = scored["sub_scores"]
         factors = self._build_factor_details(cell, scored)
 
-        # Bottleneck warnings if user set an anchor point at least 800m away
-        bottlenecks: list[BottleneckWarning] = []
-        if anchor_lat is not None and anchor_lon is not None and scored["anchor_distance_km"] >= 0.8:
+        # Bottleneck warnings across every anchor leg >= 800m away
+        bn_best: dict[str, BottleneckWarning] = {}
+        anchor_items: list[AnchorDistanceItem] = scored["anchor_distances"]
+        for anc in anchor_items:
+            if anc.distance_km < 0.8:
+                continue
             for bn in self._ensure_bottlenecks_loaded():
                 d_seg = _point_to_segment_dist_m(
-                    bn["lat"], bn["lon"], float(cell["lat"]), float(cell["lon"]), anchor_lat, anchor_lon
+                    bn["lat"], bn["lon"], float(cell["lat"]), float(cell["lon"]), anc.lat, anc.lon
                 )
                 if d_seg <= 550.0:
-                    bottlenecks.append(
-                        BottleneckWarning(
+                    d_round = round(d_seg, 0)
+                    prev = bn_best.get(bn["id"])
+                    if prev is None or d_round < prev.distance_to_route_m:
+                        bn_best[bn["id"]] = BottleneckWarning(
                             id=bn["id"],
                             name=bn["name"],
                             kind=bn["kind"],
-                            distance_to_route_m=round(d_seg, 0),
+                            distance_to_route_m=d_round,
                             note=bn["note"],
                         )
-                    )
-            bottlenecks.sort(key=lambda b: b.distance_to_route_m)
+        bottlenecks = sorted(bn_best.values(), key=lambda b: b.distance_to_route_m)
 
         checklist = self._build_survey_checklist(cell, bottlenecks)
 
@@ -631,6 +695,7 @@ class SpatialService:
             verdict_tone=scored["verdict_tone"],
             anchor_distance_km=scored["anchor_distance_km"],
             est_commute_min=scored["est_commute_min"],
+            anchor_distances=scored["anchor_distances"],
             flood_risk_level=str(cell["flood_risk_level"]),  # type: ignore[arg-type]
             flood_risk_score=float(cell["flood_risk_score"]),
             flood_note=str(cell["flood_note"]),
@@ -680,6 +745,7 @@ class SpatialService:
         profile: ProfileType = "keluarga_muda",
         anchor_lat: Optional[float] = None,
         anchor_lon: Optional[float] = None,
+        anchors: Optional[list[AnchorPointInput]] = None,
         max_shift_meters: int = 1500,
     ) -> Optional[AlternativeResponse]:
         self._ensure_cells_loaded()
@@ -687,7 +753,8 @@ class SpatialService:
         if origin_cell is None:
             return None
 
-        origin_scored = self._score_cell(origin_cell, profile, anchor_lat, anchor_lon)
+        resolved_anchors = self._normalize_anchors(anchor_lat, anchor_lon, anchors)
+        origin_scored = self._score_cell(origin_cell, profile, resolved_anchors)
         olat, olon = float(origin_cell["lat"]), float(origin_cell["lon"])
 
         k_ring = max(3, int(math.ceil(max_shift_meters / 320.0)) + 1)
@@ -700,7 +767,7 @@ class SpatialService:
                 continue
             d_m = haversine_m(olat, olon, float(cand["lat"]), float(cand["lon"]))
             if d_m <= max_shift_meters:
-                c_scored = self._score_cell(cand, profile, anchor_lat, anchor_lon)
+                c_scored = self._score_cell(cand, profile, resolved_anchors)
                 candidates.append((cand, c_scored, d_m))
 
         if not candidates:

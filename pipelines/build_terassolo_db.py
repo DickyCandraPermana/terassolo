@@ -44,9 +44,9 @@ FSQ_FALLBACK_URL = f"https://s3.us-west-2.amazonaws.com/us-west-2.opendata.sourc
 FSQ_MIN_REFRESH_DATE = "2020-01-01"
 
 OVERPASS_MIRRORS = [
-    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
-    "https://overpass-api.de/api/interpreter",
     "https://overpass.kumi.systems/api/interpreter",
+    "https://overpass-api.de/api/interpreter",
+    "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ]
 
 H3_RES = 9
@@ -695,6 +695,72 @@ out geom;
     return df_osm, df_water
 
 
+OSM_ROAD_CLASS_MAP = {
+    "motorway": "arteri_primer",
+    "motorway_link": "arteri_primer",
+    "trunk": "arteri_primer",
+    "trunk_link": "arteri_primer",
+    "primary": "arteri_sekunder",
+    "primary_link": "arteri_sekunder",
+    "secondary": "kolektor_primer",
+    "secondary_link": "kolektor_primer",
+    "tertiary": "kolektor_sekunder",
+    "tertiary_link": "kolektor_sekunder",
+}
+
+
+def fetch_or_load_osm_roads_soloraya() -> pd.DataFrame:
+    """Fetch/cache major Solo Raya road LineStrings (arteri/kolektor + tol) from OSM Overpass."""
+    out_path = RAW_DIR / "osm_roads_soloraya.parquet"
+    if out_path.exists():
+        cached = pd.read_parquet(out_path)
+        if len(cached) > 0:
+            print(f"[ETL] Loading cached Solo Raya OSM roads ({len(cached):,} segments)...")
+            return cached
+
+    bbox_str = f"{SOLO_RAYA_BBOX['ymin']},{SOLO_RAYA_BBOX['xmin']},{SOLO_RAYA_BBOX['ymax']},{SOLO_RAYA_BBOX['xmax']}"
+    rq = f"""[out:json][timeout:60];
+(
+  way["highway"~"^(motorway|trunk|primary|secondary|tertiary|motorway_link|trunk_link|primary_link|secondary_link|tertiary_link)$"]({bbox_str});
+);
+out geom tags;
+"""
+    print("[ETL] Fetching Solo Raya major road corridors from Overpass...")
+    els = _query_overpass(rq, timeout_s=65.0) or []
+    rows = []
+    for el in els:
+        geom = el.get("geometry") or []
+        if len(geom) < 2:
+            continue
+        tags = el.get("tags") or {}
+        hw = str(tags.get("highway") or "").lower()
+        rcls = OSM_ROAD_CLASS_MAP.get(hw)
+        if not rcls:
+            continue
+        coords = [[round(float(p["lon"]), 5), round(float(p["lat"]), 5)] for p in geom]
+        mid = coords[len(coords) // 2]
+        is_motorway = "motorway" in hw
+        remark = str(tags.get("name") or tags.get("ref") or ("Jalan Tol" if is_motorway else "")).strip()
+        rows.append(
+            {
+                "road_class": rcls,
+                "remark": remark,
+                "geom_json": json.dumps({"type": "LineString", "coordinates": coords}),
+                "mid_lon": float(mid[0]),
+                "mid_lat": float(mid[1]),
+                "is_motorway": is_motorway,
+            }
+        )
+    df_roads = pd.DataFrame(
+        rows,
+        columns=["road_class", "remark", "geom_json", "mid_lon", "mid_lat", "is_motorway"],
+    )
+    if len(df_roads) > 0:
+        df_roads.to_parquet(out_path, index=False)
+    print(f"[ETL] Cached {len(df_roads):,} Solo Raya OSM road segments.")
+    return df_roads
+
+
 def _run_carto_sql(sql: str) -> list[dict] | None:
     carto_bin = shutil.which("carto.cmd") or shutil.which("carto")
     if not carto_bin:
@@ -1210,7 +1276,34 @@ def build_store() -> None:
     df_rdtr = pd.read_parquet(RAW_DIR / "surakarta_rdtr_zones.parquet")
     df_infra = pd.read_parquet(RAW_DIR / "surakarta_rdtr_infra.parquet")
     df_roads_off = pd.read_parquet(RAW_DIR / "surakarta_official_roads.parquet")
+    df_osm_roads = fetch_or_load_osm_roads_soloraya()
     df_perwali = pd.read_parquet(RAW_DIR / "surakarta_perwali24_2024.parquet")
+
+    con_r = duckdb.connect()
+    con_r.execute("INSTALL spatial; LOAD spatial; SET geometry_always_xy = true;")
+    if len(df_osm_roads) > 0:
+        con_r.register("osm_r", df_osm_roads)
+        osm_ext = con_r.execute(
+            """
+            SELECT road_class, remark, geom_json
+            FROM osm_r
+            WHERE is_motorway
+               OR NOT ST_Contains(ST_GeomFromGeoJSON(?), ST_Point(mid_lon, mid_lat))
+            """,
+            [surakarta_geom],
+        ).df()
+    else:
+        osm_ext = pd.DataFrame(columns=["road_class", "remark", "geom_json"])
+    con_r.close()
+
+    off_tagged = df_roads_off[["road_class", "remark", "geom_json"]].copy()
+    off_tagged["source"] = "pemkot_surakarta"
+    osm_tagged = osm_ext[["road_class", "remark", "geom_json"]].copy()
+    osm_tagged["source"] = "osm_soloraya"
+    df_roads_merged = pd.concat([off_tagged, osm_tagged], ignore_index=True)
+    print(
+        f"[ETL] Merged road network: {len(off_tagged):,} Pemkot Surakarta + {len(osm_tagged):,} Solo Raya penyangga/tol = {len(df_roads_merged):,}"
+    )
 
     poly_rows = []
     for hid in cells.loc[cells["is_kota_surakarta"], "h3_id"]:
@@ -1561,7 +1654,7 @@ def build_store() -> None:
     con.register("v_cells", cells_out)
     con.register("v_pois", df_places_out)
     con.register("v_boundary", df_boundary)
-    con.register("v_roads", df_roads_off)
+    con.register("v_roads", df_roads_merged)
     con.register("v_bn", df_bn)
     con.register("v_clusters", cluster_metrics_df)
     con.register("v_anchors", df_anchors)

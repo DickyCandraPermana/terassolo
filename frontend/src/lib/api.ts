@@ -55,7 +55,7 @@ export function fetchOfficialRoads(
 
 export function fetchHexgrid(
   profile: ProfileType,
-  anchor?: AnchorPoint | null,
+  anchors: AnchorPoint[] = [],
   floodFilter: FloodFilterType = "all",
   regionFilter: RegionFilterType = "all",
   signal?: AbortSignal
@@ -65,9 +65,13 @@ export function fetchHexgrid(
     flood_filter: floodFilter,
     region_filter: regionFilter,
   });
-  if (anchor) {
-    params.set("anchor_lat", String(anchor.lat));
-    params.set("anchor_lon", String(anchor.lon));
+  if (anchors.length > 0) {
+    params.set("anchor_lat", String(anchors[0].lat));
+    params.set("anchor_lon", String(anchors[0].lon));
+    params.set(
+      "anchors",
+      JSON.stringify(anchors.map(({ label, lat, lon }) => ({ label, lat, lon })))
+    );
   }
   return requestJson(`${API_BASE}/hexgrid?${params.toString()}`, { signal });
 }
@@ -75,13 +79,17 @@ export function fetchHexgrid(
 export function inspectCell(
   h3Id: string,
   profile: ProfileType,
-  anchor?: AnchorPoint | null,
+  anchors: AnchorPoint[] = [],
   signal?: AbortSignal
 ): Promise<InspectResponse> {
   const params = new URLSearchParams({ profile });
-  if (anchor) {
-    params.set("anchor_lat", String(anchor.lat));
-    params.set("anchor_lon", String(anchor.lon));
+  if (anchors.length > 0) {
+    params.set("anchor_lat", String(anchors[0].lat));
+    params.set("anchor_lon", String(anchors[0].lon));
+    params.set(
+      "anchors",
+      JSON.stringify(anchors.map(({ label, lat, lon }) => ({ label, lat, lon })))
+    );
   }
   return requestJson(`${API_BASE}/inspect/${encodeURIComponent(h3Id)}?${params.toString()}`, {
     signal,
@@ -91,7 +99,7 @@ export function inspectCell(
 export function findAlternatives(
   h3Id: string,
   profile: ProfileType,
-  anchor?: AnchorPoint | null,
+  anchors: AnchorPoint[] = [],
   maxShiftMeters = 1500,
   signal?: AbortSignal
 ): Promise<AlternativeResponse> {
@@ -101,8 +109,9 @@ export function findAlternatives(
     body: JSON.stringify({
       h3_id: h3Id,
       profile,
-      anchor_lat: anchor?.lat ?? null,
-      anchor_lon: anchor?.lon ?? null,
+      anchor_lat: anchors[0]?.lat ?? null,
+      anchor_lon: anchors[0]?.lon ?? null,
+      anchors: anchors.map(({ label, lat, lon }) => ({ label, lat, lon })),
       max_shift_meters: maxShiftMeters,
     }),
     signal,

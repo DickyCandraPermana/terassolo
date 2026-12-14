@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
@@ -10,10 +11,12 @@ from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from pydantic import ValidationError
 
 from backend.schemas import (
     AlternativeRequest,
     AlternativeResponse,
+    AnchorPointInput,
     AnchorPreset,
     BoundaryResponse,
     FloodFilterType,
@@ -107,25 +110,55 @@ def search(
     return service.search_locations(query=q, limit=limit)
 
 
+def _parse_anchors_query(
+    anchors_json: Optional[str],
+    anchor_lat: Optional[float],
+    anchor_lon: Optional[float],
+) -> list[AnchorPointInput]:
+    if anchors_json:
+        try:
+            raw = json.loads(anchors_json)
+        except json.JSONDecodeError as exc:
+            raise HTTPException(status_code=422, detail="Parameter 'anchors' bukan JSON yang valid.") from exc
+        if not isinstance(raw, list):
+            raise HTTPException(status_code=422, detail="Parameter 'anchors' harus berupa array JSON.")
+        if len(raw) > 4:
+            raise HTTPException(status_code=422, detail="Maksimal 4 titik tujuan dalam sekali simulasi.")
+        parsed: list[AnchorPointInput] = []
+        for item in raw:
+            try:
+                parsed.append(AnchorPointInput.model_validate(item))
+            except ValidationError as exc:
+                raise HTTPException(status_code=422, detail=f"Koordinat titik tujuan tidak valid: {exc}") from exc
+        return parsed
+    if anchor_lat is not None and anchor_lon is not None:
+        return [AnchorPointInput(label="Titik Tujuan", lat=anchor_lat, lon=anchor_lon)]
+    return []
+
+
 @app.get("/api/v1/hexgrid", response_model=HexgridResponse)
 def hexgrid(
     profile: ProfileType = Query(default="keluarga_muda"),
     anchor_lat: Optional[float] = Query(default=None, ge=-8.0, le=-7.2),
     anchor_lon: Optional[float] = Query(default=None, ge=110.5, le=111.2),
+    anchors: Optional[str] = Query(default=None, max_length=2000),
     flood_filter: FloodFilterType = Query(default="all"),
     region_filter: RegionFilterType = Query(default="all"),
 ) -> HexgridResponse:
+    resolved_anchors = _parse_anchors_query(anchors, anchor_lat, anchor_lon)
     cells, top_recs = service.get_hexgrid(
         profile=profile,
         anchor_lat=anchor_lat,
         anchor_lon=anchor_lon,
+        anchors=resolved_anchors,
         flood_filter=flood_filter,
         region_filter=region_filter,
     )
     return HexgridResponse(
         profile=profile,
-        anchor_lat=anchor_lat,
-        anchor_lon=anchor_lon,
+        anchor_lat=resolved_anchors[0].lat if resolved_anchors else None,
+        anchor_lon=resolved_anchors[0].lon if resolved_anchors else None,
+        anchors=resolved_anchors,
         count=len(cells),
         cells=cells,
         top_recommendations=top_recs,
@@ -138,12 +171,15 @@ def inspect(
     profile: ProfileType = Query(default="keluarga_muda"),
     anchor_lat: Optional[float] = Query(default=None, ge=-8.0, le=-7.2),
     anchor_lon: Optional[float] = Query(default=None, ge=110.5, le=111.2),
+    anchors: Optional[str] = Query(default=None, max_length=2000),
 ) -> InspectResponse:
+    resolved_anchors = _parse_anchors_query(anchors, anchor_lat, anchor_lon)
     res = service.inspect_cell(
         h3_id=h3_id,
         profile=profile,
         anchor_lat=anchor_lat,
         anchor_lon=anchor_lon,
+        anchors=resolved_anchors,
     )
     if res is None:
         raise HTTPException(status_code=404, detail=f"H3 cell '{h3_id}' not found.")
@@ -157,6 +193,7 @@ def alternatives(payload: AlternativeRequest) -> AlternativeResponse:
         profile=payload.profile,
         anchor_lat=payload.anchor_lat,
         anchor_lon=payload.anchor_lon,
+        anchors=payload.anchors,
         max_shift_meters=payload.max_shift_meters,
     )
     if res is None:

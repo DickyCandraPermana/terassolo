@@ -6,6 +6,7 @@ import { LandingPage } from "./components/LandingPage";
 import { MethodologyModal } from "./components/MethodologyModal";
 import { SoloHexMap } from "./components/SoloHexMap";
 import { TopControlBar } from "./components/TopControlBar";
+import { isSameAnchor, MAX_ANCHORS } from "./config/brand";
 import {
   fetchBoundary,
   fetchHexgrid,
@@ -53,7 +54,7 @@ function parseRouteState(): {
   view: "landing" | "workspace";
   profile: ProfileType;
   h3Id: string | null;
-  anchor: AnchorPoint | null;
+  anchors: AnchorPoint[];
 } {
   const path = window.location.pathname;
   const params = new URLSearchParams(window.location.search);
@@ -61,15 +62,53 @@ function parseRouteState(): {
   const validProfile: ProfileType =
     p === "pekerja_muda" || p === "perantau_awal" ? p : "keluarga_muda";
   const h3Id = params.get("h3");
-  const alat = Number(params.get("anchor_lat"));
-  const alon = Number(params.get("anchor_lon"));
-  const alabel = params.get("anchor_label");
-  const anchor =
-    Number.isFinite(alat) && Number.isFinite(alon) && Math.abs(alat) > 0.1
-      ? { label: alabel || "Titik Tujuan", lat: alat, lon: alon }
-      : null;
+
+  let anchors: AnchorPoint[] = [];
+  const rawAnchors = params.get("anchors");
+  if (rawAnchors) {
+    try {
+      const parsed = JSON.parse(rawAnchors);
+      if (Array.isArray(parsed)) {
+        anchors = parsed
+          .filter(
+            (a) =>
+              a &&
+              typeof a === "object" &&
+              Number.isFinite(Number(a.lat)) &&
+              Number.isFinite(Number(a.lon))
+          )
+          .slice(0, MAX_ANCHORS)
+          .map((a) => ({
+            label: String(a.label || "Titik Tujuan"),
+            sublabel: a.sublabel ? String(a.sublabel) : undefined,
+            lat: Number(a.lat),
+            lon: Number(a.lon),
+            h3_id: a.h3_id ? String(a.h3_id) : undefined,
+          }));
+      }
+    } catch {
+      /* ignore malformed anchors query */
+    }
+  }
+
+  if (anchors.length === 0) {
+    const alat = Number(params.get("anchor_lat"));
+    const alon = Number(params.get("anchor_lon"));
+    const alabel = params.get("anchor_label");
+    if (Number.isFinite(alat) && Number.isFinite(alon) && Math.abs(alat) > 0.1) {
+      anchors = [{ label: alabel || "Titik Tujuan", lat: alat, lon: alon }];
+    }
+  }
+
   const view = path.startsWith("/cek-lokasi") || Boolean(h3Id) ? "workspace" : "landing";
-  return { view, profile: validProfile, h3Id, anchor };
+  return { view, profile: validProfile, h3Id, anchors };
+}
+
+function appendAnchorUnique(list: AnchorPoint[], next: AnchorPoint): AnchorPoint[] {
+  if (list.length >= MAX_ANCHORS || list.some((a) => isSameAnchor(a, next))) {
+    return list;
+  }
+  return [...list, next];
 }
 
 export function App() {
@@ -78,7 +117,7 @@ export function App() {
   const [theme, setTheme] = useState<"light" | "dark">(getInitialTheme);
 
   const [selectedProfile, setSelectedProfile] = useState<ProfileType>(initialRoute.current.profile);
-  const [anchor, setAnchor] = useState<AnchorPoint | null>(initialRoute.current.anchor);
+  const [anchors, setAnchors] = useState<AnchorPoint[]>(initialRoute.current.anchors);
   const [floodFilter, setFloodFilter] = useState<FloodFilterType>("all");
   const [regionFilter, setRegionFilter] = useState<RegionFilterType>("all");
 
@@ -133,7 +172,7 @@ export function App() {
       const next = parseRouteState();
       setView(next.view);
       setSelectedProfile(next.profile);
-      setAnchor(next.anchor);
+      setAnchors(next.anchors);
       setPendingSelectId(next.h3Id);
     };
     window.addEventListener("popstate", onPopState);
@@ -154,7 +193,7 @@ export function App() {
     const ctrl = new AbortController();
     setLoadingGrid(true);
     setErrorMsg(null);
-    fetchHexgrid(selectedProfile, anchor, floodFilter, regionFilter, ctrl.signal)
+    fetchHexgrid(selectedProfile, anchors, floodFilter, regionFilter, ctrl.signal)
       .then((res) => {
         setCells(res.cells);
         setTopRecommendations(res.top_recommendations);
@@ -168,17 +207,17 @@ export function App() {
         if (!ctrl.signal.aborted) setLoadingGrid(false);
       });
     return () => ctrl.abort();
-  }, [view, selectedProfile, anchor, floodFilter, regionFilter, reloadNonce]);
+  }, [view, selectedProfile, anchors, floodFilter, regionFilter, reloadNonce]);
 
   const handleSelectCell = useCallback(
     async (
       h3Id: string,
       shouldFly = false,
       profileOverride?: ProfileType,
-      anchorOverride?: AnchorPoint | null
+      anchorsOverride?: AnchorPoint[]
     ) => {
       const prof = profileOverride ?? selectedProfile;
-      const anc = anchorOverride !== undefined ? anchorOverride : anchor;
+      const ancs = anchorsOverride !== undefined ? anchorsOverride : anchors;
       inspectAbortRef.current?.abort();
       const ctrl = new AbortController();
       inspectAbortRef.current = ctrl;
@@ -188,7 +227,7 @@ export function App() {
       setLoadingInspect(true);
       setErrorMsg(null);
       try {
-        const res = await inspectCell(h3Id, prof, anc, ctrl.signal);
+        const res = await inspectCell(h3Id, prof, ancs, ctrl.signal);
         setInspection(res);
         if (shouldFly) {
           setFocusTarget({ lat: res.lat, lon: res.lon, ts: Date.now() });
@@ -203,44 +242,47 @@ export function App() {
         }
       }
     },
-    [selectedProfile, anchor]
+    [selectedProfile, anchors]
   );
 
   useEffect(() => {
     if (view === "workspace" && selectedCellId && !pendingSelectId) {
-      void handleSelectCell(selectedCellId, false, selectedProfile, anchor);
+      void handleSelectCell(selectedCellId, false, selectedProfile, anchors);
     }
-  }, [selectedProfile, anchor]);
+  }, [selectedProfile, anchors]);
 
   useEffect(() => {
     if (view === "workspace" && pendingSelectId) {
       const tid = pendingSelectId;
       setPendingSelectId(null);
-      void handleSelectCell(tid, true, selectedProfile, anchor);
+      void handleSelectCell(tid, true, selectedProfile, anchors);
     }
-  }, [view, pendingSelectId, selectedProfile, anchor, handleSelectCell]);
+  }, [view, pendingSelectId, selectedProfile, anchors, handleSelectCell]);
 
   const navigateToWorkspace = useCallback(
-    (opts?: { profile?: ProfileType; h3Id?: string; anchor?: AnchorPoint | null }) => {
+    (opts?: { profile?: ProfileType; h3Id?: string; anchors?: AnchorPoint[] }) => {
       const nextProf = opts?.profile ?? selectedProfile;
-      const nextAnc = opts?.anchor !== undefined ? opts.anchor : anchor;
+      const nextAnchors = opts?.anchors !== undefined ? opts.anchors : anchors;
       const params = new URLSearchParams({ profil: nextProf });
       if (opts?.h3Id) params.set("h3", opts.h3Id);
-      if (nextAnc) {
-        params.set("anchor_lat", String(nextAnc.lat));
-        params.set("anchor_lon", String(nextAnc.lon));
-        params.set("anchor_label", nextAnc.label);
+      if (nextAnchors.length > 0) {
+        params.set(
+          "anchors",
+          JSON.stringify(nextAnchors.map(({ label, lat, lon }) => ({ label, lat, lon })))
+        );
       }
       window.history.pushState(null, "", `/cek-lokasi?${params.toString()}`);
       setSelectedProfile(nextProf);
-      setAnchor(nextAnc ?? null);
+      setAnchors(nextAnchors);
       setPendingSelectId(opts?.h3Id ?? null);
       setView("workspace");
-      if (nextAnc && !opts?.h3Id) {
-        setFocusTarget({ lat: nextAnc.lat, lon: nextAnc.lon, ts: Date.now() });
+      if (nextAnchors.length > 0 && !opts?.h3Id) {
+        const meanLat = nextAnchors.reduce((s, a) => s + a.lat, 0) / nextAnchors.length;
+        const meanLon = nextAnchors.reduce((s, a) => s + a.lon, 0) / nextAnchors.length;
+        setFocusTarget({ lat: meanLat, lon: meanLon, ts: Date.now() });
       }
     },
-    [selectedProfile, anchor]
+    [selectedProfile, anchors]
   );
 
   const navigateToLanding = useCallback(() => {
@@ -248,31 +290,44 @@ export function App() {
     setView("landing");
   }, []);
 
+  const handleAddAnchor = useCallback((next: AnchorPoint) => {
+    setAnchors((prev) => appendAnchorUnique(prev, next));
+  }, []);
+
+  const handleRemoveAnchor = useCallback((idx: number) => {
+    setAnchors((prev) => prev.filter((_, i) => i !== idx));
+  }, []);
+
+  const handleClearAnchors = useCallback(() => {
+    setAnchors([]);
+  }, []);
+
   const handleRunAlternative = useCallback(async () => {
     if (!selectedCellId) return;
     setLoadingAlternative(true);
     setErrorMsg(null);
     try {
-      const alt = await findAlternatives(selectedCellId, selectedProfile, anchor, 1500);
+      const alt = await findAlternatives(selectedCellId, selectedProfile, anchors, 1500);
       setAlternative(alt);
     } catch {
       setErrorMsg("Belum dapat mencari zona alternatif di sekitar titik ini.");
     } finally {
       setLoadingAlternative(false);
     }
-  }, [selectedCellId, selectedProfile, anchor]);
+  }, [selectedCellId, selectedProfile, anchors]);
 
   const handleSelectSearchResult = useCallback(
     (item: SearchResultItem) => {
+      const nextAnchors = appendAnchorUnique(anchors, {
+        label: item.label,
+        sublabel: item.sublabel,
+        lat: item.lat,
+        lon: item.lon,
+        h3_id: item.h3_id,
+      });
       setFocusTarget({ lat: item.lat, lon: item.lon, ts: Date.now() });
       if (item.kind === "zone") {
-        void handleSelectCell(item.h3_id, true, selectedProfile, {
-          label: item.label,
-          sublabel: item.sublabel,
-          lat: item.lat,
-          lon: item.lon,
-          h3_id: item.h3_id,
-        });
+        void handleSelectCell(item.h3_id, true, selectedProfile, nextAnchors);
       } else {
         inspectAbortRef.current?.abort();
         setSelectedCellId(null);
@@ -281,7 +336,7 @@ export function App() {
         setLoadingInspect(false);
       }
     },
-    [handleSelectCell, selectedProfile]
+    [anchors, handleSelectCell, selectedProfile]
   );
 
   const handleToggleSaveCompare = useCallback((item: InspectResponse) => {
@@ -307,8 +362,10 @@ export function App() {
           <TopControlBar
             selectedProfile={selectedProfile}
             onSelectProfile={setSelectedProfile}
-            anchor={anchor}
-            onSetAnchor={setAnchor}
+            anchors={anchors}
+            onAddAnchor={handleAddAnchor}
+            onRemoveAnchor={handleRemoveAnchor}
+            onClearAnchors={handleClearAnchors}
             onSelectSearchResult={handleSelectSearchResult}
             theme={theme}
             onToggleTheme={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
@@ -355,7 +412,7 @@ export function App() {
                   setFloodFilter("all");
                   setRegionFilter("all");
                 }}
-                anchor={anchor}
+                anchors={anchors}
                 floodFilter={floodFilter}
                 onChangeFloodFilter={setFloodFilter}
                 regionFilter={regionFilter}
@@ -377,7 +434,7 @@ export function App() {
 
             <InspectorDrawer
               profile={selectedProfile}
-              anchor={anchor}
+              anchors={anchors}
               topRecommendations={topRecommendations}
               inspection={inspection}
               loadingInspect={loadingInspect}
@@ -404,7 +461,7 @@ export function App() {
       <CompareModal
         open={showCompare}
         items={savedLocations}
-        anchor={anchor}
+        anchors={anchors}
         onClose={() => setShowCompare(false)}
         onFocusCell={(hid) => void handleSelectCell(hid, true)}
         onRemoveItem={(hid) => setSavedLocations((prev) => prev.filter((x) => x.h3_id !== hid))}
