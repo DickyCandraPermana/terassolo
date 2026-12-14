@@ -38,7 +38,7 @@ PROFILE_CONFIGS: dict[ProfileType, ProfileMetadata] = {
     "keluarga_muda": ProfileMetadata(
         profile="keluarga_muda",
         label="Keluarga Muda",
-        short_desc="Fokus lingkungan tenang, akses mobil lega, dekat sekolah & faskes, serta aman banjir.",
+        short_desc="Mengutamakan lingkungan tenang dan aman banjir dengan akses mobil yang lega menuju sekolah maupun fasilitas kesehatan.",
         weights={
             "commute": 0.25,
             "tranquility": 0.30,
@@ -50,7 +50,7 @@ PROFILE_CONFIGS: dict[ProfileType, ProfileMetadata] = {
     "pekerja_muda": ProfileMetadata(
         profile="pekerja_muda",
         label="Profesional / Remote",
-        short_desc="Fokus komuter cepat ke titik kerja, kuliner & minimarket dekat, serta akses transportasi.",
+        short_desc="Mengutamakan waktu tempuh singkat ke tempat kerja dengan pilihan kuliner, minimarket, serta transportasi yang dekat.",
         weights={
             "commute": 0.30,
             "tranquility": 0.15,
@@ -62,7 +62,7 @@ PROFILE_CONFIGS: dict[ProfileType, ProfileMetadata] = {
     "perantau_awal": ProfileMetadata(
         profile="perantau_awal",
         label="Perantau Awal / Mahasiswa",
-        short_desc="Fokus biaya kawasan terjangkau, dekat kampus/kos, halte BST, dan warung harian.",
+        short_desc="Mengutamakan biaya kawasan terjangkau dekat kampus dan klaster kos, dengan akses halte BST yang mudah.",
         weights={
             "commute": 0.25,
             "tranquility": 0.10,
@@ -443,7 +443,7 @@ class SpatialService:
         w = scored["weights"]
         details = {
             "commute": f"Jarak {scored['anchor_distance_km']:.1f} km (~{scored['est_commute_min']:.0f} mnt) · Akses jalan {float(cell['road_access_score']):.0f}/100",
-            "tranquility": f"Hunian RDTR {round(float(cell['rdtr_res_share']) * 100)}% · Jalan terbatas {round(float(cell['restricted_road_ratio']) * 100)}%",
+            "tranquility": f"Dominasi rumah {round(float(cell['rdtr_res_share']) * 100)}% · Jalan sempit/terbatas {round(float(cell['restricted_road_ratio']) * 100)}%",
             "amenity": f"{int(cell['health_1km'])} faskes, {int(cell['edu_1km'])} sekolah, {int(cell['food_1km'])} kuliner (1 km)",
             "flood_safety": f"Risiko banjir {str(cell['flood_risk_level']).upper()} · ~{int(round(float(cell['dist_river_m'])))} m ke sungai",
             "affordability": f"Indikasi biaya {cell['cost_tier']} (indeks {float(cell['cost_index']):.0f}/100)",
@@ -520,7 +520,7 @@ class SpatialService:
                 SurveyChecklistItem(
                     id="chk_commute",
                     priority="wajib",
-                    title=f"Uji rute berangkat pukul 07.00–08.00 melewati {bottlenecks[0].name}",
+                    title=f"Uji rute berangkat pukul 07.00 sampai 08.00 melewati {bottlenecks[0].name}",
                     reason="Jalur menuju titik tujuan berpotensi melintasi titik padat atau perlintasan sebidang KA.",
                 )
             )
@@ -724,13 +724,16 @@ class SpatialService:
         w = origin_scored["weights"]
         deltas: list[FactorDeltaItem] = []
         for p in ("commute", "tranquility", "amenity", "flood_safety", "affordability"):
-            d_pts = round(w[p] * (target_scored["sub_scores"][p] - origin_scored["sub_scores"][p]), 2)
+            o_sub = origin_scored["sub_scores"][p]
+            t_sub = target_scored["sub_scores"][p]
+            d_pts = round(w[p] * (t_sub - o_sub), 2)
+            verb = "naik" if t_sub >= o_sub else "turun"
             deltas.append(
                 FactorDeltaItem(
                     pillar=p,
                     label=PILLAR_LABELS[p],
                     delta_points=d_pts,
-                    explanation=f"{origin_scored['sub_scores'][p]:.0f} -> {target_scored['sub_scores'][p]:.0f} ({d_pts:+.1f} poin)",
+                    explanation=f"{verb} dari {o_sub:.0f} ke {t_sub:.0f} ({d_pts:+.1f} poin)",
                 )
             )
         deltas.sort(key=lambda d: abs(d.delta_points), reverse=True)

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, ChevronUp, Database, Layers, ShieldCheck, X } from "lucide-react";
+import { formatIdNumber } from "../config/brand";
 import { fetchMethodology } from "../lib/api";
 import type { MethodologyResponse } from "../types/terassolo";
 
@@ -11,6 +12,7 @@ interface Props {
 export function MethodologyModal({ open, onClose }: Props) {
   const [data, setData] = useState<MethodologyResponse | null>(null);
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showTech, setShowTech] = useState(false);
 
   useEffect(() => {
@@ -22,18 +24,25 @@ export function MethodologyModal({ open, onClose }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
 
+  const loadMethodology = (signal?: AbortSignal) => {
+    setLoading(true);
+    setErrorMsg(null);
+    fetchMethodology(signal)
+      .then(setData)
+      .catch((err) => {
+        if (!(err instanceof DOMException && err.name === "AbortError")) {
+          setErrorMsg("Gagal memuat ringkasan data teknis.");
+        }
+      })
+      .finally(() => {
+        if (!signal?.aborted) setLoading(false);
+      });
+  };
+
   useEffect(() => {
     if (!open || data) return;
     const ctrl = new AbortController();
-    setLoading(true);
-    fetchMethodology(ctrl.signal)
-      .then(setData)
-      .catch(() => {
-        /* non-fatal */
-      })
-      .finally(() => {
-        if (!ctrl.signal.aborted) setLoading(false);
-      });
+    loadMethodology(ctrl.signal);
     return () => ctrl.abort();
   }, [open, data]);
 
@@ -53,52 +62,52 @@ export function MethodologyModal({ open, onClose }: Props) {
               id="method-modal-title"
               className="text-lg font-extrabold text-slate-900 dark:text-white"
             >
-              Sumber Data & Cara Kerja TerasSolo
+              Sumber Data &amp; Cara Kerja TerasSolo
             </h2>
             <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
-              Menggabungkan peta terbuka Solo Raya, jaringan sungai, fasilitas harian, dan tipologi kawasan hunian.
+              Menggabungkan peta terbuka Solo Raya, jalur sungai, fasilitas harian, serta pola lingkungan hunian.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Tutup modal data"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-stone-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950">
-            <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <Database className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
             <h3 className="mt-2 text-xs font-bold text-slate-900 dark:text-white">
               Cakupan Solo Raya Nyata
             </h3>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
               {data
-                ? `${data.total_cells.toLocaleString("id-ID")} area H3 (${data.kota_cells} di Kota Surakarta dan ${data.penyangga_cells} di penyangga Solo Baru, Colomadu, Kartasura, Palur, Ngemplak) serta ${data.total_pois.toLocaleString("id-ID")} titik fasilitas.`
-                : "Memuat ringkasan sel Solo Raya dan titik fasilitas dari DuckDB."}
+                ? `${data.total_cells.toLocaleString("id-ID")} zona di Solo Raya (${data.kota_cells} di Kota Surakarta dan ${data.penyangga_cells.toLocaleString("id-ID")} di wilayah penyangga) beserta ${data.total_pois.toLocaleString("id-ID")} titik fasilitas.`
+                : "Memuat ringkasan cakupan zona dan titik fasilitas Solo Raya."}
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-stone-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950">
-            <Layers className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <Layers className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
             <h3 className="mt-2 text-xs font-bold text-slate-900 dark:text-white">
               Skor Dinamis ke Titik Tujuan
             </h3>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-              Setiap lokasi dinilai berdasarkan 5 pilar: jarak komuter ke titik tujuanmu, ketenangan & akses mobil, fasilitas harian, keamanan banjir, serta indikasi biaya kawasan.
+              Tiap zona dinilai dari jarak ke titik tujuanmu, ketenangan lingkungan, fasilitas harian, keamanan banjir, serta indikasi biaya kawasan.
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-stone-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950">
-            <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
+            <ShieldCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
             <h3 className="mt-2 text-xs font-bold text-slate-900 dark:text-white">
               Saringan Sebelum Survei
             </h3>
             <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-400">
-              Indikator banjir memadukan pemetaan kelurahan BPBD Surakarta dan jarak ke koridor sungai utama Solo Raya. Tetap verifikasi langsung saat survei fisik.
+              Indikator banjir memadukan data kelurahan rawan BPBD Surakarta dengan jarak ke sungai utama. Kondisi drainase tetap perlu dicek saat survei.
             </p>
           </div>
         </div>
@@ -107,30 +116,41 @@ export function MethodologyModal({ open, onClose }: Props) {
           <button
             type="button"
             onClick={() => setShowTech((v) => !v)}
-            className="flex w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-slate-800 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60 transition"
+            className="flex min-h-[44px] w-full items-center justify-between px-4 py-3 text-left text-xs font-bold text-slate-800 hover:bg-slate-50 dark:text-slate-200 dark:hover:bg-slate-800/60 transition"
           >
-            <span>Detail Teknis & Clustering Tipologi Kawasan (Untuk Analis)</span>
-            {showTech ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            <span>Detail Teknis &amp; Pengelompokan Kawasan (Untuk Analis)</span>
+            {showTech ? <ChevronUp className="h-4 w-4" aria-hidden="true" /> : <ChevronDown className="h-4 w-4" aria-hidden="true" />}
           </button>
 
           {showTech && (
             <div className="border-t border-slate-200 px-4 py-3.5 text-xs dark:border-slate-800">
               {loading && !data ? (
-                <p className="text-slate-500">Memuat metrik model...</p>
+                <p className="text-slate-500">Memuat metrik pengelompokan kawasan...</p>
+              ) : errorMsg ? (
+                <div className="flex items-center justify-between gap-2 text-rose-600 dark:text-rose-400">
+                  <span>{errorMsg}</span>
+                  <button
+                    type="button"
+                    onClick={() => loadMethodology()}
+                    className="rounded-lg bg-rose-50 px-2.5 py-1 text-[11px] font-bold text-rose-700 dark:bg-rose-500/15 dark:text-rose-300"
+                  >
+                    Coba Lagi
+                  </button>
+                </div>
               ) : data ? (
                 <div className="space-y-4">
                   <div className="flex flex-wrap gap-3 text-[11px]">
                     <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono dark:bg-slate-800">
-                      K-Means k=5
+                      K-Means k=5 (H3 Res-9)
                     </span>
                     <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono dark:bg-slate-800">
-                      Silhouette: {data.silhouette_score.toFixed(4)}
+                      Silhouette: {formatIdNumber(data.silhouette_score, 4)}
                     </span>
                     <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono dark:bg-slate-800">
-                      Davies-Bouldin: {data.davies_bouldin_score.toFixed(4)}
+                      Davies-Bouldin: {formatIdNumber(data.davies_bouldin_score, 4)}
                     </span>
                     <span className="rounded-lg bg-slate-100 px-2.5 py-1 font-mono dark:bg-slate-800">
-                      Calinski-Harabasz: {data.calinski_harabasz_score.toFixed(1)}
+                      Calinski-Harabasz: {formatIdNumber(data.calinski_harabasz_score, 1)}
                     </span>
                   </div>
 
@@ -157,8 +177,8 @@ export function MethodologyModal({ open, onClose }: Props) {
                               {Math.round(a.avg_population).toLocaleString("id-ID")}
                             </td>
                             <td className="px-2 py-2 tabular-nums">{a.avg_res_buildings.toFixed(0)}</td>
-                            <td className="px-2 py-2 tabular-nums">{a.avg_cost_index.toFixed(1)}</td>
-                            <td className="pl-2 py-2 tabular-nums">{a.avg_dist_ppk_km.toFixed(2)} km</td>
+                            <td className="px-2 py-2 tabular-nums">{formatIdNumber(a.avg_cost_index)}</td>
+                            <td className="pl-2 py-2 tabular-nums">{formatIdNumber(a.avg_dist_ppk_km, 2)} km</td>
                           </tr>
                         ))}
                       </tbody>

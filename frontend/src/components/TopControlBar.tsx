@@ -87,14 +87,14 @@ export function TopControlBar({
   }, [query]);
 
   return (
-    <header className="z-20 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 bg-white/95 px-4 py-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900/95">
+    <header className="z-20 flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 bg-white px-4 py-2.5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <button
         type="button"
         onClick={onGoHome}
-        className="flex items-center gap-2.5 rounded-xl pr-2 text-left transition hover:opacity-90"
+        className="flex min-h-[44px] md:min-h-[38px] items-center gap-2.5 rounded-xl pr-2 text-left transition hover:opacity-90"
         title="Kembali ke beranda TerasSolo"
       >
-        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-sm">
+        <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs">
           <Home className="h-4 w-4" aria-hidden="true" />
         </div>
         <div>
@@ -107,19 +107,23 @@ export function TopControlBar({
             </span>
           </div>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
-            {BRAND.tagline} · {cellCount.toLocaleString("id-ID")} area
+            {BRAND.tagline} · {cellCount.toLocaleString("id-ID")} zona
           </p>
         </div>
       </button>
 
-      {/* Anchor Search & Active Anchor Pill */}
+      {/* Search & Profile Controls */}
       <div className="flex w-full flex-wrap items-center gap-2 lg:w-auto lg:flex-nowrap">
         <div ref={wrapRef} className="relative min-w-[220px] flex-1 sm:w-72 lg:w-80">
+          <label htmlFor="workspace-anchor-search" className="sr-only">
+            Cari titik tujuan atau kawasan Solo Raya
+          </label>
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400"
             aria-hidden="true"
           />
           <input
+            id="workspace-anchor-search"
             type="text"
             value={query}
             onFocus={() => setOpen(true)}
@@ -132,8 +136,7 @@ export function TopControlBar({
                 ? `Tujuan: ${anchor.label}`
                 : "Set titik tujuan (UNS, UMS, kantor, stasiun)..."
             }
-            aria-label="Set titik tujuan atau cari kawasan Solo Raya"
-            className="min-h-[40px] w-full rounded-xl border border-slate-200 bg-stone-50/80 pl-8 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-teal-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:focus:border-teal-400"
+            className="min-h-[44px] md:min-h-[40px] w-full rounded-xl border border-slate-200 bg-stone-50/80 pl-8 pr-9 text-xs text-slate-900 placeholder:text-slate-500 focus:border-teal-600 focus:bg-white focus:outline-hidden dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-400 dark:focus:border-teal-400"
           />
           {query && (
             <button
@@ -143,16 +146,16 @@ export function TopControlBar({
                 setOpen(true);
               }}
               aria-label="Hapus ketikan"
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 dark:hover:bg-slate-800"
             >
-              <X className="h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
 
           {open && results.length > 0 && (
             <div className="absolute left-0 right-0 z-40 mt-1 max-h-72 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
-              <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Pilih sebagai Titik Tujuan (Anchor)
+              <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Jadikan titik tujuan utama
               </div>
               {results.map((item) => (
                 <button
@@ -170,7 +173,7 @@ export function TopControlBar({
                     });
                     onSelectSearchResult(item);
                   }}
-                  className="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-teal-50 dark:hover:bg-slate-800"
+                  className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition hover:bg-teal-50 dark:hover:bg-slate-800"
                 >
                   <div className="min-w-0">
                     <div className="truncate font-semibold text-slate-900 dark:text-white">
@@ -180,8 +183,8 @@ export function TopControlBar({
                       {item.sublabel}
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
-                    Jadikan Tujuan
+                  <span className="shrink-0 rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
+                    Pilih
                   </span>
                 </button>
               ))}
@@ -190,16 +193,16 @@ export function TopControlBar({
         </div>
 
         {anchor && (
-          <div className="flex items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-200">
+          <div className="flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-800 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-200">
             <Compass className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span className="max-w-[140px] truncate">{anchor.label}</span>
             <button
               type="button"
               onClick={() => onSetAnchor(null)}
               aria-label="Hapus titik tujuan"
-              className="rounded p-0.5 hover:bg-teal-200/70 dark:hover:bg-teal-500/30"
+              className="rounded p-1 hover:bg-teal-200/70 dark:hover:bg-teal-500/30"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>
         )}
@@ -218,7 +221,8 @@ export function TopControlBar({
                 key={p}
                 type="button"
                 onClick={() => onSelectProfile(p)}
-                className={`flex min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
+                aria-label={PROFILE_UI[p].label}
+                className={`flex min-h-[40px] md:min-h-[34px] items-center gap-1.5 rounded-lg px-2.5 py-1 text-xs font-semibold transition ${
                   active
                     ? "bg-teal-600 text-white shadow-xs"
                     : "text-slate-600 hover:bg-white hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white"
@@ -234,20 +238,25 @@ export function TopControlBar({
         <button
           type="button"
           onClick={onOpenMethodology}
-          className="flex min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
-          title="Sumber Data & Cara Kerja"
+          className="flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:bg-slate-800"
+          title="Sumber Data dan Cara Kerja"
+          aria-label="Sumber Data dan Cara Kerja"
         >
-          <Info className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
-          <span className="hidden xl:inline">Data & Cara Kerja</span>
+          <Info className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+          <span className="hidden xl:inline">Data &amp; Cara Kerja</span>
         </button>
 
         <button
           type="button"
           onClick={onToggleTheme}
           aria-label={theme === "dark" ? "Aktifkan mode terang" : "Aktifkan mode gelap"}
-          className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
         >
-          {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {theme === "dark" ? (
+            <Sun className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Moon className="h-4 w-4" aria-hidden="true" />
+          )}
         </button>
       </div>
     </header>

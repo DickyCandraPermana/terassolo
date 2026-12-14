@@ -16,7 +16,6 @@ import {
   Route,
   Scale,
   ShieldAlert,
-  Sparkles,
   TrainFront,
   X,
 } from "lucide-react";
@@ -27,6 +26,7 @@ import {
   formatAmenityGroup,
   formatCostHint,
   formatFloodBadge,
+  formatIdNumber,
   formatPoiSource,
   PROFILE_UI,
 } from "../config/brand";
@@ -109,18 +109,19 @@ export function InspectorDrawer({
         </div>
 
         <p className="mt-3 text-xs leading-relaxed text-slate-600 dark:text-slate-400">
-          Klik salah satu rekomendasi di bawah atau pilih heksagon mana saja di peta untuk melihat
-          kelayakan hunian, kewaspadaan banjir, dan checklist survei lapangan.
+          Pilih salah satu rekomendasi berikut atau klik area mana saja di peta untuk melihat skor hunian, keamanan banjir, serta checklist survei lapangan.
         </p>
 
         {topRecommendations.length > 0 && (
           <div className="mt-4 space-y-2">
             <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300">
               <span className="flex items-center gap-1.5">
-                <Sparkles className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" />
+                <MapPin className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
                 Top 5 Zona untuk Profilmu
               </span>
-              <span className="text-[10px] font-medium text-slate-400">Klik untuk detail</span>
+              <span className="text-[10px] font-medium text-slate-500 dark:text-slate-400">
+                Klik untuk detail
+              </span>
             </div>
             {topRecommendations.map((rec, idx) => {
               const fb = formatFloodBadge(rec.flood_risk_level);
@@ -152,14 +153,14 @@ export function InspectorDrawer({
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-2 text-[10px] text-slate-600 dark:text-slate-300">
                     <span className="tabular-nums">
-                      {rec.anchor_distance_km.toFixed(1)} km (~{rec.est_commute_min.toFixed(0)} mnt)
+                      {formatIdNumber(rec.anchor_distance_km)} km (~{rec.est_commute_min.toFixed(0)} mnt)
                     </span>
                     <span>·</span>
                     <span
                       className={
                         fb.tone === "emerald"
-                          ? "text-emerald-700 dark:text-emerald-400 font-semibold"
-                          : "text-amber-700 dark:text-amber-300 font-semibold"
+                          ? "font-semibold text-emerald-700 dark:text-emerald-400"
+                          : "font-semibold text-amber-700 dark:text-amber-300"
                       }
                     >
                       {fb.label}
@@ -179,9 +180,9 @@ export function InspectorDrawer({
   if (loadingInspect || !inspection) {
     return (
       <aside className="fixed inset-0 z-30 flex w-full flex-col items-center justify-center bg-white p-6 md:static md:w-[420px] md:shrink-0 md:border-l md:border-slate-200 dark:bg-slate-950 dark:md:border-slate-800">
-        <Loader2 className="h-7 w-7 animate-spin text-teal-600 dark:text-teal-400" />
+        <Loader2 className="h-7 w-7 animate-spin text-teal-600 dark:text-teal-400" aria-hidden="true" />
         <p className="mt-3 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          Memuat profil lingkungan, jarak komuter &amp; cek banjir...
+          Memuat profil lingkungan, jarak komuter, dan info banjir...
         </p>
       </aside>
     );
@@ -221,7 +222,7 @@ export function InspectorDrawer({
               <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
                 {inspection.archetype_label}
               </span>
-              <span className="font-mono text-[10px] text-slate-400">
+              <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400">
                 #{inspection.h3_id.slice(-6)}
               </span>
             </div>
@@ -238,11 +239,38 @@ export function InspectorDrawer({
             type="button"
             onClick={onClose}
             aria-label="Tutup panel inspeksi"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+            className="flex h-11 w-11 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-500 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
+
+        {/* Quick Top 5 Switcher Strip */}
+        {topRecommendations.length > 0 && (
+          <div className="mt-2.5 flex items-center gap-1 overflow-x-auto pb-0.5">
+            <span className="shrink-0 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+              Top 5:
+            </span>
+            {topRecommendations.map((rec, idx) => {
+              const active = rec.h3_id === inspection.h3_id;
+              return (
+                <button
+                  key={rec.h3_id}
+                  type="button"
+                  onClick={() => onSelectCell(rec.h3_id, true)}
+                  title={`${rec.zone_name} (${rec.fit_score.toFixed(0)})`}
+                  className={`shrink-0 rounded-lg px-2 py-1 text-[10px] font-bold tabular-nums transition ${
+                    active
+                      ? "bg-teal-600 text-white"
+                      : "bg-stone-100 text-slate-700 hover:bg-teal-50 dark:bg-slate-800 dark:text-slate-300"
+                  }`}
+                >
+                  #{idx + 1} {rec.zone_name.split("&")[0].trim()}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
         {/* Verdict & 3 KPIs */}
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
@@ -252,11 +280,11 @@ export function InspectorDrawer({
             }`}
           >
             {inspection.verdict_tone === "rose" ? (
-              <ShieldAlert className="h-3.5 w-3.5" />
+              <ShieldAlert className="h-3.5 w-3.5" aria-hidden="true" />
             ) : inspection.verdict_tone === "amber" ? (
-              <AlertTriangle className="h-3.5 w-3.5" />
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
             ) : (
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             {inspection.verdict_label}
           </span>
@@ -265,7 +293,7 @@ export function InspectorDrawer({
         <div className="mt-3 grid grid-cols-3 gap-2">
           <div className="rounded-xl border border-slate-200 bg-stone-50 p-2.5 dark:border-slate-800 dark:bg-slate-950">
             <div className="text-[10px] font-semibold text-slate-500 dark:text-slate-400">
-              Skor Cocok
+              Skor Hunian
             </div>
             <div className="mt-0.5 text-lg font-extrabold tabular-nums text-teal-700 dark:text-teal-300">
               {inspection.fit_score.toFixed(0)}
@@ -278,9 +306,9 @@ export function InspectorDrawer({
               {anchor ? "Ke Tujuan" : "Ke Pusat"}
             </div>
             <div className="mt-0.5 text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
-              {inspection.anchor_distance_km.toFixed(1)} km
+              {formatIdNumber(inspection.anchor_distance_km)} km
             </div>
-            <div className="text-[10px] tabular-nums text-slate-500">
+            <div className="text-[10px] tabular-nums text-slate-500 dark:text-slate-400">
               ~{inspection.est_commute_min.toFixed(0)} mnt
             </div>
           </div>
@@ -304,7 +332,9 @@ export function InspectorDrawer({
                 ? "Waspada"
                 : "Rawan"}
             </div>
-            <div className="truncate text-[10px] text-slate-500">{inspection.cost_tier}</div>
+            <div className="truncate text-[10px] text-slate-500 dark:text-slate-400">
+              {inspection.cost_tier}
+            </div>
           </div>
         </div>
 
@@ -313,13 +343,13 @@ export function InspectorDrawer({
           <button
             type="button"
             onClick={() => onToggleSaveCompare(inspection)}
-            className={`flex min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
+            className={`flex min-h-[44px] md:min-h-[36px] flex-1 items-center justify-center gap-1.5 rounded-xl border px-2.5 py-1.5 text-xs font-bold transition ${
               isSavedForCompare
                 ? "border-teal-600 bg-teal-600 text-white"
                 : "border-slate-200 bg-white text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             }`}
           >
-            <Bookmark className="h-3.5 w-3.5" />
+            <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{isSavedForCompare ? "Tersimpan" : "Bandingkan"}</span>
           </button>
 
@@ -327,9 +357,10 @@ export function InspectorDrawer({
             <button
               type="button"
               onClick={onOpenCompare}
-              className="flex min-h-[36px] items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-700 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
+              aria-label={`Buka perbandingan (${savedCount} tersimpan)`}
+              className="flex min-h-[44px] md:min-h-[36px] items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-xs font-bold text-teal-700 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
             >
-              <Scale className="h-3.5 w-3.5" />
+              <Scale className="h-3.5 w-3.5" aria-hidden="true" />
               <span>({savedCount})</span>
             </button>
           )}
@@ -337,13 +368,13 @@ export function InspectorDrawer({
           <button
             type="button"
             onClick={handleCopyWa}
-            className="flex min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
-            title="Salin ringkasan + checklist survei ke WhatsApp"
+            className="flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-bold text-slate-800 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            title="Salin ringkasan dan checklist survei ke WhatsApp"
           >
             {copiedWa ? (
-              <Check className="h-3.5 w-3.5 text-emerald-600" />
+              <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
             ) : (
-              <Copy className="h-3.5 w-3.5" />
+              <Copy className="h-3.5 w-3.5" aria-hidden="true" />
             )}
             <span>{copiedWa ? "Tersalin" : "WA + Checklist"}</span>
           </button>
@@ -352,18 +383,18 @@ export function InspectorDrawer({
             type="button"
             onClick={() => window.print()}
             aria-label="Cetak ringkasan"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
-            <Printer className="h-3.5 w-3.5" />
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
 
           <button
             type="button"
             onClick={() => downloadHexKml(inspection, alternative)}
-            aria-label="Unduh batas KML"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+            aria-label="Unduh batas area KML"
+            className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
           >
-            <Download className="h-3.5 w-3.5" />
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
 
@@ -372,7 +403,7 @@ export function InspectorDrawer({
           <button
             type="button"
             onClick={() => setActiveTab("lingkungan")}
-            className={`min-h-[32px] rounded-lg text-xs font-bold transition ${
+            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-xs font-bold transition ${
               activeTab === "lingkungan"
                 ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
                 : "text-slate-600 dark:text-slate-400"
@@ -383,7 +414,7 @@ export function InspectorDrawer({
           <button
             type="button"
             onClick={() => setActiveTab("fasilitas")}
-            className={`min-h-[32px] rounded-lg text-xs font-bold transition ${
+            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-xs font-bold transition ${
               activeTab === "fasilitas"
                 ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
                 : "text-slate-600 dark:text-slate-400"
@@ -402,7 +433,7 @@ export function InspectorDrawer({
             {inspection.bottleneck_warnings.length > 0 && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 text-xs dark:border-amber-500/30 dark:bg-amber-500/15">
                 <div className="flex items-start gap-2">
-                  <TrainFront className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" />
+                  <TrainFront className="mt-0.5 h-4 w-4 shrink-0 text-amber-700 dark:text-amber-300" aria-hidden="true" />
                   <div>
                     <p className="font-bold text-amber-900 dark:text-amber-200">
                       Catatan Rute Komuter ({inspection.bottleneck_warnings[0].name})
@@ -418,10 +449,10 @@ export function InspectorDrawer({
             {/* Archetype & Flood context */}
             <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-slate-900 dark:text-white">
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white">
                   Karakter: {inspection.archetype_label}
-                </span>
-                <span className="text-[11px] font-semibold text-slate-500">
+                </h3>
+                <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
                   {costInfo.hint.split("(")[0].trim()}
                 </span>
               </div>
@@ -450,9 +481,9 @@ export function InspectorDrawer({
                 className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-2xl bg-teal-600 px-4 py-2.5 text-xs font-bold text-white shadow-xs transition hover:bg-teal-500 disabled:opacity-60"
               >
                 {loadingAlternative ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
                 ) : (
-                  <Compass className="h-4 w-4" />
+                  <Compass className="h-4 w-4" aria-hidden="true" />
                 )}
                 <span>Carikan Alternatif Lebih Nyaman (&lt; 1,5 km)</span>
               </button>
@@ -469,27 +500,27 @@ export function InspectorDrawer({
             <div className="grid grid-cols-2 gap-2.5 text-xs">
               <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  <Building2 className="h-3.5 w-3.5 text-teal-600" />
+                  <Building2 className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
                   <span>Hunian &amp; Warga</span>
                 </div>
                 <div className="mt-1.5 text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
                   {inspection.res_buildings} rumah
                 </div>
-                <p className="mt-0.5 text-[10px] text-slate-500">
-                  ~{inspection.est_population.toLocaleString("id-ID")} penduduk · tutupan{" "}
+                <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
+                  ~{inspection.est_population.toLocaleString("id-ID")} penduduk · kepadatan{" "}
                   {Math.round(inspection.building_coverage * 100)}%
                 </p>
               </div>
 
               <div className="rounded-2xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900">
                 <div className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                  <Route className="h-3.5 w-3.5 text-teal-600" />
+                  <Route className="h-3.5 w-3.5 text-teal-600" aria-hidden="true" />
                   <span>Jalan &amp; BST</span>
                 </div>
                 <div className="mt-1.5 text-sm font-extrabold tabular-nums text-slate-900 dark:text-white">
                   Skor Jalan {inspection.road_access_score.toFixed(0)}/100
                 </div>
-                <p className="mt-0.5 text-[10px] text-slate-500">
+                <p className="mt-0.5 text-[10px] text-slate-500 dark:text-slate-400">
                   {inspection.bst_stops_500m} halte BST (500 m) · {inspection.major_roads} jalan utama
                 </p>
               </div>
@@ -498,10 +529,10 @@ export function InspectorDrawer({
             {/* Survey Checklist */}
             <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
               <div className="mb-2.5 flex items-center gap-2">
-                <ClipboardCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" />
-                <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+                <ClipboardCheck className="h-4 w-4 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white">
                   Checklist Wajib Saat Survei Lokasi
-                </h4>
+                </h3>
               </div>
               <ul className="space-y-2.5">
                 {inspection.survey_checklist.map((chk) => (
@@ -528,45 +559,45 @@ export function InspectorDrawer({
 
             {/* Property Search Links */}
             <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
-              <h4 className="text-xs font-bold text-slate-900 dark:text-white">
+              <h3 className="text-xs font-bold text-slate-900 dark:text-white">
                 Cari Unit Tersedia di Zona Ini
-              </h4>
+              </h3>
               <div className="mt-2.5 flex flex-wrap gap-2">
                 <a
                   href={lookupUrls.rentHouseUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                 >
                   <span>Cari Kontrakan</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
                 <a
                   href={lookupUrls.buyHouseUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                 >
                   <span>Cari Rumah Dijual</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
                 <a
                   href={lookupUrls.kosUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-slate-200 bg-stone-50 px-2.5 py-1.5 text-[11px] font-semibold text-slate-700 hover:border-teal-500 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-300"
                 >
                   <span>Cari Kos Awal</span>
-                  <ExternalLink className="h-3 w-3" />
+                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
                 </a>
                 <a
                   href={buildGoogleMapsUrl(inspection.lat, inspection.lon, inspection.zone_name)}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-700 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
+                  className="inline-flex min-h-[36px] items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 py-1.5 text-[11px] font-semibold text-teal-700 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
                 >
-                  <MapPin className="h-3 w-3" />
-                  <span>Street View / Maps</span>
+                  <MapPin className="h-3 w-3" aria-hidden="true" />
+                  <span>Lihat di Google Maps</span>
                 </a>
               </div>
             </div>
@@ -586,7 +617,7 @@ export function InspectorDrawer({
                   key={t.key}
                   type="button"
                   onClick={() => setGroupFilter(t.key)}
-                  className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
+                  className={`min-h-[34px] rounded-full px-2.5 py-1 text-[11px] font-semibold transition ${
                     groupFilter === t.key
                       ? "bg-teal-600 text-white"
                       : "bg-white text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-800"
@@ -599,7 +630,7 @@ export function InspectorDrawer({
 
             {filteredAmenities.length === 0 ? (
               <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-                Tidak ada fasilitas kategori ini dalam radius ~850 m.
+                Tidak ada fasilitas kategori ini dalam radius sekitar 850 m.
               </div>
             ) : (
               <div className="space-y-2">

@@ -7,13 +7,13 @@ import type {
 
 export const BRAND = {
   name: "TerasSolo",
-  nameNote: "Tentative",
+  nameNote: "Nama sementara",
   city: "Solo Raya",
   cityFormal: "Surakarta & Penyangga",
   tagline: "Panduan Lokasi Hunian",
   heroHeadline: "Baru pindah ke Solo? Kenali lingkungannya sebelum pilih rumah.",
   heroSubtitle:
-    "Mulai dari titik kerja atau kampus tujuanmu, cek ketenangan, risiko banjir, dan akses jalan di seluruh Solo Raya tanpa perlu hafal nama kecamatan.",
+    "Mulai dari lokasi kerja atau kampus tujuanmu, lalu cek ketenangan, keamanan banjir, serta akses jalan di Solo Raya tanpa perlu hafal nama kecamatan.",
 } as const;
 
 export const PROFILE_UI: Record<
@@ -22,20 +22,24 @@ export const PROFILE_UI: Record<
 > = {
   keluarga_muda: {
     label: "Keluarga Muda",
-    shortDesc: "Tenang, akses mobil lega, dekat sekolah & RS, aman banjir",
+    shortDesc: "Lingkungan tenang dan aman banjir dengan jalan lega untuk mobil menuju sekolah atau faskes.",
     badge: "Rumah Tapak / Kontrakan",
   },
   pekerja_muda: {
     label: "Profesional / Remote",
-    shortDesc: "Komuter cepat, kuliner & minimarket dekat, akses kota praktis",
+    shortDesc: "Waktu tempuh singkat ke lokasi kerja dengan pilihan warung, minimarket, dan transportasi dekat.",
     badge: "Rumah Mungil / Paviliun",
   },
   perantau_awal: {
     label: "Perantau Awal",
-    shortDesc: "Biaya kawasan terjangkau, dekat kampus/kos & rute BST",
+    shortDesc: "Biaya kawasan terjangkau dekat kampus dan klaster kos, dengan akses halte BST yang mudah.",
     badge: "Kontrakan / Kos Adaptasi",
   },
 };
+
+export function formatIdNumber(val: number, digits = 1): string {
+  return val.toFixed(digits).replace(".", ",");
+}
 
 export function formatFloodBadge(level: "rendah" | "sedang" | "tinggi"): {
   label: string;
@@ -50,10 +54,10 @@ export function formatCostHint(tier: string): {
   hint: string;
   tone: "emerald" | "teal" | "amber" | "rose";
 } {
-  if (tier === "Tinggi") return { hint: "Pusat kota / koridor utama (cenderung tinggi)", tone: "rose" };
+  if (tier === "Tinggi") return { hint: "Pusat kota atau koridor utama (cenderung tinggi)", tone: "rose" };
   if (tier === "Menengah Atas") return { hint: "Area strategis matang (menengah atas)", tone: "amber" };
   if (tier === "Menengah") return { hint: "Kawasan hunian seimbang (menengah)", tone: "teal" };
-  return { hint: "Pinggiran / penyangga (lebih terjangkau)", tone: "emerald" };
+  return { hint: "Area pinggiran atau penyangga (lebih terjangkau)", tone: "emerald" };
 }
 
 export function formatPoiSource(source: string): string {
@@ -116,8 +120,8 @@ export function buildSingleWhatsappSummary(
     `Karakter: *${insp.archetype_label}*`,
     `Kesimpulan: *${insp.verdict_label}*`,
     "",
-    `- Skor Cocok: *${insp.fit_score.toFixed(0)}/100*`,
-    `- Komuter ke Tujuan: *${insp.anchor_distance_km.toFixed(1)} km* (~${insp.est_commute_min.toFixed(0)} mnt)`,
+    `- Skor Hunian: *${insp.fit_score.toFixed(0)}/100*`,
+    `- Komuter ke Tujuan: *${formatIdNumber(insp.anchor_distance_km)} km* (~${insp.est_commute_min.toFixed(0)} mnt)`,
     `- Banjir: *${floodLabel}* (~${Math.round(insp.dist_river_m)} m ke sungai)`,
     `- Indikasi Biaya Kawasan: *${insp.cost_tier}*`,
     `- Lingkungan: ${insp.res_buildings} rumah, ${insp.health_1km} faskes, ${insp.edu_1km} sekolah (1 km), ${insp.bst_stops_500m} halte BST`,
@@ -145,7 +149,7 @@ export function buildSingleWhatsappSummary(
       "",
       `*Alternatif Lebih Nyaman (< 1,5 km):*`,
       `Geser *${alt.shift_distance_m.toFixed(0)} m* ke *${alt.recommended_shift.zone_name}* (${alt.recommended_shift.kabupaten_kota})`,
-      `- Skor Cocok naik ke *${alt.recommended_shift.fit_score.toFixed(0)}/100*`,
+      `- Skor Hunian naik ke *${alt.recommended_shift.fit_score.toFixed(0)}/100*`,
       `Maps saran: https://maps.google.com/?q=${alt.recommended_shift.lat.toFixed(5)},${alt.recommended_shift.lon.toFixed(5)}`
     );
   }
@@ -167,7 +171,7 @@ export function buildCompareWhatsappSummary(
     const floodLabel = formatFloodBadge(item.flood_risk_level).label;
     lines.push(
       `${idx + 1}. *${item.zone_name}* (${item.kabupaten_kota})`,
-      `   Skor: *${item.fit_score.toFixed(0)}/100* | Jarak: ${item.anchor_distance_km.toFixed(1)} km (~${item.est_commute_min.toFixed(0)} mnt) | ${floodLabel} | Biaya: ${item.cost_tier}`,
+      `   Skor Hunian: *${item.fit_score.toFixed(0)}/100* | Jarak: ${formatIdNumber(item.anchor_distance_km)} km (~${item.est_commute_min.toFixed(0)} mnt) | ${floodLabel} | Biaya: ${item.cost_tier}`,
       `   Maps: https://maps.google.com/?q=${item.lat.toFixed(5)},${item.lon.toFixed(5)}`
     );
   });

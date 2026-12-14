@@ -3,6 +3,7 @@ import { Check, Copy, MapPin, Trash2, X } from "lucide-react";
 import {
   buildCompareWhatsappSummary,
   formatFloodBadge,
+  formatIdNumber,
   PROFILE_UI,
 } from "../config/brand";
 import type { AnchorPoint, InspectResponse } from "../types/terassolo";
@@ -79,18 +80,18 @@ export function CompareModal({
               type="button"
               onClick={handleCopy}
               disabled={items.length === 0}
-              className="flex min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500 disabled:opacity-50 transition"
+              className="flex min-h-[44px] md:min-h-[38px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500 disabled:opacity-50 transition"
             >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : <Copy className="h-3.5 w-3.5" aria-hidden="true" />}
               <span>{copied ? "Tersalin" : "Salin Ringkasan WA"}</span>
             </button>
             <button
               type="button"
               onClick={onClose}
               aria-label="Tutup perbandingan"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
             >
-              <X className="h-4 w-4" />
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -126,9 +127,9 @@ export function CompareModal({
                           type="button"
                           onClick={() => onRemoveItem(item.h3_id)}
                           aria-label={`Hapus ${item.zone_name}`}
-                          className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15"
+                          className="rounded-lg p-2 text-slate-400 hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15"
                         >
-                          <Trash2 className="h-3.5 w-3.5" />
+                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </th>
@@ -138,7 +139,7 @@ export function CompareModal({
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80">
                 <tr>
                   <td className="py-2.5 pr-4 font-medium text-slate-600 dark:text-slate-300">
-                    Skor Kecocokan
+                    Skor Hunian
                   </td>
                   {items.map((item) => (
                     <td key={item.h3_id} className="px-3 py-2.5 tabular-nums">
@@ -177,7 +178,7 @@ export function CompareModal({
                           : "text-slate-800 dark:text-slate-200"
                       }`}
                     >
-                      {item.anchor_distance_km.toFixed(1)} km (~{item.est_commute_min.toFixed(0)} mnt)
+                      {formatIdNumber(item.anchor_distance_km)} km (~{item.est_commute_min.toFixed(0)} mnt)
                     </td>
                   ))}
                 </tr>
@@ -248,9 +249,9 @@ export function CompareModal({
                           onFocusCell(item.h3_id);
                           onClose();
                         }}
-                        className="flex min-h-[36px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
+                        className="flex min-h-[44px] md:min-h-[36px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-3 py-1.5 text-xs font-bold text-teal-700 hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
                       >
-                        <MapPin className="h-3.5 w-3.5" />
+                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
                         <span>Fokus di Peta</span>
                       </button>
                     </td>

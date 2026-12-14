@@ -1,4 +1,5 @@
-import { ArrowRight, CheckCircle2, Compass } from "lucide-react";
+import { CheckCircle2, Compass } from "lucide-react";
+import { formatIdNumber } from "../config/brand";
 import type { AlternativeResponse } from "../types/terassolo";
 
 interface Props {
@@ -14,13 +15,13 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
     return (
       <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-3.5 text-xs dark:border-emerald-500/30 dark:bg-emerald-500/10">
         <div className="flex items-start gap-2.5">
-          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
           <div>
             <p className="font-bold text-emerald-900 dark:text-emerald-200">
               Titik ini sudah termasuk pilihan terbaik di radius 1,5 km
             </p>
             <p className="mt-1 text-[11px] text-emerald-800/90 dark:text-emerald-300/90">
-              Tidak ada sel tetangga dalam jarak dekat yang memberi kenaikan skor berarti untuk profil ini.
+              Tidak ada area tetangga dalam jarak dekat yang memberi kenaikan skor berarti untuk profil ini.
             </p>
           </div>
         </div>
@@ -32,7 +33,7 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
     <div className="rounded-2xl border border-teal-200 bg-teal-50/70 p-3.5 dark:border-teal-500/30 dark:bg-teal-950/30">
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Compass className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" />
+          <Compass className="h-4 w-4 shrink-0 text-teal-700 dark:text-teal-300" aria-hidden="true" />
           <div>
             <p className="text-xs font-extrabold text-slate-900 dark:text-white">
               Alternatif Lebih Nyaman ({shift_distance_m.toFixed(0)} m)
@@ -43,7 +44,7 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
           </div>
         </div>
         <span className="rounded-full bg-emerald-600 px-2 py-0.5 text-[11px] font-bold tabular-nums text-white">
-          {fit_gain >= 0 ? `+${fit_gain.toFixed(1)}` : fit_gain.toFixed(1)} skor
+          {fit_gain >= 0 ? `+${formatIdNumber(fit_gain)}` : formatIdNumber(fit_gain)} poin
         </span>
       </div>
 
@@ -53,7 +54,7 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
             Titik Awal
           </div>
           <div className="mt-0.5 font-extrabold tabular-nums text-slate-900 dark:text-white">
-            Skor {origin.fit_score.toFixed(0)}/100
+            Skor Hunian {origin.fit_score.toFixed(0)}/100
           </div>
           <div className="text-[10px] text-slate-500 dark:text-slate-400">
             Banjir {origin.flood_risk_level} · {origin.cost_tier}
@@ -64,7 +65,7 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
             Saran Geser
           </div>
           <div className="mt-0.5 font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
-            Skor {recommended_shift.fit_score.toFixed(0)}/100
+            Skor Hunian {recommended_shift.fit_score.toFixed(0)}/100
           </div>
           <div className="text-[10px] text-slate-600 dark:text-slate-300">
             Banjir {recommended_shift.flood_risk_level} · {recommended_shift.cost_tier}
@@ -91,7 +92,7 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
                 }`}
               >
                 {d.delta_points >= 0 ? "+" : ""}
-                {d.delta_points.toFixed(1)}
+                {formatIdNumber(d.delta_points)}
               </span>
             </li>
           ))}
@@ -101,10 +102,9 @@ export function AlternativeCard({ alternative, onJumpToShift }: Props) {
       <button
         type="button"
         onClick={() => onJumpToShift(recommended_shift.h3_id)}
-        className="mt-3 flex min-h-[40px] w-full items-center justify-center gap-1.5 rounded-xl bg-teal-600 px-3 py-2 text-xs font-bold text-white hover:bg-teal-500 transition"
+        className="mt-3 flex min-h-[44px] md:min-h-[40px] w-full items-center justify-center rounded-xl bg-teal-600 px-3 py-2 text-xs font-bold text-white transition hover:bg-teal-500"
       >
-        <span>Lihat Titik Alternatif di Peta</span>
-        <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        Lihat Titik Alternatif di Peta
       </button>
     </div>
   );

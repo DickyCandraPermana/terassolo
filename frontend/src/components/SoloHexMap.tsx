@@ -4,8 +4,22 @@ import { MapboxOverlay } from "@deck.gl/mapbox";
 import { H3HexagonLayer } from "@deck.gl/geo-layers";
 import { ArcLayer, GeoJsonLayer, ScatterplotLayer } from "@deck.gl/layers";
 import { cellToBoundary } from "h3-js";
-import { Box, Droplets, Eye, Globe, Layers, Route, Scale, Sparkles, X } from "lucide-react";
-import { formatFloodBadge, formatPoiSource } from "../config/brand";
+import {
+  Box,
+  ChevronDown,
+  Compass,
+  Droplets,
+  Eye,
+  Globe,
+  Layers,
+  Loader2,
+  RotateCcw,
+  Route,
+  Scale,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
+import { formatFloodBadge, formatIdNumber, formatPoiSource } from "../config/brand";
 import type {
   AlternativeResponse,
   AnchorPoint,
@@ -19,9 +33,11 @@ import type {
 interface Props {
   theme: "light" | "dark";
   cells: HexCellSummary[];
+  loadingCells: boolean;
   topRecommendations: HexCellSummary[];
   selectedCellId: string | null;
   onSelectCell: (h3Id: string, shouldFly?: boolean) => void;
+  onResetFilters: () => void;
   anchor: AnchorPoint | null;
   floodFilter: FloodFilterType;
   onChangeFloodFilter: (ff: FloodFilterType) => void;
@@ -145,9 +161,11 @@ function floodToRgba(
 export function SoloHexMap({
   theme,
   cells,
+  loadingCells,
   topRecommendations,
   selectedCellId,
   onSelectCell,
+  onResetFilters,
   anchor,
   floodFilter,
   onChangeFloodFilter,
@@ -176,6 +194,8 @@ export function SoloHexMap({
   const [basemap, setBasemap] = useState<"map" | "satellite">("map");
   const [mapMode, setMapMode] = useState<MapModeType>("fit");
   const [showRoadCorridors, setShowRoadCorridors] = useState(false);
+  const [showMobileOptions, setShowMobileOptions] = useState(false);
+  const [showMobileTop, setShowMobileTop] = useState(false);
   const [hexOpacity, setHexOpacity] = useState<number>(68);
   const [hoverInfo, setHoverInfo] = useState<{
     x: number;
@@ -186,6 +206,11 @@ export function SoloHexMap({
     x: number;
     y: number;
     poi: NearbyAmenity;
+  } | null>(null);
+  const [anchorHover, setAnchorHover] = useState<{
+    x: number;
+    y: number;
+    label: string;
   } | null>(null);
 
   useEffect(() => {
@@ -240,8 +265,12 @@ export function SoloHexMap({
   useEffect(() => {
     if (!overlayRef.current) return;
     const isDark = theme === "dark";
-    const targetCellId = alternative && !alternative.is_already_optimal
-      ? alternative.recommended_shift.h3_id
+    const targetCellId =
+      alternative && !alternative.is_already_optimal
+        ? alternative.recommended_shift.h3_id
+        : null;
+    const selectedCell = selectedCellId
+      ? cells.find((c) => c.h3_id === selectedCellId) ?? null
       : null;
     const layers: unknown[] = [];
 
@@ -296,6 +325,7 @@ export function SoloHexMap({
           getElevation: [extruded, hexOpacity > 0, mapMode],
         },
         onHover: (info) => {
+          setAnchorHover(null);
           if (info.object) {
             setHoverInfo({ x: info.x, y: info.y, cell: info.object as HexCellSummary });
           } else {
@@ -346,12 +376,28 @@ export function SoloHexMap({
       );
     }
 
+    if (anchor && selectedCell && selectedCell.anchor_distance_km > 0.25) {
+      layers.push(
+        new ArcLayer({
+          id: "anchor-commute-arc",
+          data: [{ from: selectedCell, to: anchor }],
+          pickable: false,
+          getWidth: 2.5,
+          getHeight: 0.28,
+          getSourcePosition: (d: { from: HexCellSummary; to: AnchorPoint }) => [d.from.lon, d.from.lat, 30],
+          getTargetPosition: (d: { from: HexCellSummary; to: AnchorPoint }) => [d.to.lon, d.to.lat, 65],
+          getSourceColor: [20, 184, 166, 190],
+          getTargetColor: [15, 118, 110, 230],
+        })
+      );
+    }
+
     if (anchor) {
       layers.push(
         new ScatterplotLayer<AnchorPoint>({
           id: "anchor-point-pin",
           data: [anchor],
-          pickable: false,
+          pickable: true,
           radiusMinPixels: 10,
           radiusMaxPixels: 14,
           getPosition: (d) => [d.lon, d.lat, 90],
@@ -359,6 +405,15 @@ export function SoloHexMap({
           getLineColor: [255, 255, 255, 255],
           stroked: true,
           lineWidthMinPixels: 3,
+          onHover: (info) => {
+            if (info.object) {
+              setHoverInfo(null);
+              setPoiHoverInfo(null);
+              setAnchorHover({ x: info.x, y: info.y, label: (info.object as AnchorPoint).label });
+            } else {
+              setAnchorHover(null);
+            }
+          },
         })
       );
     }
@@ -382,6 +437,7 @@ export function SoloHexMap({
           onHover: (info) => {
             if (info.object) {
               setHoverInfo(null);
+              setAnchorHover(null);
               setPoiHoverInfo({ x: info.x, y: info.y, poi: info.object as NearbyAmenity });
             } else {
               setPoiHoverInfo(null);
@@ -432,9 +488,9 @@ export function SoloHexMap({
     <div className="relative h-full w-full overflow-hidden bg-stone-100 dark:bg-slate-950">
       <div ref={containerRef} className="h-full w-full" />
 
-      {/* Top-Left Map Controls */}
+      {/* Top-Left Map Controls (Solid surfaces, no excessive blur) */}
       <div className="pointer-events-auto absolute left-3 top-3 z-10 flex max-w-[calc(100%-24px)] flex-wrap items-center gap-1.5">
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           {[
             { value: "all" as RegionFilterType, label: "Solo Raya" },
             { value: "kota" as RegionFilterType, label: "Kota Solo" },
@@ -444,7 +500,7 @@ export function SoloHexMap({
               key={r.value}
               type="button"
               onClick={() => onChangeRegionFilter(r.value)}
-              className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
+              className={`min-h-[38px] sm:min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
                 regionFilter === r.value
                   ? "bg-teal-600 text-white"
                   : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -455,16 +511,16 @@ export function SoloHexMap({
           ))}
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           {[
-            { value: "all" as FloodFilterType, label: "Semua Area" },
+            { value: "all" as FloodFilterType, label: "Semua" },
             { value: "aman" as FloodFilterType, label: "Aman Banjir" },
           ].map((f) => (
             <button
               key={f.value}
               type="button"
               onClick={() => onChangeFloodFilter(f.value)}
-              className={`min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
+              className={`min-h-[38px] sm:min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold transition ${
                 floodFilter === f.value
                   ? "bg-emerald-600 text-white"
                   : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
@@ -475,45 +531,94 @@ export function SoloHexMap({
           ))}
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             onClick={() => setMapMode("fit")}
-            className={`min-h-[30px] rounded-lg px-2 text-[11px] font-bold transition ${
+            className={`min-h-[38px] sm:min-h-[30px] rounded-lg px-2 text-[11px] font-bold transition ${
               mapMode === "fit"
                 ? "bg-slate-900 text-white dark:bg-teal-500"
                 : "text-slate-600 dark:text-slate-300"
             }`}
           >
-            Skor Cocok
+            Skor Hunian
           </button>
           <button
             type="button"
             onClick={() => setMapMode("flood")}
-            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition ${
+            className={`flex min-h-[38px] sm:min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition ${
               mapMode === "flood"
                 ? "bg-rose-600 text-white"
                 : "text-slate-600 dark:text-slate-300"
             }`}
           >
-            <Droplets className="h-3 w-3" />
+            <Droplets className="h-3 w-3" aria-hidden="true" />
             <span>Banjir</span>
           </button>
           <button
             type="button"
             onClick={() => setMapMode("roads")}
-            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition ${
+            className={`flex min-h-[38px] sm:min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold transition ${
               mapMode === "roads"
                 ? "bg-amber-600 text-white"
                 : "text-slate-600 dark:text-slate-300"
             }`}
           >
-            <Route className="h-3 w-3" />
+            <Route className="h-3 w-3" aria-hidden="true" />
             <span>Jalan</span>
           </button>
         </div>
 
-        <div className="flex items-center gap-1 rounded-xl border border-slate-200/90 bg-white/95 p-1 shadow-sm backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+        {/* Mobile View Options Toggle */}
+        <div className="relative md:hidden">
+          <button
+            type="button"
+            onClick={() => setShowMobileOptions((v) => !v)}
+            className="flex min-h-[40px] items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-[11px] font-bold text-slate-700 shadow-xs dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200"
+          >
+            <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Tampilan</span>
+          </button>
+          {showMobileOptions && (
+            <div className="absolute left-0 top-12 z-30 flex w-48 flex-col gap-1 rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+              <button
+                type="button"
+                onClick={onToggleExtruded}
+                className="flex min-h-[40px] items-center justify-between rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <span>Bentuk 3D</span>
+                <span className="text-teal-600">{extruded ? "Aktif" : "Mati"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={onToggleShowPois}
+                className="flex min-h-[40px] items-center justify-between rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <span>Titik Fasilitas</span>
+                <span className="text-teal-600">{showPois ? "Aktif" : "Mati"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowRoadCorridors((v) => !v)}
+                className="flex min-h-[40px] items-center justify-between rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <span>Koridor Jalan</span>
+                <span className="text-teal-600">{showRoadCorridors ? "Aktif" : "Mati"}</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setBasemap((b) => (b === "map" ? "satellite" : "map"))}
+                className="flex min-h-[40px] items-center justify-between rounded-lg px-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+              >
+                <span>Latar Peta</span>
+                <span className="text-teal-600">{basemap === "satellite" ? "Satelit" : "Peta"}</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Desktop Layer Toggles */}
+        <div className="hidden md:flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <button
             type="button"
             onClick={onToggleExtruded}
@@ -521,7 +626,7 @@ export function SoloHexMap({
               extruded ? "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300" : "text-slate-500"
             }`}
           >
-            <Box className="h-3 w-3" />
+            <Box className="h-3 w-3" aria-hidden="true" />
             <span>3D</span>
           </button>
           <button
@@ -531,7 +636,7 @@ export function SoloHexMap({
               showPois ? "bg-teal-50 text-teal-700 dark:bg-teal-500/15 dark:text-teal-300" : "text-slate-500"
             }`}
           >
-            <Eye className="h-3 w-3" />
+            <Eye className="h-3 w-3" aria-hidden="true" />
             <span>Fasilitas</span>
           </button>
           <button
@@ -541,7 +646,7 @@ export function SoloHexMap({
               showRoadCorridors ? "bg-amber-50 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" : "text-slate-500"
             }`}
           >
-            <Layers className="h-3 w-3" />
+            <Layers className="h-3 w-3" aria-hidden="true" />
             <span>Koridor</span>
           </button>
           <button
@@ -551,55 +656,161 @@ export function SoloHexMap({
               basemap === "satellite" ? "bg-slate-900 text-white" : "text-slate-600 dark:text-slate-300"
             }`}
           >
-            <Globe className="h-3 w-3" />
+            <Globe className="h-3 w-3" aria-hidden="true" />
             <span>{basemap === "satellite" ? "Satelit" : "Peta"}</span>
           </button>
         </div>
+
+        {loadingCells && (
+          <div className="flex items-center gap-1.5 rounded-xl border border-teal-200 bg-white px-2.5 py-1.5 text-[11px] font-semibold text-teal-700 shadow-xs dark:border-teal-500/30 dark:bg-slate-900 dark:text-teal-300">
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+            <span>Memuat peta...</span>
+          </div>
+        )}
       </div>
 
-      {/* Bottom-Left Legend + Quick Top Pick */}
-      <div className="pointer-events-auto absolute bottom-3 left-3 z-10 flex flex-col gap-2">
+      {/* Empty Map Filter State */}
+      {!loadingCells && cells.length === 0 && (
+        <div className="pointer-events-auto absolute left-1/2 top-1/2 z-20 w-72 -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-xl dark:border-slate-700 dark:bg-slate-900">
+          <p className="text-xs font-bold text-slate-900 dark:text-white">
+            Tidak ada zona yang cocok dengan filter ini
+          </p>
+          <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+            Kembalikan filter wilayah atau banjir untuk melihat semua zona Solo Raya.
+          </p>
+          <button
+            type="button"
+            onClick={onResetFilters}
+            className="mt-3 inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-teal-500"
+          >
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Reset Filter</span>
+          </button>
+        </div>
+      )}
+
+      {/* Bottom-Left Legend (Dynamic by mapMode) + Mobile Top 5 Sheet */}
+      <div className="pointer-events-auto absolute bottom-3 left-3 z-10 flex max-w-[calc(100%-70px)] flex-col gap-2">
         {!selectedCellId && topRecommendations.length > 0 && (
-          <div className="flex md:hidden items-center gap-2 rounded-xl border border-teal-200 bg-white/95 px-3 py-2 shadow-lg backdrop-blur-md dark:border-teal-500/30 dark:bg-slate-900/95">
-            <Sparkles className="h-4 w-4 text-teal-600" />
+          <div className="md:hidden">
+            {showMobileTop && (
+              <div className="mb-2 max-h-60 w-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+                <div className="mb-1.5 flex items-center justify-between px-1.5 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+                  <span>Top 5 Zona Rekomendasi</span>
+                  <button
+                    type="button"
+                    onClick={() => setShowMobileTop(false)}
+                    aria-label="Tutup daftar top 5"
+                    className="rounded p-1 text-slate-400"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden="true" />
+                  </button>
+                </div>
+                <div className="space-y-1">
+                  {topRecommendations.map((rec, idx) => (
+                    <button
+                      key={rec.h3_id}
+                      type="button"
+                      onClick={() => {
+                        setShowMobileTop(false);
+                        onSelectCell(rec.h3_id, true);
+                      }}
+                      className="flex min-h-[44px] w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-xs hover:bg-teal-50 dark:hover:bg-slate-800"
+                    >
+                      <div className="min-w-0">
+                        <div className="truncate font-bold text-slate-900 dark:text-white">
+                          #{idx + 1} {rec.zone_name}
+                        </div>
+                        <div className="truncate text-[10px] text-slate-500">
+                          {rec.kabupaten_kota} · {formatIdNumber(rec.anchor_distance_km)} km
+                        </div>
+                      </div>
+                      <span className="shrink-0 rounded-md bg-emerald-50 px-1.5 py-0.5 text-xs font-extrabold tabular-nums text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300">
+                        {rec.fit_score.toFixed(0)}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
             <button
               type="button"
-              onClick={() => onSelectCell(topRecommendations[0].h3_id, true)}
-              className="text-left text-xs font-bold text-slate-900 dark:text-white"
+              onClick={() => setShowMobileTop((v) => !v)}
+              className="flex min-h-[44px] items-center gap-2 rounded-xl border border-teal-200 bg-white px-3.5 py-2 text-xs font-bold text-slate-900 shadow-lg dark:border-teal-500/30 dark:bg-slate-900 dark:text-white"
             >
-              Buka #1: {topRecommendations[0].zone_name} ({topRecommendations[0].fit_score.toFixed(0)})
+              <Compass className="h-4 w-4 text-teal-600" aria-hidden="true" />
+              <span>Top 5 Rekomendasi ({topRecommendations[0].zone_name})</span>
+              <ChevronDown
+                className={`h-3.5 w-3.5 transition ${showMobileTop ? "rotate-180" : ""}`}
+                aria-hidden="true"
+              />
             </button>
           </div>
         )}
 
-        <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-[11px] shadow-md backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-          <div className="flex flex-wrap items-center gap-3 font-semibold text-slate-700 dark:text-slate-300">
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
-              Sangat Cocok (&ge;70)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
-              Cocok (52–69)
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
-              Moderat
-            </span>
-            <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
-              Rawan Banjir Tinggi
-            </span>
-          </div>
-          <div className="mt-1.5 flex items-center gap-2 text-[10px] text-slate-500">
-            <span>Transparansi</span>
+        <div className="rounded-xl border border-slate-200/90 bg-white/95 px-3 py-2 text-[11px] shadow-md backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/95">
+          {mapMode === "fit" && (
+            <div className="flex flex-wrap items-center gap-3 font-semibold text-slate-700 dark:text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+                Sangat Cocok (&ge;70)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-teal-600" />
+                Cocok (52 sampai 69)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                Moderat (&lt;52)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
+                Rawan Banjir Tinggi
+              </span>
+            </div>
+          )}
+          {mapMode === "flood" && (
+            <div className="flex flex-wrap items-center gap-3 font-semibold text-slate-700 dark:text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+                Relatif Aman Banjir
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                Waspada Genangan
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-rose-600" />
+                Rawan Banjir Tinggi
+              </span>
+            </div>
+          )}
+          {mapMode === "roads" && (
+            <div className="flex flex-wrap items-center gap-3 font-semibold text-slate-700 dark:text-slate-300">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-600" />
+                Akses Baik (&ge;65)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-500" />
+                Akses Sedang (40 sampai 64)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-slate-400" />
+                Jalan Lingkungan Sempit (&lt;40)
+              </span>
+            </div>
+          )}
+
+          <div className="mt-1.5 flex items-center gap-2 text-[10px] text-slate-500 dark:text-slate-400">
+            <label htmlFor="hex-opacity-slider">Transparansi</label>
             <input
+              id="hex-opacity-slider"
               type="range"
               min={15}
               max={95}
               value={hexOpacity}
               onChange={(e) => setHexOpacity(Number(e.target.value))}
-              aria-label="Transparansi warna peta"
               className="h-1.5 w-24 accent-teal-600"
             />
             <span className="tabular-nums">{hexOpacity}%</span>
@@ -616,18 +827,18 @@ export function SoloHexMap({
           <button
             type="button"
             onClick={onOpenCompare}
-            className="flex min-h-[32px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1 text-xs font-bold text-white hover:bg-teal-500"
+            className="flex min-h-[36px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1 text-xs font-bold text-white hover:bg-teal-500"
           >
-            <Scale className="h-3.5 w-3.5" />
+            <Scale className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Bandingkan</span>
           </button>
           <button
             type="button"
             onClick={onClearSaved}
             aria-label="Hapus semua simpanan"
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
+            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 dark:hover:bg-slate-800"
           >
-            <X className="h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
       )}
@@ -635,7 +846,7 @@ export function SoloHexMap({
       {/* Hover Tooltip */}
       {hoverInfo && (
         <div
-          className="pointer-events-none absolute z-30 w-60 rounded-xl border border-slate-200 bg-white/95 p-2.5 text-xs shadow-xl backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95"
+          className="pointer-events-none absolute z-30 w-60 rounded-xl border border-slate-200 bg-white/95 p-2.5 text-xs shadow-xl backdrop-blur-sm dark:border-slate-700 dark:bg-slate-900/95"
           style={{
             left: Math.min(Math.max(12, hoverInfo.x + 14), mapWidth - 252),
             top: Math.min(Math.max(12, hoverInfo.y + 14), mapHeight - 135),
@@ -660,7 +871,7 @@ export function SoloHexMap({
           </div>
           <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400">
             <span className="tabular-nums">
-              {hoverInfo.cell.anchor_distance_km.toFixed(1)} km (~{hoverInfo.cell.est_commute_min.toFixed(0)} mnt)
+              {formatIdNumber(hoverInfo.cell.anchor_distance_km)} km (~{hoverInfo.cell.est_commute_min.toFixed(0)} mnt)
             </span>
             <span>{formatFloodBadge(hoverInfo.cell.flood_risk_level).label}</span>
           </div>
@@ -669,7 +880,7 @@ export function SoloHexMap({
 
       {poiHoverInfo && (
         <div
-          className="pointer-events-none absolute z-30 max-w-[220px] rounded-xl border border-slate-200 bg-white/95 p-2 text-[11px] shadow-lg backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/95"
+          className="pointer-events-none absolute z-30 max-w-[220px] rounded-xl border border-slate-200 bg-white p-2 text-[11px] shadow-lg dark:border-slate-700 dark:bg-slate-900"
           style={{
             left: Math.min(Math.max(12, poiHoverInfo.x + 12), mapWidth - 230),
             top: Math.min(Math.max(12, poiHoverInfo.y + 12), mapHeight - 80),
@@ -678,8 +889,25 @@ export function SoloHexMap({
           <div className="truncate font-bold text-slate-900 dark:text-white">
             {poiHoverInfo.poi.name}
           </div>
-          <div className="text-[10px] text-slate-500">
+          <div className="text-[10px] text-slate-500 dark:text-slate-400">
             {poiHoverInfo.poi.distance_m.toFixed(0)} m · {formatPoiSource(poiHoverInfo.poi.source)}
+          </div>
+        </div>
+      )}
+
+      {anchorHover && (
+        <div
+          className="pointer-events-none absolute z-30 max-w-[230px] rounded-xl border border-teal-200 bg-teal-50 p-2 text-[11px] shadow-lg dark:border-teal-500/30 dark:bg-slate-900"
+          style={{
+            left: Math.min(Math.max(12, anchorHover.x + 12), mapWidth - 240),
+            top: Math.min(Math.max(12, anchorHover.y + 12), mapHeight - 70),
+          }}
+        >
+          <div className="text-[10px] font-bold uppercase text-teal-700 dark:text-teal-300">
+            Titik Tujuanmu
+          </div>
+          <div className="truncate font-bold text-slate-900 dark:text-white">
+            {anchorHover.label}
           </div>
         </div>
       )}

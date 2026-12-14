@@ -142,7 +142,7 @@ BOTTLENECK_POINTS = [
         "gerbang_komuter",
         -7.5581,
         110.7703,
-        "Kepadatan komuter mahasiswa dan arus utama Jl. Ahmad Yani Kartasura–Solo.",
+        "Kepadatan komuter mahasiswa dan arus utama Jl. Ahmad Yani Kartasura menuju Solo.",
     ),
     (
         "bn_bacem_soba",
@@ -983,7 +983,7 @@ def assign_archetypes(cells: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     cid_to_meta[c_city] = (
         0,
         "Pusat Kota & Komersial",
-        "Aktivitas bisnis, kuliner, dan layanan sangat padat dengan akses jalan utama rapat, namun lebih ramai dan biaya kawasan lebih tinggi.",
+        "Aktivitas niaga dan jalan utama sangat padat di sekitar sini, dengan suasana lebih ramai dan biaya kawasan lebih tinggi.",
     )
 
     # 2. Koridor Kampus & Perantau: highest kos/campus proximity among remaining
@@ -992,7 +992,7 @@ def assign_archetypes(cells: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     cid_to_meta[c_campus] = (
         1,
         "Koridor Kampus & Perantau",
-        "Dekat ekosistem pendidikan dan klaster kos dengan warung, minimarket, dan opsi hunian awal yang hidup.",
+        "Kawasan ini dekat kampus serta klaster kos sehingga pilihan warung harian dan hunian awal cukup beragam.",
     )
 
     # 3. Permukiman Inti Kota: highest population/res density among remaining
@@ -1001,7 +1001,7 @@ def assign_archetypes(cells: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     cid_to_meta[c_urban] = (
         2,
         "Permukiman Inti Kota",
-        "Lingkungan hunian kota yang mapan, dekat fasilitas umum harian dan jaringan jalan lingkungan yang rapat.",
+        "Lingkungan hunian kota yang sudah mapan dengan fasilitas umum harian dan akses jalan lingkungan yang dekat.",
     )
 
     # 4. Suburban Nyaman & Lega vs 5. Pinggiran Tenang & Hemat (split by cost/facilities)
@@ -1010,12 +1010,12 @@ def assign_archetypes(cells: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     cid_to_meta[c_suburb] = (
         3,
         "Suburban Nyaman & Lega",
-        "Kawasan permukiman penyangga yang lebih tenang dan lega untuk keluarga, dengan akses mobil serta fasilitas dasar yang memadai.",
+        "Kawasan penyangga yang lebih tenang untuk keluarga, dengan jalan cukup lega untuk mobil dan fasilitas dasar memadai.",
     )
     cid_to_meta[c_fringe] = (
         4,
         "Pinggiran Tenang & Hemat",
-        "Area pinggiran Solo Raya yang paling hening dan berbiaya kawasan terjangkau, cocok bagi pencari lahan lega dengan kendaraan pribadi.",
+        "Area pinggiran Solo Raya yang paling hening dengan biaya kawasan terjangkau, cocok bagi keluarga yang membawa kendaraan pribadi.",
     )
 
     cells["archetype_id"] = [cid_to_meta[c][0] for c in raw_labels]
@@ -1382,23 +1382,23 @@ def build_store() -> None:
         if in_kota and kn in BPBD_HIGH_KEL:
             lvl = "tinggi"
             sc = 88.0 if drm <= 200 else 76.0
-            note = f"Kelurahan {kel} masuk zona rawan banjir BPBD Surakarta (DAS Bengawan Solo / anak sungai)."
+            note = f"Kelurahan {kel} masuk zona rawan banjir BPBD Surakarta dekat aliran Sungai Bengawan Solo atau anak sungainya."
         elif drm <= 150.0:
             lvl = "tinggi"
             sc = 80.0
-            note = f"Dekat koridor sungai utama (~{int(round(drm))} m). Wajib cek ketinggian lantai dan riwayat luapan."
+            note = f"Lokasinya sekitar {int(round(drm))} m dari alur sungai utama, jadi wajib cek tinggi lantai dan riwayat luapan."
         elif in_kota and kn in BPBD_MED_KEL:
             lvl = "sedang"
             sc = 54.0 if drm <= 350 else 44.0
-            note = f"Kelurahan {kel} memiliki titik genangan sedang saat hujan deras/kiriman hulu."
+            note = f"Kelurahan {kel} memiliki titik genangan sedang saat hujan deras atau kiriman air dari wilayah hulu."
         elif drm <= 350.0:
             lvl = "sedang"
             sc = 46.0
-            note = f"Berjarak ~{int(round(drm))} m dari alur sungai; cek drainase lingkungan saat survei."
+            note = f"Berjarak sekitar {int(round(drm))} m dari alur sungai, sebaiknya periksa saluran drainase sekitar saat survei."
         else:
             lvl = "rendah"
             sc = max(8.0, round(28.0 - min(drm, 1500.0) / 80.0, 1))
-            note = f"Relatif jauh dari bantaran sungai utama (~{int(round(drm))} m) dan di luar zona merah BPBD."
+            note = f"Cukup jauh dari bantaran sungai utama (sekitar {int(round(drm))} m) dan berada di luar zona merah BPBD."
         flood_levels.append(lvl)
         flood_scores.append(round(sc, 1))
         flood_notes.append(note)

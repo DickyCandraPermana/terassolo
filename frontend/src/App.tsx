@@ -83,6 +83,7 @@ export function App() {
   const [regionFilter, setRegionFilter] = useState<RegionFilterType>("all");
 
   const [cells, setCells] = useState<HexCellSummary[]>([]);
+  const [loadingGrid, setLoadingGrid] = useState(false);
   const [topRecommendations, setTopRecommendations] = useState<HexCellSummary[]>([]);
   const [boundaryGeoJson, setBoundaryGeoJson] = useState<Record<string, unknown> | null>(null);
   const [roadsGeoJson, setRoadsGeoJson] = useState<Record<string, unknown> | null>(null);
@@ -106,6 +107,7 @@ export function App() {
     null
   );
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [reloadNonce, setReloadNonce] = useState(0);
 
   const inspectAbortRef = useRef<AbortController | null>(null);
 
@@ -150,6 +152,7 @@ export function App() {
   useEffect(() => {
     if (view !== "workspace") return;
     const ctrl = new AbortController();
+    setLoadingGrid(true);
     setErrorMsg(null);
     fetchHexgrid(selectedProfile, anchor, floodFilter, regionFilter, ctrl.signal)
       .then((res) => {
@@ -157,10 +160,15 @@ export function App() {
         setTopRecommendations(res.top_recommendations);
       })
       .catch((err) => {
-        if (!isAbortError(err)) setErrorMsg(String(err));
+        if (!isAbortError(err)) {
+          setErrorMsg("Gagal memuat data peta Solo Raya. Periksa koneksi lalu coba muat ulang.");
+        }
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoadingGrid(false);
       });
     return () => ctrl.abort();
-  }, [view, selectedProfile, anchor, floodFilter, regionFilter]);
+  }, [view, selectedProfile, anchor, floodFilter, regionFilter, reloadNonce]);
 
   const handleSelectCell = useCallback(
     async (
@@ -186,7 +194,9 @@ export function App() {
           setFocusTarget({ lat: res.lat, lon: res.lon, ts: Date.now() });
         }
       } catch (err) {
-        if (!isAbortError(err)) setErrorMsg(String(err));
+        if (!isAbortError(err)) {
+          setErrorMsg("Detail zona ini gagal dimuat. Silakan pilih ulang atau coba lagi.");
+        }
       } finally {
         if (inspectAbortRef.current === ctrl) {
           setLoadingInspect(false);
@@ -196,7 +206,6 @@ export function App() {
     [selectedProfile, anchor]
   );
 
-  // Re-inspect selected cell if profile or anchor changes while drawer is open
   useEffect(() => {
     if (view === "workspace" && selectedCellId && !pendingSelectId) {
       void handleSelectCell(selectedCellId, false, selectedProfile, anchor);
@@ -246,8 +255,8 @@ export function App() {
     try {
       const alt = await findAlternatives(selectedCellId, selectedProfile, anchor, 1500);
       setAlternative(alt);
-    } catch (err) {
-      setErrorMsg(String(err));
+    } catch {
+      setErrorMsg("Belum dapat mencari zona alternatif di sekitar titik ini.");
     } finally {
       setLoadingAlternative(false);
     }
@@ -309,18 +318,27 @@ export function App() {
           />
 
           {errorMsg && (
-            <div className="flex items-center justify-between gap-2 bg-rose-600 px-4 py-1.5 text-xs font-semibold text-white">
+            <div className="flex flex-wrap items-center justify-between gap-2 bg-rose-600 px-4 py-2 text-xs font-semibold text-white">
               <span className="flex items-center gap-2">
-                <AlertCircle className="h-3.5 w-3.5" />
+                <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                 {errorMsg}
               </span>
-              <button
-                type="button"
-                onClick={() => setErrorMsg(null)}
-                className="rounded px-2 py-0.5 text-[11px] hover:bg-rose-700"
-              >
-                Tutup
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setReloadNonce((n) => n + 1)}
+                  className="rounded-lg bg-white/20 px-2.5 py-1 text-[11px] font-bold hover:bg-white/30"
+                >
+                  Coba Lagi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setErrorMsg(null)}
+                  className="rounded-lg px-2 py-1 text-[11px] hover:bg-rose-700"
+                >
+                  Tutup
+                </button>
+              </div>
             </div>
           )}
 
@@ -329,9 +347,14 @@ export function App() {
               <SoloHexMap
                 theme={theme}
                 cells={cells}
+                loadingCells={loadingGrid}
                 topRecommendations={topRecommendations}
                 selectedCellId={selectedCellId}
                 onSelectCell={(hid, fly) => void handleSelectCell(hid, fly)}
+                onResetFilters={() => {
+                  setFloodFilter("all");
+                  setRegionFilter("all");
+                }}
                 anchor={anchor}
                 floodFilter={floodFilter}
                 onChangeFloodFilter={setFloodFilter}

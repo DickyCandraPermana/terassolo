@@ -1,4 +1,5 @@
 import type { FactorContribution } from "../types/terassolo";
+import { formatIdNumber } from "../config/brand";
 
 interface Props {
   baseScore: number;
@@ -16,15 +17,15 @@ export function FactorWaterfallChart({ baseScore, fitScore, contributions }: Pro
     <div className="rounded-2xl border border-slate-200 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900">
       <div className="mb-3 flex items-center justify-between gap-2">
         <div>
-          <h4 className="text-xs font-bold text-slate-900 dark:text-white">
-            Kenapa Skor Zona Ini {fitScore.toFixed(0)}/100?
-          </h4>
+          <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+            Kenapa Skor Hunian Ini {fitScore.toFixed(0)}/100?
+          </h3>
           <p className="text-[11px] text-slate-500 dark:text-slate-400">
             Rincian pengaruh tiap faktor dari nilai dasar {baseScore.toFixed(0)} poin
           </p>
         </div>
         <span className="rounded-lg bg-teal-50 px-2 py-1 text-xs font-extrabold tabular-nums text-teal-700 dark:bg-teal-500/15 dark:text-teal-300">
-          {fitScore.toFixed(1)}
+          {formatIdNumber(fitScore)}
         </span>
       </div>
 
@@ -46,7 +47,7 @@ export function FactorWaterfallChart({ baseScore, fitScore, contributions }: Pro
                   }`}
                 >
                   {pos ? "+" : ""}
-                  {c.contribution.toFixed(1)} poin
+                  {formatIdNumber(c.contribution)} poin
                 </span>
               </div>
               <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
