@@ -1,82 +1,88 @@
 {
   "prompt_count": 35,
   "total_slots": 109,
-  "matched_slots": 109,
-  "slot_accuracy_pct": 100.0,
+  "matched_slots": 106,
+  "slot_accuracy_pct": 97.25,
   "hallucinated_listings": 0,
-  "returned_listings_checked": 112,
+  "returned_listings_checked": 134,
   "hallucination_rate_pct": 0.0,
-  "relaxed_queries_count": 16,
-  "avg_latency_ms": 67.22,
+  "relaxed_queries_count": 18,
+  "avg_latency_ms": 1545.27,
   "details": [
     {
       "idx": 1,
       "query": "Cari tanah minimal 300 m² di Solo dekat SMA 1",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
-      "returned_count": 1,
-      "latency_ms": 110.34,
+      "returned_count": 8,
+      "latency_ms": 2238.74,
       "misses": []
     },
     {
       "idx": 2,
       "query": "Rumah keluarga bebas banjir di Colomadu di bawah 900 juta",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
-      "returned_count": 1,
-      "latency_ms": 73.39,
-      "misses": []
+      "returned_count": 2,
+      "latency_ms": 1837.88,
+      "misses": [
+        "kabupaten_kota expected=Kab. Karanganyar got=Karanganyar"
+      ]
     },
     {
       "idx": 3,
       "query": "Kos murah dekat UNS di bawah 1,2 juta per bulan",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 1,
-      "latency_ms": 47.69,
+      "latency_ms": 1823.4,
       "misses": []
     },
     {
       "idx": 4,
       "query": "Kontrakan keluarga dekat UMS budget 25 juta per tahun",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
-      "returned_count": 1,
-      "latency_ms": 48.96,
+      "returned_count": 2,
+      "latency_ms": 1987.68,
       "misses": []
     },
     {
       "idx": 5,
       "query": "Tanah kavling di Kartasura minimal 350 m2",
-      "parser_mode": "deterministic_fallback",
-      "exact_match_count": 2,
-      "relaxed": false,
-      "returned_count": 2,
-      "latency_ms": 82.97,
-      "misses": []
+      "parser_mode": "llm_structured",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 8,
+      "latency_ms": 2291.82,
+      "misses": [
+        "kabupaten_kota expected=Kab. Sukoharjo got=Sukoharjo"
+      ]
     },
     {
       "idx": 6,
       "query": "Rumah dijual di Solo Baru aman banjir",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
-      "returned_count": 3,
-      "latency_ms": 70.46,
-      "misses": []
+      "returned_count": 8,
+      "latency_ms": 2150.69,
+      "misses": [
+        "anchor_slug expected=the-park-solo-baru got=[]"
+      ]
     },
     {
       "idx": 7,
       "query": "Cari kos dekat ISI Surakarta di bawah 1 juta/bulan",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 2,
-      "latency_ms": 53.65,
+      "latency_ms": 1839.15,
       "misses": []
     },
     {
@@ -86,27 +92,27 @@
       "exact_match_count": 6,
       "relaxed": false,
       "returned_count": 6,
-      "latency_ms": 130.46,
+      "latency_ms": 2268.75,
       "misses": []
     },
     {
       "idx": 9,
       "query": "Rumah sewa dekat Stasiun Balapan di bawah 35 jt/thn",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 1,
-      "latency_ms": 49.55,
+      "latency_ms": 2137.98,
       "misses": []
     },
     {
       "idx": 10,
       "query": "Cari kontrakan dekat SMA 3 Solo",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 2,
       "relaxed": false,
       "returned_count": 2,
-      "latency_ms": 50.86,
+      "latency_ms": 2277.8,
       "misses": []
     },
     {
@@ -116,7 +122,7 @@
       "exact_match_count": 2,
       "relaxed": false,
       "returned_count": 2,
-      "latency_ms": 57.62,
+      "latency_ms": 1087.23,
       "misses": []
     },
     {
@@ -126,7 +132,7 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 2,
-      "latency_ms": 85.73,
+      "latency_ms": 1061.86,
       "misses": []
     },
     {
@@ -136,7 +142,7 @@
       "exact_match_count": 10,
       "relaxed": false,
       "returned_count": 8,
-      "latency_ms": 46.76,
+      "latency_ms": 2341.32,
       "misses": []
     },
     {
@@ -146,7 +152,7 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 8,
-      "latency_ms": 46.78,
+      "latency_ms": 3753.18,
       "misses": []
     },
     {
@@ -156,7 +162,7 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 1,
-      "latency_ms": 47.15,
+      "latency_ms": 874.88,
       "misses": []
     },
     {
@@ -166,7 +172,7 @@
       "exact_match_count": 2,
       "relaxed": false,
       "returned_count": 2,
-      "latency_ms": 80.68,
+      "latency_ms": 977.77,
       "misses": []
     },
     {
@@ -176,7 +182,7 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 8,
-      "latency_ms": 102.29,
+      "latency_ms": 983.3,
       "misses": []
     },
     {
@@ -186,7 +192,7 @@
       "exact_match_count": 5,
       "relaxed": false,
       "returned_count": 5,
-      "latency_ms": 76.57,
+      "latency_ms": 952.34,
       "misses": []
     },
     {
@@ -196,7 +202,7 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 8,
-      "latency_ms": 48.35,
+      "latency_ms": 1007.93,
       "misses": []
     },
     {
@@ -206,7 +212,7 @@
       "exact_match_count": 2,
       "relaxed": false,
       "returned_count": 2,
-      "latency_ms": 87.42,
+      "latency_ms": 1016.48,
       "misses": []
     },
     {
@@ -216,7 +222,7 @@
       "exact_match_count": 1,
       "relaxed": false,
       "returned_count": 1,
-      "latency_ms": 81.8,
+      "latency_ms": 846.1,
       "misses": []
     },
     {
@@ -226,17 +232,17 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 2,
-      "latency_ms": 85.3,
+      "latency_ms": 909.55,
       "misses": []
     },
     {
       "idx": 23,
       "query": "Sewa rumah dekat RS Kasih Ibu Purwosari",
-      "parser_mode": "deterministic_fallback",
-      "exact_match_count": 3,
+      "parser_mode": "llm_structured",
+      "exact_match_count": 4,
       "relaxed": false,
-      "returned_count": 3,
-      "latency_ms": 58.94,
+      "returned_count": 4,
+      "latency_ms": 1829.42,
       "misses": []
     },
     {
@@ -246,7 +252,7 @@
       "exact_match_count": 1,
       "relaxed": false,
       "returned_count": 1,
-      "latency_ms": 48.17,
+      "latency_ms": 947.9,
       "misses": []
     },
     {
@@ -256,7 +262,7 @@
       "exact_match_count": 1,
       "relaxed": false,
       "returned_count": 1,
-      "latency_ms": 74.78,
+      "latency_ms": 937.5,
       "misses": []
     },
     {
@@ -266,7 +272,7 @@
       "exact_match_count": 8,
       "relaxed": false,
       "returned_count": 8,
-      "latency_ms": 72.09,
+      "latency_ms": 822.48,
       "misses": []
     },
     {
@@ -276,37 +282,37 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 1,
-      "latency_ms": 46.97,
+      "latency_ms": 934.18,
       "misses": []
     },
     {
       "idx": 28,
       "query": "Daerah mana yang bebas banjir dekat Balai Kota",
-      "parser_mode": "deterministic_fallback",
-      "exact_match_count": 4,
+      "parser_mode": "llm_structured",
+      "exact_match_count": 39,
       "relaxed": false,
-      "returned_count": 4,
-      "latency_ms": 77.53,
+      "returned_count": 8,
+      "latency_ms": 1541.12,
       "misses": []
     },
     {
       "idx": 29,
       "query": "Rumah dekat SMA 7 Surakarta budget 850 jt",
-      "parser_mode": "deterministic_fallback",
-      "exact_match_count": 4,
-      "relaxed": false,
-      "returned_count": 4,
-      "latency_ms": 47.32,
+      "parser_mode": "llm_structured",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 1897.5,
       "misses": []
     },
     {
       "idx": 30,
       "query": "Tanah di Banyuanyar di bawah 1,5 miliar",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 2,
       "relaxed": false,
       "returned_count": 2,
-      "latency_ms": 47.15,
+      "latency_ms": 2930.25,
       "misses": []
     },
     {
@@ -316,17 +322,17 @@
       "exact_match_count": 2,
       "relaxed": false,
       "returned_count": 2,
-      "latency_ms": 107.1,
+      "latency_ms": 1043.34,
       "misses": []
     },
     {
       "idx": 32,
       "query": "Sewa kontrakan di Sumber maksimal 28 juta setahun",
-      "parser_mode": "deterministic_fallback",
+      "parser_mode": "llm_structured",
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 1,
-      "latency_ms": 48.09,
+      "latency_ms": 1915.72,
       "misses": []
     },
     {
@@ -336,7 +342,7 @@
       "exact_match_count": 7,
       "relaxed": false,
       "returned_count": 7,
-      "latency_ms": 47.48,
+      "latency_ms": 882.42,
       "misses": []
     },
     {
@@ -346,7 +352,7 @@
       "exact_match_count": 57,
       "relaxed": false,
       "returned_count": 8,
-      "latency_ms": 65.58,
+      "latency_ms": 820.32,
       "misses": []
     },
     {
@@ -356,7 +362,7 @@
       "exact_match_count": 0,
       "relaxed": true,
       "returned_count": 1,
-      "latency_ms": 46.58,
+      "latency_ms": 916.57,
       "misses": []
     }
   ]

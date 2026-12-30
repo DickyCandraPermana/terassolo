@@ -295,7 +295,8 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
                 resp.raise_for_status()
                 raw_json_text = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as exc:
-        logger.warning("LLM structured parser failed, falling back to rules: %s", exc)
+        safe_err = re.sub(r"key=[^&\s'\"]+", "key=REDACTED", str(exc))
+        logger.warning("LLM structured parser failed, falling back to rules: %s", safe_err)
         return None
 
     if not raw_json_text:
@@ -303,6 +304,10 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
 
     try:
         payload = json.loads(raw_json_text)
+        # Normalize literal "null" strings emitted by LLMs into None
+        for k, v in list(payload.items()):
+            if isinstance(v, str) and v.strip().lower() == "null":
+                payload[k] = None
         # Drop explicit nulls on non-nullable fields so Pydantic applies schema defaults cleanly
         for k in ("intent", "avoid_flood_high", "region_filter", "profile", "far_from_center_ok"):
             if payload.get(k) is None:

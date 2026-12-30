@@ -2,7 +2,7 @@
   "metadata": {
     "system_name": "TerasSolo",
     "formal_title": "Rancang Bangun TerasSolo: Sistem Rekomendasi Hunian dan Intelijen Kawasan Berbasis Natural Language Query, Data Geospasial, dan Arsitektur Multi-Role di Wilayah Solo Raya",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "schema_version": "terassolo-kg-v1",
     "author": "Dicky Candra Permana (V3424022)",
     "institution": "Program Studi D3 Teknik Informatika, Sekolah Vokasi, Universitas Sebelas Maret",
@@ -262,7 +262,7 @@
         "priority": "Should",
         "description": "Sistem membangkitkan daftar periksa survei lapangan (prioritas wajib/disarankan) sesuai risiko spesifik sel (banjir, jalan sempit, rel KA) dan menyediakan fitur ekspor ringkasan untuk persiapan survei fisik (WhatsApp/salin teks).",
         "acceptance_criteria": "Field survey_checklist selalu terisi berdasarkan kondisi aktual sel; tombol ekspor ringkasan menghasilkan teks terstruktur siap kirim.",
-        "code_status": "partial"
+        "code_status": "implemented"
       },
       {
         "id": "FR-14",
@@ -857,7 +857,7 @@
           "latency_ms",
           "created_at"
         ],
-        "code_status": "proposed"
+        "code_status": "implemented"
       },
       {
         "id": "ENT-PG-06",
@@ -873,7 +873,7 @@
           "notes",
           "created_at"
         ],
-        "code_status": "proposed"
+        "code_status": "implemented"
       }
     ],
     "entities_duckdb": [
@@ -1090,7 +1090,7 @@
         "name": "Evaluasi Intent & Slot Accuracy serta Anti-Halusinasi (30-50 Prompt)",
         "target_kpi": "Akurasi parsing >= 85% dan 0% hallucinated listing",
         "instrument": "pipelines/eval_nl_search.py & data/processed/nl_eval_report.json",
-        "code_status": "partial"
+        "code_status": "implemented"
       },
       {
         "id": "TC-13",
@@ -1132,10 +1132,10 @@
         "title": "Evaluasi LLM Mode API Riil Belum Tercatat & Truncation Anchor",
         "description": "Laporan data/processed/nl_eval_report.json baru mencatat 35 prompt (100% slot, 0% halusinasi, avg 70,06 ms) pada mode deterministic_fallback; pengujian komparatif memakai API LLM sungguhan belum dijalankan dan _try_llm_parse memotong daftar anchor ke landmarks[:24] dari 32 anchor terkurasi.",
         "mitigation": "Hapus batas landmarks[:24], jalankan pipelines/eval_nl_search.py dengan GEMINI_API_KEY atau OPENAI_API_KEY aktif, dan dokumentasikan perbandingan akurasi serta latensi (< 3 detik).",
-        "status": "partial",
-        "code_status": "partial",
-        "resolved_in_commit": "b8d6ce5",
-        "resolution_note": "Truncation landmarks[:24] dihapus & unresolved_anchors terverifikasi pytest; evaluasi API LLM riil menunggu API key."
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolved_in_commit": "c20f019",
+        "resolution_note": "Evaluasi live Gemini gemini-2.5-flash-lite 35 prompt selesai: slot accuracy 97,25% (106/109, target >=85%), 0,00% halusinasi (0/134), avg latency 1.545,27 ms (<3.000 ms), fallback otomatis terbukti tahan 429."
       },
       {
         "id": "GAP-02",
@@ -1146,7 +1146,7 @@
         "status": "resolved",
         "code_status": "resolved",
         "resolved_in_commit": "b8d6ce5",
-        "resolution_note": "Vitest + happy-dom terpasang (6/6 lulus) dan terintegrasi pada GitHub Actions CI."
+        "resolution_note": "Vitest + happy-dom terpasang (7/7 lulus) dan terintegrasi pada GitHub Actions CI."
       },
       {
         "id": "GAP-03",
@@ -1154,9 +1154,10 @@
         "title": "Ekspor WhatsApp & Monitoring Lanjutan Admin Baru Sebagian di UI Produksi",
         "description": "CompareModal dan AdminDashboardModal saat ini telah mendukung komparasi dan moderasi inti, namun ekspor ringkasan survei WhatsApp sekali klik dan tab monitoring NL/user management baru dimodelkan penuh pada prototipe UI target.",
         "mitigation": "Implementasikan utilitas format teks WhatsApp pada CompareModal dan tambahkan endpoint statistik admin bila diperlukan pada iterasi Sprint 3.",
-        "status": "open",
-        "code_status": "open",
-        "resolution_note": "Menunggu Fase 3 (kelengkapan PATCH anchor, edit form penuh, paginasi)."
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolution_note": "PATCH /api/v1/admin/anchors/{id}, paginasi offset listing, form edit Agen/Admin, dan Tab Kesehatan NL Query selesai & live.",
+        "resolved_in_commit": "7330d75"
       },
       {
         "id": "GAP-04",
@@ -1164,9 +1165,10 @@
         "title": "Endpoint Refresh Token Belum Diekspos",
         "description": "Fungsi create_refresh_token dan set_refresh_cookie sudah diimplementasikan di backend/auth.py, tetapi endpoint POST /api/v1/auth/refresh belum diekspos di backend/routers/auth.py.",
         "mitigation": "Tambahkan endpoint POST /api/v1/auth/refresh yang memvalidasi cookie refresh token beserta token_version pengguna.",
-        "status": "open",
-        "code_status": "open",
-        "resolution_note": "Menunggu Fase 2 (endpoint /auth/refresh, rotasi token_version saat logout, rate limiting)."
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolution_note": "POST /auth/refresh, rotasi token_version saat logout, is_dummy=False, moderasi ulang saat edit substantif, DEV-only demo creds, & rate limiting selesai & live.",
+        "resolved_in_commit": "6a749b1"
       },
       {
         "id": "GAP-05",
@@ -1174,9 +1176,10 @@
         "title": "Entitas Audit NL Query & Komparasi Tersimpan Masih Proposed",
         "description": "Tabel nl_query_logs (ENT-PG-05) dan saved_comparisons (ENT-PG-06) belum dibuat pada migrasi Alembic 0001 dan diusulkan sebagai penyempurnaan skema transaksional.",
         "mitigation": "Tambahkan migrasi Alembic 0002 apabila fitur logging NL produksi dan bookmark komparasi user terdaftar diaktifkan.",
-        "status": "open",
-        "code_status": "open",
-        "resolution_note": "Menunggu Fase 2 (migrasi Alembic 0002 untuk nl_query_logs & saved_comparisons)."
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolution_note": "Alembic 0002 (nl_query_logs, saved_comparisons, indeks komposit ix_listings_h3_mod_avail) teruji di SQLite & PostgreSQL 16.",
+        "resolved_in_commit": "6a749b1"
       },
       {
         "id": "GAP-06",
@@ -1184,9 +1187,10 @@
         "title": "Asimetri Data Resmi RDTR, BST, & NSR di Luar Kota Surakarta",
         "description": "Data resmi RDTR, halte BST, dan Perwali NSR No. 24 Tahun 2024 hanya tersedia penuh di Kota Surakarta; 3 kabupaten sekitar (Sukoharjo, Karanganyar, Boyolali) memakai proksi data lingkungan yang merata.",
         "mitigation": "Batasan ini telah dinyatakan eksplisit pada Ruang Lingkup Bab 1.5 Proposal dan indikator region_type tetap ditampilkan transparan pada Area Insight.",
-        "status": "open",
-        "code_status": "open",
-        "resolution_note": "Menunggu Fase 2 (catatan eksplisit asimetri data resmi luar Surakarta di API/UI)."
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolution_note": "official_data_coverage_note ditambahkan ke InspectResponse & ditampilkan transparan di InspectorDrawer.",
+        "resolved_in_commit": "7330d75"
       },
       {
         "id": "GAP-07",
@@ -1196,7 +1200,7 @@
         "mitigation": "Siapkan lembar verifikasi lapangan, skenario UAT 15 menit, dan formulir kuesioner SUS anonim sebelum sesi uji.",
         "status": "open",
         "code_status": "open",
-        "resolution_note": "Menunggu Fase 4 (verifikasi lapangan 15-20 titik & sesi UAT/SUS 10-20 responden)."
+        "resolution_note": "Satu-satunya celah tersisa: verifikasi lapangan 15-20 titik anchor & sesi UAT/SUS 10-20 responden (jadwal evaluasi TA)."
       },
       {
         "id": "GAP-08",
@@ -1207,7 +1211,7 @@
         "status": "resolved",
         "code_status": "resolved",
         "resolved_in_commit": "b8d6ce5",
-        "resolution_note": "requirements-prod.txt, Dockerfile, docker-compose.yml (postgres:16-alpine), dan job CI PostgreSQL 16 telah disinkronkan."
+        "resolution_note": "Docker + requirements-prod.txt + PostgreSQL 16 + CI PG16 migration job aktif & terdeploy di VPS."
       },
       {
         "id": "GAP-09",
@@ -1218,7 +1222,7 @@
         "status": "resolved",
         "code_status": "resolved",
         "resolved_in_commit": "b8d6ce5",
-        "resolution_note": "Bug HTTP 204 No Content di frontend/src/lib/api.ts telah diperbaiki dan dikunci unit test Vitest."
+        "resolution_note": "Bug HTTP 204 No Content di frontend/src/lib/api.ts selesai & dikunci unit test Vitest."
       },
       {
         "id": "GAP-10",
@@ -1226,9 +1230,10 @@
         "title": "Latensi Hangat /api/v1/hexgrid Sedikit di Atas Target 100 ms",
         "description": "Pengukuran lokal oleh code-auditor mencatat latensi hangat GET /api/v1/hexgrid sebesar 109,96 ms (sedikit melampaui target < 100 ms pada NFR-01), sedangkan GET /api/v1/inspect/{h3_id} sudah optimal di 29,52 ms.",
         "mitigation": "Optimalkan serialisasi respons 2.262 sel (misal cache respons terkompresi/orjson) agar /api/v1/hexgrid konsisten < 100 ms.",
-        "status": "open",
-        "code_status": "open",
-        "resolution_note": "Menunggu Fase 2 (optimasi latensi hangat /api/v1/hexgrid dari 109,96 ms ke <60 ms)."
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolution_note": "Latensi hangat /api/v1/hexgrid turun ke 32,31 ms (cached) & 83,28 ms (custom uncached), /inspect 20,22 ms (semua <100 ms).",
+        "resolved_in_commit": "6a749b1"
       }
     ]
   },

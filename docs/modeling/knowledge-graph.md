@@ -127,17 +127,17 @@ flowchart TD
 
 ---
 
-## 4. Ringkasan Kesenjangan Teridentifikasi (*Known Gaps* — Status v1.1.0 Pasca Fase 1 `b8d6ce5`)
+## 4. Ringkasan Kesenjangan Teridentifikasi (*Known Gaps* — Status v1.2.0 Pasca Fase 1–3 & Deploy Produksi `7330d75`)
 
-| ID Gap | Tingkat | Status | Ringkasan Kesenjangan | Node Terkait | Status / Rencana Mitigasi |
+| ID Gap | Tingkat | Status | Ringkasan Kesenjangan | Node Terkait | Status / Bukti Penyelesaian |
 | :--- | :---: | :---: | :--- | :--- | :--- |
-| `GAP-01` | Tinggi | `PARTIAL` | Truncation `landmarks[:24]` dan `unresolved_anchors` sudah diperbaiki & dikunci `pytest` (`b8d6ce5`); evaluasi API LLM riil menunggu API key aktif (`deterministic_fallback` 100% slot, 0% halusinasi, 67,22 ms). | `FR-05`, `NFR-03`, `TC-12` | Jalankan `pipelines/eval_nl_search.py` memakai API LLM aktif (`GEMINI_API_KEY`/`OPENAI_API_KEY`) untuk komparasi akurasi & latensi (< 3 detik). |
-| `GAP-02` | Sedang | `RESOLVED` | `Vitest` (`happy-dom`, 6/6 tes lulus) dan workflow GitHub Actions CI sudah terpasang penuh (`b8d6ce5`). | `NFR-09`, `TC-16` | Selesai pada Fase 1 (`b8d6ce5`). |
-| `GAP-03` | Rendah | `OPEN` | Ekspor ringkasan survei WhatsApp sekali klik dan tab monitoring admin lanjutan baru lengkap pada prototipe UI target. | `FR-13`, `UI-03`, `UI-05` | Dijadwalkan pada Fase 3 (adopsi UI v2.0 & kelengkapan CRUD). |
-| `GAP-04` | Sedang | `OPEN` | Utilitas refresh token tersedia di `backend/auth.py`, tetapi endpoint `POST /api/v1/auth/refresh` dan rotasi `token_version` saat logout belum diekspos. | `FR-15`, `BP-05` | Dijadwalkan pada Fase 2 (hardening siklus Auth/RBAC & rate limiting). |
-| `GAP-05` | Rendah | `OPEN` | Entitas `nl_query_logs` (`ENT-PG-05`) dan `saved_comparisons` (`ENT-PG-06`) masih berstatus *proposed*. | `ENT-PG-05`, `ENT-PG-06` | Dijadwalkan pada Fase 2 (migrasi Alembic `0002`). |
-| `GAP-06` | Info | `OPEN` | Layer resmi RDTR, halte BST, dan Perwali NSR No. 24 Tahun 2024 hanya penuh di Kota Surakarta; 3 kabupaten sekitar memakai proksi data merata. | `ENT-DUCK-01`, `FR-08` | Batasan ruang lingkup resmi (Proposal Bab 1.5); ditampilkan transparan pada panel Area Insight (Fase 2). |
-| `GAP-07` | Sedang | `OPEN` | Verifikasi lapangan 15-20 titik *anchor* (`TC-14`) dan sesi UAT/SUS 10-20 responden (`TC-15`) dijadwalkan pada fase evaluasi TA. | `TC-14`, `TC-15`, `NFR-07`, `NFR-10` | Dijadwalkan pada Fase 4 memakai lembar survei lapangan dan kuesioner SUS anonim. |
-| `GAP-08` | Tinggi | `RESOLVED` | `requirements-prod.txt`, `Dockerfile`, `docker-compose.yml` (`postgres:16-alpine`), dan job CI PostgreSQL 16 telah disinkronkan (`b8d6ce5`). | `NFR-09` | Selesai pada Fase 1 (`b8d6ce5`). |
-| `GAP-09` | Tinggi | `RESOLVED` | Bug HTTP `204 No Content` pada `frontend/src/lib/api.ts` telah diperbaiki dan dikunci unit test Vitest (`b8d6ce5`). | `FR-17`, `FR-20` | Selesai pada Fase 1 (`b8d6ce5`). |
-| `GAP-10` | Sedang | `OPEN` | Latensi hangat `GET /api/v1/hexgrid` tercatat `109,96 ms` (sedikit di atas target `< 100 ms`), sedangkan `/inspect` sudah `29,52 ms`. | `NFR-01`, `TC-10` | Dijadwalkan pada Fase 2 (optimasi pre-komputasi & penghapusan double-call `get_hexgrid()`). |
+| `GAP-01` | Tinggi | `RESOLVED` | Evaluasi live Gemini `gemini-2.5-flash-lite` 35 prompt lulus: **97,25% slot accuracy** (`106/109`, target `>=85%`), **0,00% halusinasi** (`0/134`), rata-rata latensi **1.545,27 ms** (`<3.000 ms`), dan fallback deterministik terbukti tahan `429`. | `FR-05`, `NFR-03`, `TC-12` | Selesai (`b8d6ce5`, `c20f019`, `data/processed/nl_eval_report.json`). |
+| `GAP-02` | Sedang | `RESOLVED` | `Vitest` (`happy-dom`, 7/7 tes lulus) dan workflow GitHub Actions CI terpasang penuh. | `NFR-09`, `TC-16` | Selesai (`b8d6ce5`, `7330d75`). |
+| `GAP-03` | Rendah | `RESOLVED` | `PATCH /api/v1/admin/anchors/{id}`, paginasi `offset`, form sunting Agen/Admin, dan Tab Kesehatan NL Query selesai & live. | `FR-13`, `UI-03`, `UI-05` | Selesai (`7330d75`). |
+| `GAP-04` | Sedang | `RESOLVED` | `POST /api/v1/auth/refresh`, rotasi `token_version` saat logout, `is_dummy=False`, moderasi ulang saat edit substantif, akun demo khusus `DEV`, & rate limiting aktif. | `FR-15`, `BP-05` | Selesai (`6a749b1`). |
+| `GAP-05` | Rendah | `RESOLVED` | Entitas `nl_query_logs` (`ENT-PG-05`), `saved_comparisons` (`ENT-PG-06`), dan indeks komposit terimplementasi lewat migrasi Alembic `0002`. | `ENT-PG-05`, `ENT-PG-06` | Selesai (`6a749b1`). |
+| `GAP-06` | Info | `RESOLVED` | Catatan transparansi cakupan data resmi (`official_data_coverage_note`) aktif di API `InspectResponse` & kotak Cakupan Data Wilayah di `InspectorDrawer`. | `ENT-DUCK-01`, `FR-08` | Selesai (`6a749b1`, `7330d75`). |
+| `GAP-07` | Sedang | `OPEN` | Verifikasi lapangan 15-20 titik *anchor* (`TC-14`) dan sesi UAT/SUS 10-20 responden (`TC-15`) dijadwalkan pada fase evaluasi TA. | `TC-14`, `TC-15`, `NFR-07`, `NFR-10` | Satu-satunya celah tersisa (non-teknis, jadwal evaluasi lapangan/UAT TA). |
+| `GAP-08` | Tinggi | `RESOLVED` | `requirements-prod.txt`, `Dockerfile`, `docker-compose.yml` (`postgres:16-alpine`), dan job CI PostgreSQL 16 aktif & terdeploy di VPS. | `NFR-09` | Selesai (`b8d6ce5`). |
+| `GAP-09` | Tinggi | `RESOLVED` | Bug HTTP `204 No Content` pada `frontend/src/lib/api.ts` diperbaiki dan dikunci unit test Vitest. | `FR-17`, `FR-20` | Selesai (`b8d6ce5`). |
+| `GAP-10` | Sedang | `RESOLVED` | Latensi hangat `/api/v1/hexgrid` turun ke **32,31 ms** (cached) & **83,28 ms** (custom anchor uncached), `/inspect` **20,22 ms** (seluruhnya `< 100 ms`). | `NFR-01`, `TC-10` | Selesai (`6a749b1`). |
