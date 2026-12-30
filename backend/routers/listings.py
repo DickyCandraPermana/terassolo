@@ -94,6 +94,7 @@ def list_public_listings(
     min_area: Optional[float] = Query(default=None, ge=0),
     max_price: Optional[int] = Query(default=None, gt=0),
     only_available: bool = Query(default=True),
+    offset: int = Query(default=0, ge=0),
     limit: int = Query(default=150, ge=1, le=300),
     db: Session = Depends(get_db),
 ) -> list[PropertyListingOut]:
@@ -110,6 +111,7 @@ def list_public_listings(
         .where(PropertyListing.moderation_status == "approved")
         .group_by(PropertyListing.id, User.full_name, User.agency_name, User.phone)
         .order_by(PropertyListing.created_at.desc())
+        .offset(offset)
         .limit(limit)
     )
     if only_available:

@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from "react";
-import { Check, Loader2, MapPin, Plus, Trash2, X } from "lucide-react";
+import { Activity, Check, Loader2, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   createAdminAnchor,
   deleteAdminAnchor,
   fetchAdminAnchors,
   fetchAdminListings,
+  fetchAdminNlHealth,
   moderateAdminListing,
+  updateAdminAnchor,
+  type AdminNLHealth,
 } from "../lib/api";
 import { formatRupiahShort } from "../lib/auth";
 import type { AnchorLandmarkItem, PropertyListingItem } from "../types/terassolo";
@@ -17,9 +20,11 @@ interface Props {
 }
 
 export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
-  const [tab, setTab] = useState<"moderation" | "anchors">("moderation");
+  const [tab, setTab] = useState<"moderation" | "anchors" | "nl_health">("moderation");
   const [listings, setListings] = useState<PropertyListingItem[]>([]);
   const [anchors, setAnchors] = useState<AnchorLandmarkItem[]>([]);
+  const [nlHealth, setNlHealth] = useState<AdminNLHealth | null>(null);
+  const [editingAnchorId, setEditingAnchorId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,9 +40,14 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
     setLoading(true);
     setError(null);
     try {
-      const [ls, an] = await Promise.all([fetchAdminListings(), fetchAdminAnchors()]);
+      const [ls, an, nh] = await Promise.all([
+        fetchAdminListings(),
+        fetchAdminAnchors(),
+        fetchAdminNlHealth().catch(() => null),
+      ]);
       setListings(ls);
       setAnchors(an);
+      setNlHealth(nh);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Gagal memuat data admin.");
     } finally {
@@ -67,31 +77,65 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
     }
   };
 
+  const startEditAnchor = (a: AnchorLandmarkItem) => {
+    setEditingAnchorId(a.id);
+    setSlug(a.slug);
+    setName(a.name);
+    setAliases(a.aliases.join(", "));
+    setCategory(a.category);
+    setKabupaten(a.kabupaten_kota);
+    setLat(String(a.lat));
+    setLon(String(a.lon));
+  };
+
+  const resetAnchorForm = () => {
+    setEditingAnchorId(null);
+    setSlug("");
+    setName("");
+    setAliases("");
+    setCategory("Sekolah");
+    setKabupaten("Kota Surakarta");
+    setLat("-7.5600");
+    setLon("110.8200");
+  };
+
   const handleCreateAnchor = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
     try {
-      await createAdminAnchor({
-        slug: slug.trim().toLowerCase(),
-        name: name.trim(),
-        aliases: aliases
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean),
-        category,
-        sublabel: kabupaten,
-        kabupaten_kota: kabupaten,
-        lat: Number(lat),
-        lon: Number(lon),
-        is_verified: true,
-      });
-      setSlug("");
-      setName("");
-      setAliases("");
+      const aliasList = aliases
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (editingAnchorId) {
+        await updateAdminAnchor(editingAnchorId, {
+          name: name.trim(),
+          aliases: aliasList,
+          category,
+          sublabel: kabupaten,
+          kabupaten_kota: kabupaten,
+          lat: Number(lat),
+          lon: Number(lon),
+          is_verified: true,
+        });
+      } else {
+        await createAdminAnchor({
+          slug: slug.trim().toLowerCase(),
+          name: name.trim(),
+          aliases: aliasList,
+          category,
+          sublabel: kabupaten,
+          kabupaten_kota: kabupaten,
+          lat: Number(lat),
+          lon: Number(lon),
+          is_verified: true,
+        });
+      }
+      resetAnchorForm();
       await loadAll();
       onChanged?.();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal menambahkan landmark.");
+      setError(err instanceof Error ? err.message : "Gagal menyimpan landmark.");
     }
   };
 
@@ -153,6 +197,18 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
             }`}
           >
             Landmark Terkurasi ({anchors.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab("nl_health")}
+            className={`flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 text-xs font-bold ${
+              tab === "nl_health"
+                ? "bg-teal-600 text-white"
+                : "text-slate-600 hover:bg-white dark:text-slate-300"
+            }`}
+          >
+            <Activity className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Kesehatan NL Query</span>
           </button>
         </div>
 
@@ -220,6 +276,42 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
                 </div>
               ))}
             </div>
+          ) : tab === "nl_health" ? (
+            <div className="space-y-4">
+              <div className="grid gap-3 sm:grid-cols-4">
+                <div className="rounded-2xl border border-slate-200 bg-stone-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                  <div className="text-[11px] font-bold text-slate-500">Total Kueri NL</div>
+                  <div className="mt-1 font-mono text-2xl font-extrabold text-slate-900 dark:text-white">
+                    {nlHealth?.total_queries ?? 0}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-stone-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                  <div className="text-[11px] font-bold text-slate-500">LLM Structured</div>
+                  <div className="mt-1 font-mono text-2xl font-extrabold text-emerald-700 dark:text-emerald-400">
+                    {nlHealth?.llm_structured_count ?? 0}
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-stone-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                  <div className="text-[11px] font-bold text-slate-500">Fallback Deterministik</div>
+                  <div className="mt-1 font-mono text-2xl font-extrabold text-amber-700 dark:text-amber-400">
+                    {nlHealth?.deterministic_fallback_count ?? 0} ({nlHealth?.fallback_rate_pct ?? 0}%)
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-slate-200 bg-stone-50 p-4 dark:border-slate-800 dark:bg-slate-950">
+                  <div className="text-[11px] font-bold text-slate-500">Rata-rata Latensi</div>
+                  <div className="mt-1 font-mono text-2xl font-extrabold text-teal-700 dark:text-teal-300">
+                    {(nlHealth?.avg_latency_ms ?? 0).toFixed(1)} ms
+                  </div>
+                </div>
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Total kueri dengan pelonggaran syarat (*Constraint Relaxation*):{" "}
+                <strong className="font-mono text-slate-900 dark:text-white">
+                  {nlHealth?.relaxed_count ?? 0}
+                </strong>
+                . Seluruh log tersimpan pada tabel <code>nl_query_logs</code>.
+              </p>
+            </div>
           ) : (
             <div className="space-y-4">
               <form
@@ -229,10 +321,11 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
                 <input
                   type="text"
                   required
+                  disabled={Boolean(editingAnchorId)}
                   value={slug}
                   onChange={(e) => setSlug(e.target.value)}
                   placeholder="slug (mis. sman-2-solo)"
-                  className="min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-900"
+                  className="min-h-[36px] rounded-xl border border-slate-200 bg-white px-2.5 text-xs disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900"
                 />
                 <input
                   type="text"
@@ -280,9 +373,23 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
                   <button
                     type="submit"
                     className="flex min-h-[36px] shrink-0 items-center gap-1 rounded-xl bg-teal-600 px-3 text-xs font-bold text-white"
+                    title={editingAnchorId ? "Simpan perubahan anchor" : "Tambah anchor"}
                   >
-                    <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    {editingAnchorId ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
                   </button>
+                  {editingAnchorId && (
+                    <button
+                      type="button"
+                      onClick={resetAnchorForm}
+                      className="flex min-h-[36px] shrink-0 items-center rounded-xl border border-slate-300 bg-white px-2.5 text-xs font-bold text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+                    >
+                      Batal
+                    </button>
+                  )}
                 </div>
                 <select
                   value={kabupaten}
@@ -311,14 +418,24 @@ export function AdminDashboardModal({ open, onClose, onChanged }: Props) {
                         {a.category} · {a.kabupaten_kota} · Alias: {a.aliases.join(", ") || "-"}
                       </p>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleDeleteAnchor(a.id)}
-                      aria-label={`Hapus ${a.name}`}
-                      className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                    </button>
+                    <div className="flex shrink-0 items-center gap-1">
+                      <button
+                        type="button"
+                        onClick={() => startEditAnchor(a)}
+                        aria-label={`Sunting ${a.name}`}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-teal-50 hover:text-teal-700"
+                      >
+                        <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDeleteAnchor(a.id)}
+                        aria-label={`Hapus ${a.name}`}
+                        className="rounded-lg p-1 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

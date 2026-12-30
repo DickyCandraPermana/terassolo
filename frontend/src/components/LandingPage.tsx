@@ -26,6 +26,7 @@ import {
   PROFILE_UI,
 } from "../config/brand";
 import { fetchAnchors, fetchHealth, fetchHexgrid, searchLocations } from "../lib/api";
+import { BrandMark } from "./BrandMark";
 import { NaturalSearchBar } from "./NaturalSearchBar";
 import type {
   AnchorPoint,
@@ -60,7 +61,7 @@ const FAQ_ITEMS: { q: string; a: string }[] = [
   },
   {
     q: "Apakah cakupannya hanya di dalam Kota Surakarta?",
-    a: "Banyak pekerja di Solo justru memilih tinggal di wilayah penyangga karena suasananya lebih tenang dan lahannya lebih lega. Cakupan kami meliputi Kota Surakarta bersama Solo Baru, Colomadu, Kartasura hingga Tugu Kartasura, UMS Pabelan, Baki, Palur, serta Ngemplak.",
+    a: "Banyak pekerja di Solo justru memilih tinggal di kabupaten sekitar Kota Surakarta karena suasananya lebih tenang dan lahannya lebih lega. Cakupan kami meliputi Kota Surakarta bersama Solo Baru, Colomadu, Kartasura hingga Tugu Kartasura, UMS Pabelan, Baki, Palur, serta Ngemplak.",
   },
   {
     q: "Dari mana informasi banjir, fasilitas harian, dan kondisi lingkungan berasal?",
@@ -260,19 +261,16 @@ export function LandingPage({
   };
 
   return (
-    <div className="min-h-screen bg-[#FAFAF8] text-slate-900 dark:bg-[#0B1120] dark:text-slate-100">
-      {/* Header & Navigation (Solid surface, no glassmorphism) */}
-      <header className="sticky top-0 z-30 border-b border-slate-200 bg-[#FAFAF8] dark:border-slate-800 dark:bg-[#0B1120]">
+    <div className="min-h-screen bg-[#F7F5F0] text-[#1C1917] dark:bg-[#11100E] dark:text-[#F5F2EB]">
+      {/* Header & Navigation (Solid Linen / Sogan surface, no glassmorphism) */}
+      <header className="sticky top-0 z-30 border-b border-[#E5DFD3] bg-[#F7F5F0] dark:border-[#302C28] dark:bg-[#11100E]">
         <nav
           aria-label="Navigasi utama"
           className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6"
         >
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs">
-              <Home className="h-4 w-4" aria-hidden="true" />
-            </div>
-            <span className="text-base font-extrabold tracking-tight">{BRAND.name}</span>
-            <span className="rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-bold text-teal-700 ring-1 ring-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30">
+            <BrandMark size="md" />
+            <span className="rounded-full bg-[#FBF0EC] px-2.5 py-0.5 text-[11px] font-bold text-[#963B22] ring-1 ring-[#E8B8A8] dark:bg-[#B44C2E]/20 dark:text-[#E06D4B] dark:ring-[#E06D4B]/30">
               {BRAND.city}
             </span>
           </div>
@@ -317,7 +315,7 @@ export function LandingPage({
         {/* Hero Split */}
         <section className="mx-auto grid max-w-6xl items-start gap-8 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-12 lg:pt-14">
           <div className="lg:col-span-7">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl lg:text-[46px] lg:leading-[1.12] dark:text-white">
+            <h1 className="font-display text-3xl font-medium tracking-tight text-[#1C1917] sm:text-5xl lg:text-[52px] lg:leading-[1.08] dark:text-[#F5F2EB]">
               {BRAND.heroHeadline}
             </h1>
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base dark:text-slate-300">

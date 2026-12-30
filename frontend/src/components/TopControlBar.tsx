@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ANCHOR_BADGE_BG, BRAND, MAX_ANCHORS, PROFILE_UI } from "../config/brand";
 import { searchLocations } from "../lib/api";
+import { BrandMark } from "./BrandMark";
 import type {
   AnchorPoint,
   ProfileType,
@@ -116,22 +117,10 @@ export function TopControlBar({
           className="flex min-h-[44px] md:min-h-[38px] items-center gap-2.5 rounded-xl pr-2 text-left transition hover:opacity-90"
           title="Kembali ke beranda TerasSolo"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-white shadow-xs">
-            <Home className="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">
-                {BRAND.name}
-              </span>
-              <span className="rounded-full bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-teal-700 ring-1 ring-teal-200 dark:bg-teal-500/15 dark:text-teal-300 dark:ring-teal-500/30">
-                {BRAND.city}
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {BRAND.tagline} · {cellCount.toLocaleString("id-ID")} zona
-            </p>
-          </div>
+          <BrandMark
+            size="sm"
+            subtitle={`${BRAND.tagline} · ${cellCount.toLocaleString("id-ID")} zona`}
+          />
         </button>
 
         {/* Search & Profile Controls */}

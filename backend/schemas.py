@@ -358,6 +358,17 @@ class AnchorLandmarkCreate(BaseModel):
     is_verified: bool = True
 
 
+class AnchorLandmarkUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=2, max_length=200)
+    aliases: list[str] | None = Field(default=None, max_length=20)
+    category: str | None = Field(default=None, max_length=64)
+    sublabel: str | None = Field(default=None, max_length=200)
+    kabupaten_kota: str | None = Field(default=None, max_length=100)
+    lat: float | None = Field(default=None, ge=-8.0, le=-7.2)
+    lon: float | None = Field(default=None, ge=110.5, le=111.2)
+    is_verified: bool | None = None
+
+
 class PropertyListingOut(BaseModel):
     id: str
     agent_id: str

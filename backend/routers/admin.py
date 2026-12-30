@@ -17,6 +17,7 @@ from backend.routers.listings import _serialize_listing
 from backend.schemas import (
     AnchorLandmarkCreate,
     AnchorLandmarkOut,
+    AnchorLandmarkUpdate,
     ModerationPayload,
     ModerationStatusType,
     NLHealthResponse,
@@ -151,6 +152,45 @@ def admin_create_anchor(
         created_by_user_id=admin.id,
     )
     db.add(anchor)
+    db.commit()
+    db.refresh(anchor)
+    return _to_anchor_out(anchor)
+
+
+@router.patch("/anchors/{anchor_id}", response_model=AnchorLandmarkOut)
+def admin_update_anchor(
+    anchor_id: str,
+    payload: AnchorLandmarkUpdate,
+    request: Request,
+    _admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> AnchorLandmarkOut:
+    anchor = db.get(AnchorLandmark, anchor_id)
+    if anchor is None:
+        raise HTTPException(status_code=404, detail="Anchor tidak ditemukan.")
+
+    data = payload.model_dump(exclude_unset=True)
+    if "aliases" in data and data["aliases"] is not None:
+        anchor.aliases_json = json.dumps(
+            [str(a).strip() for a in data.pop("aliases") if str(a).strip()],
+            ensure_ascii=False,
+        )
+    for k, v in data.items():
+        setattr(anchor, k, v.strip() if isinstance(v, str) else v)
+
+    if "lat" in data or "lon" in data:
+        spatial_service = request.app.state.spatial_service
+        spatial_service._ensure_cells_loaded()
+        direct_h3 = h3.latlng_to_cell(anchor.lat, anchor.lon, 9)
+        if direct_h3 in spatial_service._cells_by_id:
+            anchor.h3_id = direct_h3
+        else:
+            nearest = min(
+                spatial_service._cells_by_id.values(),
+                key=lambda c: haversine_m(anchor.lat, anchor.lon, float(c["lat"]), float(c["lon"])),
+            )
+            anchor.h3_id = str(nearest["h3_id"])
+
     db.commit()
     db.refresh(anchor)
     return _to_anchor_out(anchor)

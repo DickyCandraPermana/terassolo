@@ -231,6 +231,21 @@ def test_admin_anchor_crud(isolated_client: TestClient):
     )
     assert created.status_code == 201, created.text
     aid = created.json()["id"]
+    patched = isolated_client.patch(
+        f"/api/v1/admin/anchors/{aid}",
+        headers=_auth_header(admin_token),
+        json={"name": "SMA Negeri 2 Surakarta (Terverifikasi)", "aliases": ["SMA 2 Solo", "SMAN 2"]},
+    )
+    assert patched.status_code == 200, patched.text
+    assert patched.json()["name"] == "SMA Negeri 2 Surakarta (Terverifikasi)"
+    assert "SMA 2 Solo" in patched.json()["aliases"]
+
+    # Public listings pagination
+    page1 = isolated_client.get("/api/v1/listings?offset=0&limit=3").json()
+    page2 = isolated_client.get("/api/v1/listings?offset=3&limit=3").json()
+    assert len(page1) == 3 and len(page2) == 3
+    assert {x["id"] for x in page1}.isdisjoint({x["id"] for x in page2})
+
     assert (
         isolated_client.delete(
             f"/api/v1/admin/anchors/{aid}",

@@ -8,17 +8,17 @@ import type {
 export const MAX_ANCHORS = 4;
 
 export const ANCHOR_COLORS: [number, number, number][] = [
-  [15, 118, 110], // Teal
-  [217, 119, 6],  // Amber
-  [79, 70, 229],  // Indigo
-  [225, 29, 72],  // Rose
+  [180, 76, 46],  // Terracotta Bata
+  [27, 67, 50],   // Deep Pandan Forest
+  [180, 83, 9],   // Warm Ochre
+  [190, 18, 60],  // Brick Rose
 ];
 
 export const ANCHOR_BADGE_BG = [
-  "bg-teal-600",
-  "bg-amber-600",
-  "bg-indigo-600",
-  "bg-rose-600",
+  "bg-[#B44C2E]",
+  "bg-[#1B4332]",
+  "bg-[#B45309]",
+  "bg-[#BE123C]",
 ] as const;
 
 export const BRAND = {

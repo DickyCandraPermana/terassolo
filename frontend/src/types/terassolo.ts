@@ -216,6 +216,7 @@ export interface InspectResponse {
   bottleneck_warnings: BottleneckWarning[];
   survey_checklist: SurveyChecklistItem[];
   nearby_amenities: NearbyAmenity[];
+  official_data_coverage_note?: string;
 }
 
 type floatOrNum = number;

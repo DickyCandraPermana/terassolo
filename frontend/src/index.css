@@ -3,6 +3,43 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+@theme {
+  --font-display: "Newsreader", Georgia, "Times New Roman", serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* TerasSolo v2.0 Brand Palette (Editorial Local Authority x Precision Cartography) */
+  --color-alabaster: #F7F5F0;
+  --color-linen: #EFECE4;
+  --color-limestone: #E5DFD3;
+  --color-sogan: #1C1917;
+  --color-sogan-night: #11100E;
+  --color-sogan-surface: #1A1816;
+  --color-terracotta: #B44C2E;
+  --color-terracotta-dark: #963B22;
+  --color-terracotta-light: #E06D4B;
+  --color-pandan: #1B4332;
+  --color-pandan-light: #52B788;
+
+  /* Remap legacy Tailwind primary/surface scales cleanly to v2.0 tokens across all components */
+  --color-teal-50: #FBF0EC;
+  --color-teal-100: #F5DDD4;
+  --color-teal-200: #E8B8A8;
+  --color-teal-300: #E4947A;
+  --color-teal-400: #E06D4B;
+  --color-teal-500: #C85939;
+  --color-teal-600: #B44C2E;
+  --color-teal-700: #963B22;
+  --color-teal-800: #7A2F1B;
+  --color-teal-900: #5E2415;
+  --color-teal-950: #3A150B;
+
+  --color-stone-50: #F7F5F0;
+  --color-stone-100: #EFECE4;
+  --color-slate-900: #1A1816;
+  --color-slate-950: #11100E;
+}
+
 @layer base {
   html,
   body,
@@ -11,7 +48,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    font-family: var(--font-sans);
   }
 
   button:not(:disabled),
@@ -26,13 +63,22 @@
   }
 
   :where(button, a[href], input, select, summary, [tabindex]):focus-visible {
-    outline: 2px solid #0f766e;
+    outline: 2px solid #B44C2E;
     outline-offset: 2px;
   }
 
   .dark :where(button, a[href], input, select, summary, [tabindex]):focus-visible {
-    outline-color: #14b8a6;
+    outline-color: #E06D4B;
   }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -60,16 +106,16 @@
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #f5f5f4;
+  background: #F7F5F0;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #C9C1B2;
   border-radius: 9999px;
 }
 
 .dark ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #11100E;
 }
 .dark ::-webkit-scrollbar-thumb {
-  background: #334155;
+  background: #302C28;
 }

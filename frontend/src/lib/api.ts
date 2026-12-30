@@ -296,7 +296,21 @@ export function createAgentListing(payload: {
 
 export function updateAgentListing(
   listingId: string,
-  payload: { availability_status?: AvailabilityStatus; price_idr?: number; title?: string }
+  payload: Partial<{
+    title: string;
+    property_type: PropertyType;
+    transaction_type: TransactionType;
+    price_idr: number;
+    price_period: PricePeriodType;
+    land_area_m2: number;
+    building_area_m2: number;
+    address_hint: string;
+    kabupaten_kota: string;
+    lat: number;
+    lon: number;
+    description: string;
+    availability_status: AvailabilityStatus;
+  }>
 ): Promise<PropertyListingItem> {
   return requestJson(`${API_BASE}/agent/listings/${encodeURIComponent(listingId)}`, {
     method: "PATCH",
@@ -363,9 +377,45 @@ export function createAdminAnchor(payload: {
   });
 }
 
+export function updateAdminAnchor(
+  anchorId: string,
+  payload: Partial<{
+    name: string;
+    aliases: string[];
+    category: string;
+    sublabel: string;
+    kabupaten_kota: string;
+    lat: number;
+    lon: number;
+    is_verified: boolean;
+  }>
+): Promise<AnchorLandmarkItem> {
+  return requestJson(`${API_BASE}/admin/anchors/${encodeURIComponent(anchorId)}`, {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
+}
+
 export function deleteAdminAnchor(anchorId: string): Promise<void> {
   return requestJson(`${API_BASE}/admin/anchors/${encodeURIComponent(anchorId)}`, {
     method: "DELETE",
     headers: authHeaders(),
+  });
+}
+
+export interface AdminNLHealth {
+  total_queries: number;
+  llm_structured_count: number;
+  deterministic_fallback_count: number;
+  fallback_rate_pct: number;
+  relaxed_count: number;
+  avg_latency_ms: number;
+}
+
+export function fetchAdminNlHealth(signal?: AbortSignal): Promise<AdminNLHealth> {
+  return requestJson(`${API_BASE}/admin/nl-health`, {
+    headers: authHeaders(),
+    signal,
   });
 }

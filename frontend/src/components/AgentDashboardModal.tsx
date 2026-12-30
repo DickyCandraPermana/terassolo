@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Loader2, Plus, Trash2, X } from "lucide-react";
+import { Loader2, Pencil, Plus, Trash2, X } from "lucide-react";
 import {
   createAgentListing,
   deleteAgentListing,
@@ -27,6 +27,7 @@ export function AgentDashboardModal({ open, onClose, onChanged }: Props) {
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
 
   const [title, setTitle] = useState("");
   const [propertyType, setPropertyType] = useState<PropertyType>("rumah");
@@ -59,27 +60,73 @@ export function AgentDashboardModal({ open, onClose, onChanged }: Props) {
 
   if (!open) return null;
 
-  const handleCreate = async (e: React.FormEvent) => {
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle("");
+    setPropertyType("rumah");
+    setTransactionType("jual");
+    setPriceIdr("650000000");
+    setPricePeriod("total");
+    setLandArea("120");
+    setBuildingArea("70");
+    setKabupaten("Kota Surakarta");
+    setLat("-7.5580");
+    setLon("110.8240");
+    setAddressHint("");
+  };
+
+  const startEdit = (item: PropertyListingItem) => {
+    setEditingId(item.id);
+    setTitle(item.title);
+    setPropertyType(item.property_type);
+    setTransactionType(item.transaction_type);
+    setPriceIdr(String(item.price_idr));
+    setPricePeriod(item.price_period);
+    setLandArea(String(item.land_area_m2));
+    setBuildingArea(String(item.building_area_m2));
+    setKabupaten(item.kabupaten_kota);
+    setLat(String(item.lat));
+    setLon(String(item.lon));
+    setAddressHint(item.address_hint || "");
+    setShowForm(true);
+  };
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      await createAgentListing({
-        title,
-        property_type: propertyType,
-        transaction_type: transactionType,
-        price_idr: Number(priceIdr),
-        price_period: pricePeriod,
-        land_area_m2: Number(landArea),
-        building_area_m2: Number(buildingArea),
-        kabupaten_kota: kabupaten,
-        lat: Number(lat),
-        lon: Number(lon),
-        address_hint: addressHint,
-        description: "Listing dummy input melalui panel agen TerasSolo.",
-      });
-      setTitle("");
-      setAddressHint("");
+      if (editingId) {
+        await updateAgentListing(editingId, {
+          title,
+          property_type: propertyType,
+          transaction_type: transactionType,
+          price_idr: Number(priceIdr),
+          price_period: pricePeriod,
+          land_area_m2: Number(landArea),
+          building_area_m2: Number(buildingArea),
+          kabupaten_kota: kabupaten,
+          lat: Number(lat),
+          lon: Number(lon),
+          address_hint: addressHint,
+        });
+      } else {
+        await createAgentListing({
+          title,
+          property_type: propertyType,
+          transaction_type: transactionType,
+          price_idr: Number(priceIdr),
+          price_period: pricePeriod,
+          land_area_m2: Number(landArea),
+          building_area_m2: Number(buildingArea),
+          kabupaten_kota: kabupaten,
+          lat: Number(lat),
+          lon: Number(lon),
+          address_hint: addressHint,
+          description: "Listing properti terkelola melalui portal agen TerasSolo.",
+        });
+      }
+      resetForm();
       setShowForm(false);
       await load();
       onChanged?.();
@@ -119,17 +166,25 @@ export function AgentDashboardModal({ open, onClose, onChanged }: Props) {
       <div className="flex max-h-[88vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl dark:border-slate-800 dark:bg-slate-900">
         <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
           <div>
-            <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
+            <h2 className="font-display text-lg font-medium text-slate-900 dark:text-white">
               Dasbor Agen Properti ({items.length} listing)
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Kelola unit dummy Anda, pantau klik kontak, dan perbarui status ketersediaan.
+              Kelola katalog properti Anda, pantau klik kontak WhatsApp, dan perbarui status ketersediaan.
             </p>
           </div>
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => setShowForm((v) => !v)}
+              onClick={() => {
+                if (showForm) {
+                  resetForm();
+                  setShowForm(false);
+                } else {
+                  resetForm();
+                  setShowForm(true);
+                }
+              }}
               className="flex min-h-[36px] items-center gap-1.5 rounded-xl bg-teal-600 px-3 text-xs font-bold text-white hover:bg-teal-500"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -155,7 +210,7 @@ export function AgentDashboardModal({ open, onClose, onChanged }: Props) {
 
           {showForm && (
             <form
-              onSubmit={handleCreate}
+              onSubmit={handleSave}
               className="mb-4 grid gap-3 rounded-2xl border border-teal-200 bg-teal-50/40 p-4 sm:grid-cols-3 dark:border-teal-500/30 dark:bg-slate-950"
             >
               <input
@@ -254,7 +309,7 @@ export function AgentDashboardModal({ open, onClose, onChanged }: Props) {
                 className="flex min-h-[38px] items-center justify-center gap-1.5 rounded-xl bg-teal-600 text-xs font-bold text-white hover:bg-teal-500 disabled:opacity-50"
               >
                 {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
-                <span>Simpan (Status Pending)</span>
+                <span>{editingId ? "Perbarui (Moderasi Ulang)" : "Simpan (Status Pending)"}</span>
               </button>
             </form>
           )}
@@ -314,14 +369,24 @@ export function AgentDashboardModal({ open, onClose, onChanged }: Props) {
                         </select>
                       </td>
                       <td className="py-2.5 text-right">
-                        <button
-                          type="button"
-                          onClick={() => void handleDelete(item.id)}
-                          aria-label={`Hapus ${item.title}`}
-                          className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                        >
-                          <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                        <div className="inline-flex items-center gap-1">
+                          <button
+                            type="button"
+                            onClick={() => startEdit(item)}
+                            aria-label={`Sunting ${item.title}`}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-teal-50 hover:text-teal-700"
+                          >
+                            <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => void handleDelete(item.id)}
+                            aria-label={`Hapus ${item.title}`}
+                            className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   ))}

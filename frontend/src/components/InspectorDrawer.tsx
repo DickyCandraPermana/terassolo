@@ -569,6 +569,14 @@ export function InspectorDrawer({
                 </span>
                 <span className="text-slate-600 dark:text-slate-400">{inspection.flood_note}</span>
               </div>
+              {inspection.official_data_coverage_note && (
+                <div className="mt-2 rounded-xl border border-[#E5DFD3] bg-[#F7F5F0] p-2.5 text-[11px] text-[#44403C] dark:border-[#302C28] dark:bg-[#11100E] dark:text-[#D6D1C7]">
+                  <span className="font-bold text-[#1B4332] dark:text-[#52B788]">
+                    Cakupan Data Wilayah:{" "}
+                  </span>
+                  <span>{inspection.official_data_coverage_note}</span>
+                </div>
+              )}
             </div>
 
             {/* Alternative shift CTA / Result */}
