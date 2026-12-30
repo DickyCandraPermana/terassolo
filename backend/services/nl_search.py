@@ -303,6 +303,10 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
 
     try:
         payload = json.loads(raw_json_text)
+        # Drop explicit nulls on non-nullable fields so Pydantic applies schema defaults cleanly
+        for k in ("intent", "avoid_flood_high", "region_filter", "profile", "far_from_center_ok"):
+            if payload.get(k) is None:
+                payload.pop(k, None)
         # Re-ground anchors strictly against curated DB landmarks (0% hallucinated coordinates)
         resolved_anchors: list[AnchorConstraint] = []
         unresolved_anchors: list[str] = []

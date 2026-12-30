@@ -374,10 +374,10 @@ def test_gemini_empty_llm_model_env_falls_back_to_default(monkeypatch):
                                             "max_price_idr": 900000000,
                                             "price_period": "total",
                                             "avoid_flood_high": True,
-                                            "region_filter": "all",
+                                            "region_filter": None,
                                             "kabupaten_kota": None,
-                                            "profile": "keluarga_muda",
-                                            "far_from_center_ok": False,
+                                            "profile": None,
+                                            "far_from_center_ok": None,
                                             "anchors": [],
                                         }
                                     )
