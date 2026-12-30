@@ -346,3 +346,68 @@ def test_llm_parser_no_anchor_truncation_and_tracks_unresolved(monkeypatch):
     assert parsed.anchors[0].slug == "landmark-32"
     assert parsed.unresolved_anchors == ["Tempat Fiktif Tidak Ada"]
 
+
+def test_gemini_empty_llm_model_env_falls_back_to_default(monkeypatch):
+    """Regression lock: empty LLM_MODEL='' from Docker Compose must not build models/:generateContent."""
+    import json
+    from backend.services import nl_search as nl_mod
+
+    captured_url = {}
+
+    class _FakeGeminiResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "candidates": [
+                    {
+                        "content": {
+                            "parts": [
+                                {
+                                    "text": json.dumps(
+                                        {
+                                            "intent": "find_listing",
+                                            "property_type": "rumah",
+                                            "transaction_type": "jual",
+                                            "min_land_area_m2": None,
+                                            "max_price_idr": 900000000,
+                                            "price_period": "total",
+                                            "avoid_flood_high": True,
+                                            "region_filter": "all",
+                                            "kabupaten_kota": None,
+                                            "profile": "keluarga_muda",
+                                            "far_from_center_ok": False,
+                                            "anchors": [],
+                                        }
+                                    )
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+
+    class _FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, url, **kwargs):
+            captured_url["url"] = url
+            return _FakeGeminiResp()
+
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "test-gemini-key")
+    monkeypatch.setenv("LLM_MODEL", "")
+    monkeypatch.setattr(nl_mod.httpx, "Client", _FakeClient)
+
+    parsed = nl_mod._try_llm_parse("rumah bebas banjir di bawah 900 juta", [])
+    assert parsed is not None
+    assert "models/gemini-2.5-flash-lite:generateContent" in captured_url["url"]
+

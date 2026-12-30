@@ -263,10 +263,10 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
 
     raw_json_text: Optional[str] = None
     try:
-        with httpx.Client(timeout=2.5) as client:
+        with httpx.Client(timeout=2.8) as client:
             if openai_key:
-                base_url = os.getenv("OPENAI_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-                model = os.getenv("LLM_MODEL", "gpt-4o-mini")
+                base_url = (os.getenv("OPENAI_BASE_URL", "").strip() or "https://api.openai.com/v1").rstrip("/")
+                model = os.getenv("LLM_MODEL", "").strip() or "gpt-4o-mini"
                 resp = client.post(
                     f"{base_url}/chat/completions",
                     headers={"Authorization": f"Bearer {openai_key}"},
@@ -283,7 +283,7 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
                 resp.raise_for_status()
                 raw_json_text = resp.json()["choices"][0]["message"]["content"]
             elif gemini_key:
-                model = os.getenv("LLM_MODEL", "gemini-2.0-flash")
+                model = os.getenv("LLM_MODEL", "").strip() or "gemini-2.5-flash-lite"
                 resp = client.post(
                     f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
                     params={"key": gemini_key},
