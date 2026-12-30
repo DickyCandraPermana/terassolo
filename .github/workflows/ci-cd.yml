@@ -65,7 +65,7 @@ jobs:
           JWT_SECRET: ci-test-jwt-secret-key-32-bytes-minimum
         run: |
           alembic upgrade head
-          python pipelines/seed_app_db.py
+          python -m pipelines.seed_app_db
           pytest -v
 
   frontend-build:
