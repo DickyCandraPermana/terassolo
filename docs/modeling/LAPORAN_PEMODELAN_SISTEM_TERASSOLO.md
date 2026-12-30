@@ -48,9 +48,62 @@ Surakarta, 29 Desember 2026
 
 Pencarian hunian bagi pendatang di wilayah aglomerasi Solo Raya sering terhambat oleh fragmentasi informasi lokasi, kurangnya transparansi kualitas kawasan, serta kerentanan pencarian berbasis teks bebas terhadap halusinasi kecerdasan buatan. Laporan ini menyajikan pemodelan sistem secara menyeluruh untuk **TerasSolo**, sebuah aplikasi web rekomendasi hunian dan intelijen kawasan berbasis *Natural Language Query* (NLQ), data geospasial, dan arsitektur *multi-role*.
 
-Pemodelan sistem mencakup seluruh siklus rekayasa perangkat lunak mulai dari analisis kesenjangan kebutuhan, identifikasi enam aktor (`ACT-01` hingga `ACT-06`), delapan proses bisnis utama (`BP-01` hingga `BP-08`), dua puluh dua kebutuhan fungsional (`FR-01` hingga `FR-22`), serta sepuluh kebutuhan non-fungsional (`NFR-01` hingga `NFR-10`). Arsitektur sistem dirancang dengan pola *dual-store* yang memisahkan basis data analitik spasial *read-only* **DuckDB Spatial** (7 entitas, 2.262 sel H3 Res-9, 25.333 POI, 7 simpul kemacetan) dari basis data transaksional **PostgreSQL 16** (6 entitas untuk autentikasi JWT, *listing* properti, kurasi *anchor*, dan pelacakan *lead*). Model antarmuka mencakup enam layar lintas peran (`UI-01` hingga `UI-06`) lengkap dengan prototipe interaktif mandiri, sedangkan verifikasi dikunci melalui enam belas kasus uji (`TC-01` hingga `TC-16`). Seluruh artefak terhubung dalam *Canonical System Knowledge Graph* berjumlah 137 node dan 227 relasi tervalidasi.
+Pemodelan sistem mencakup seluruh siklus rekayasa perangkat lunak mulai dari analisis kesenjangan kebutuhan, identifikasi enam aktor (`ACT-01` hingga `ACT-06`), delapan proses bisnis utama (`BP-01` hingga `BP-08`), dua puluh dua kebutuhan fungsional (`FR-01` hingga `FR-22`), serta sepuluh kebutuhan non-fungsional (`NFR-01` hingga `NFR-10`). Arsitektur sistem dirancang dengan pola *dual-store* yang memisahkan basis data analitik spasial *read-only* **DuckDB Spatial** (7 entitas, 2.262 sel H3 Res-9, 25.333 POI, 7 simpul kemacetan) dari basis data transaksional **PostgreSQL 16** (6 entitas untuk autentikasi JWT, *listing* properti, kurasi *anchor*, dan pelacakan *lead*). Model antarmuka mencakup enam layar lintas peran (`UI-01` hingga `UI-06`) lengkap dengan prototipe interaktif mandiri, sedangkan verifikasi dikunci melalui enam belas kasus uji (`TC-01` hingga `TC-16`). Seluruh artefak terhubung dalam *Canonical System Knowledge Graph* v1.1.0 berjumlah 137 node dan 260 relasi dalam satu komponen terhubung utuh.
 
 **Kata Kunci:** Arsitektur Multi-Role; Data Geospasial H3; Intelijen Kawasan; Natural Language Query; Sistem Rekomendasi Hunian.
+
+---
+
+## DAFTAR ISI
+
+- HALAMAN PERSETUJUAN SEMINAR PEMODELAN SISTEM
+- RINGKASAN PEMODELAN SISTEM
+- DAFTAR ISI
+- DAFTAR TABEL
+- DAFTAR GAMBAR
+- BAB I PENDAHULUAN
+  - 1.1 Latar Belakang dan Konteks Sistem
+  - 1.2 Tujuan dan Ruang Lingkup Pemodelan
+- BAB II ANALISIS KEBUTUHAN SISTEM
+  - 2.1 Analisis Sistem Berjalan dan Identifikasi Masalah
+  - 2.2 Identifikasi Aktor / Pengguna Sistem
+  - 2.3 Kebutuhan Fungsional dan Non-Fungsional
+- BAB III PERANCANGAN DAN PEMODELAN SISTEM
+  - 3.1 Arsitektur Sistem dan Tumpukan Teknologi
+  - 3.2 Pemodelan Proses dan Alur Kerja
+  - 3.3 Pemodelan Struktur dan Interaksi
+  - 3.4 Pemodelan Basis Data / Struktur Data
+  - 3.5 Perancangan Antarmuka Pengguna (UI/UX)
+  - 3.6 Rencana Implementasi dan Skenario Pengujian
+- LAMPIRAN INDEKS DOKUMEN DAN KNOWLEDGE GRAPH
+
+---
+
+## DAFTAR TABEL
+
+- Tabel 2.1 Perbandingan Proses Bisnis Berjalan (*As-Is*) dan Usulan (*To-Be*)
+- Tabel 2.2 Identifikasi Aktor dan Matriks Hak Akses Multi-Role (`ACT-01` s.d. `ACT-06`)
+- Tabel 2.3 Daftar Kebutuhan Fungsional Sistem (`FR-01` s.d. `FR-22`)
+- Tabel 2.4 Daftar Kebutuhan Non-Fungsional Sistem (`NFR-01` s.d. `NFR-10`)
+- Tabel 3.1 Spesifikasi Tumpukan Teknologi Empat Lapis TerasSolo
+- Tabel 3.2 Ringkasan Spesifikasi *Use Case* (`UC-01` s.d. `UC-19`)
+- Tabel 3.3 Daftar Entitas Basis Data Transaksional PostgreSQL 16 (`ENT-PG-01` s.d. `ENT-PG-06`)
+- Tabel 3.4 Daftar Entitas Basis Data Analitik DuckDB Spatial (`ENT-DUCK-01` s.d. `ENT-DUCK-07`)
+- Tabel 3.5 Matriks Layar Antarmuka & Token Sistem Desain v2.0 (`UI-01` s.d. `UI-06`)
+- Tabel 3.6 Matriks Kasus Uji & Indikator Keberhasilan (`TC-01` s.d. `TC-16`)
+
+---
+
+## DAFTAR GAMBAR
+
+- Gambar 3.1 Diagram Arsitektur Empat Lapis TerasSolo (`flowchart TB`)
+- Gambar 3.2 Diagram *Use Case* Multi-Role (`ACT-01..06` -> `UC-01..19`)
+- Gambar 3.3 Diagram Aktivitas Proses Bisnis Inti (`BP-01` s.d. `BP-08`, 8 diagram di `03-architecture-and-process-models.md`)
+- Gambar 3.4 Diagram Alir Data (*DFD Level 0* dan *DFD Level 1*)
+- Gambar 3.5 Diagram Kelas & Komponen Backend (`classDiagram`)
+- Gambar 3.6 Diagram Urutan Interaksi Kritikal (`SEQ-01` s.d. `SEQ-05`) & *State Diagram* Siklus Hidup Listing (`stateDiagram-v2`)
+- Gambar 3.7 *Entity Relationship Diagram* Dual-Store (PostgreSQL 16 & DuckDB Spatial di `04-erd-and-data-dictionary.md`)
+- Gambar 3.8 Peta Situs & Alur Navigasi Antarmuka (`05b-ui-ux-specification.md` & `ui-prototype/brand-kit.html`)
 
 ---
 

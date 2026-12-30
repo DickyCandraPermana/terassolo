@@ -937,3 +937,22 @@ sequenceDiagram
         Note over PG: Anchor langsung terbaca oleh API-03 (/anchors), API-07 (/search), dan API-11 (/search/nl)
     end
 ```
+
+### 3.3.3 State Diagram: Siklus Hidup Listing Properti (`BP-06` & `BP-07`)
+
+Diagram berikut mengunci aturan transisi status moderasi dan ketersediaan entitas `property_listings` (`ENT-PG-03`), termasuk aturan pengamanan `GAP-04` agar suntingan substantif pada *listing* yang sudah tayang kembali melalui antrean moderasi `pending`.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending : Agen kirim listing baru (POST /agent/listings)
+    Pending --> Approved_Tersedia : Admin setujui (PATCH /admin/listings/{id}/moderate)
+    Pending --> Rejected : Admin tolak + catatan moderasi
+    Rejected --> Pending : Agen perbaiki & kirim ulang (PATCH /agent/listings/{id})
+    Approved_Tersedia --> Pending : Agen ubah atribut substantif (harga/lokasi/luas)
+    Approved_Tersedia --> Approved_Tersewa : Agen tandai tersewa
+    Approved_Tersedia --> Approved_Terjual : Agen tandai terjual
+    Approved_Tersewa --> Approved_Tersedia : Agen buka kembali ketersediaan
+    Approved_Tersedia --> [*] : Agen hapus listing (DELETE -> HTTP 204)
+    Pending --> [*] : Agen hapus listing (DELETE -> HTTP 204)
+    Rejected --> [*] : Agen hapus listing (DELETE -> HTTP 204)
+```

@@ -19,35 +19,35 @@ HTML_TEMPLATE = r"""<!DOCTYPE html>
   <title>TerasSolo: Knowledge Graph Explorer</title>
   <style>
     :root {
-      --bg: #FAFAF8;
+      --bg: #F7F5F0;
       --surface: #FFFFFF;
-      --surface-alt: #F4F4F0;
-      --border: #E5E7EB;
-      --text: #0F172A;
-      --text-muted: #475569;
-      --primary: #0F766E;
-      --primary-hover: #115E59;
-      --primary-soft: #CCFBF1;
-      --amber: #D97706;
-      --emerald: #059669;
-      --rose: #E11D48;
-      --canvas-grid: rgba(15, 23, 42, 0.05);
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --surface-alt: #EFECE4;
+      --border: #E5DFD3;
+      --text: #1C1917;
+      --text-muted: #57534E;
+      --primary: #B44C2E;
+      --primary-hover: #963B22;
+      --primary-soft: #FBF0EC;
+      --amber: #B45309;
+      --emerald: #2D6A4F;
+      --rose: #BE123C;
+      --canvas-grid: rgba(28, 25, 23, 0.05);
+      --shadow: 0 4px 16px rgba(28, 25, 23, 0.06);
     }
     [data-theme="dark"] {
-      --bg: #0B1120;
-      --surface: #0F172A;
-      --surface-alt: #1E293B;
-      --border: #263348;
-      --text: #F8FAFC;
-      --text-muted: #94A3B8;
-      --primary: #14B8A6;
-      --primary-hover: #2DD4BF;
-      --primary-soft: rgba(20, 184, 166, 0.16);
+      --bg: #11100E;
+      --surface: #1A1816;
+      --surface-alt: #24211E;
+      --border: #302C28;
+      --text: #F5F2EB;
+      --text-muted: #A8A29E;
+      --primary: #E06D4B;
+      --primary-hover: #EA8567;
+      --primary-soft: rgba(224, 109, 75, 0.16);
       --amber: #F59E0B;
-      --emerald: #10B981;
+      --emerald: #52B788;
       --rose: #FB7185;
-      --canvas-grid: rgba(148, 163, 184, 0.06);
+      --canvas-grid: rgba(168, 162, 158, 0.06);
       --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
     }
     * { box-sizing: border-box; }
@@ -291,10 +291,11 @@ const canvas = document.getElementById("graphCanvas");
 const ctx = canvas.getContext("2d");
 
 function normalizeStatus(n) {
-  const s = String(n.code_status || n.status || n.severity || "").toLowerCase();
+  const s = String(n.status || n.code_status || n.severity || "").toLowerCase();
+  if (s === "resolved" || s === "implemented") return "implemented";
+  if (s.includes("partial") || s.includes("prototype")) return "partial";
   if (n._cat === "gaps" || s.includes("drift") || s.includes("open") || s.startsWith("p0")) return "drift";
   if (s.includes("missing") || s.includes("planned") || s.includes("proposed") || s.includes("not_")) return "missing";
-  if (s.includes("partial") || s.includes("prototype")) return "partial";
   return "implemented";
 }
 
@@ -679,12 +680,18 @@ function renderGapQuickList() {
   const el = document.getElementById("gapQuickList");
   if (!el) return;
   const gaps = allNodes.filter(n => n._cat === "gaps");
-  el.innerHTML = gaps.map(g => `
+  el.innerHTML = gaps.map(g => {
+    const st = String(g.status || g.severity || "open").toUpperCase();
+    const isRes = st === "RESOLVED";
+    const bg = isRes ? "rgba(45,106,79,0.14)" : "rgba(190,18,60,0.14)";
+    const fg = isRes ? "var(--emerald)" : "var(--rose)";
+    return `
     <button class="rel-item" onclick="jumpToNode('${g.id}')">
       <span><strong>${g.id}</strong> ${escapeHtml(g._label)}</span>
-      <span class="rel-type" style="background:rgba(225,29,72,0.14);color:var(--rose);">${escapeHtml(g.severity || "GAP")}</span>
+      <span class="rel-type" style="background:${bg};color:${fg};">${escapeHtml(st)}</span>
     </button>
-  `).join("");
+  `;
+  }).join("");
 }
 
 function renderCatChips() {

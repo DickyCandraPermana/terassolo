@@ -46,7 +46,7 @@ flowchart LR
 - **Berkas Prototipe**: [01-landing-anchor-first.html](./ui-prototype/01-landing-anchor-first.html)
 - **Aktor**: Publik / Pendatang Baru (`user`)
 - **Komposisi Utama**:
-  1. *Sticky Topbar* dengan logo rumah/pin Deep Solo Teal, navigasi lintas modul, dan tombol *toggle* Mode Terang/Gelap (`localStorage: terassolo-theme`).
+  1. *Sticky Topbar* dengan emblem geometris Hex-Teras Terracotta Bata (`DESIGN.md` v2.0), navigasi lintas modul, dan tombol *toggle* Mode Terang/Gelap (`localStorage: terassolo-theme`).
   2. *Split Hero*: Kolom kiri menyajikan proposisi nilai bebas jargon statistik; kolom kanan menyajikan *Widget Orientasi* (pemilih 3 profil pendatang, input *Natural Language Query* dengan pratinjau parameter JSON deterministik, serta *chip* Multi-Anchor hingga 4 titik tujuan).
   3. *Coverage Proof Strip*: Menampilkan angka cakupan riil Solo Raya (`2.262` sel H3 Res-9, `25.333` titik POI, `406.764` bangunan, `675` halte BST & `8.938` poligon RDTR).
   4. Kontras 2 kolom (*Portal Properti Umum* vs *Cara Kerja TerasSolo*), studi kasus nyata Solo Raya (asimetris), dan akordeon FAQ spesifik produk.
@@ -99,21 +99,22 @@ flowchart LR
 
 ---
 
-## 3.5.4 Tabel Token Desain (`tokens.css`)
+## 3.5.4 Tabel Token Desain (`tokens.css` v2.0)
 
 | Kategori | Nama Token CSS | Nilai Light Mode | Nilai Dark Mode | Peran Semantik |
 | :--- | :--- | :---: | :---: | :--- |
-| Canvas | `--bg-canvas` | `#FAFAF8` | `#0B1120` | Latar belakang utama halaman |
-| Surface | `--bg-surface` | `#FFFFFF` | `#0F172A` | Latar kartu, navbar, tabel, dan drawer |
-| Subtle Surface | `--bg-subtle` | `#F3F1EC` | `#162033` | Header tabel, chip netral, kotak KPI mini |
-| Core Primary | `--primary` | `#0F766E` | `#14B8A6` | CTA primer, profil aktif, pin Anchor |
-| On Primary | `--on-primary` | `#FFFFFF` | `#042F2E` | Teks di atas warna primer (kontras WCAG AA) |
-| Warm Accent | `--accent` | `#D97706` | `#F59E0B` | Peringatan kehati-hatian & bottleneck rute |
-| Status Good | `--status-good` | `#059669` | `#10B981` | Zona sangat cocok (`>= 70`), aman banjir |
-| Status Risk | `--status-risk` | `#E11D48` | `#FB7185` | Zona skor rendah (`< 48`), rawan banjir tinggi |
-| Text Primary | `--text-primary` | `#111827` | `#F8FAFC` | Judul, angka skor, teks isi utama |
-| Text Muted | `--text-muted` | `#52525B` | `#94A3B8` | Metadata, sublabel, catatan kaki |
-| Tipografi | `--font-sans` | `Plus Jakarta Sans` | `Plus Jakarta Sans` | Font tunggal + `tabular-nums` pada angka |
+| Canvas | `--bg-canvas` | `#F7F5F0` | `#11100E` | Latar belakang utama (Warm Alabaster / Deep Sogan Night) |
+| Surface | `--bg-surface` | `#FFFFFF` | `#1A1816` | Latar kartu, navbar, tabel, dan drawer |
+| Subtle Surface | `--bg-subtle` | `#EFECE4` | `#24211E` | Header tabel, chip netral, kotak KPI mini |
+| Signature Primary | `--primary` | `#B44C2E` | `#E06D4B` | Terracotta Bata: CTA primer, status aktif, pin Anchor |
+| On Primary | `--on-primary` | `#FFFFFF` | `#1A0E0A` | Teks di atas warna primer (kontras WCAG AA) |
+| Authority Accent | `--accent` | `#1B4332` | `#52B788` | Deep Pandan: badge terverifikasi, indikator sumber resmi |
+| Status Good | `--status-good` | `#2D6A4F` | `#52B788` | Sage Forest: zona sangat cocok (`>= 70`), aman banjir |
+| Status Warn | `--status-warn` | `#B45309` | `#F59E0B` | Warm Ochre: skor moderat, waspada genangan, bottleneck |
+| Status Risk | `--status-risk` | `#BE123C` | `#FB7185` | Brick Rose: zona skor rendah (`< 48`), rawan banjir tinggi |
+| Text Primary | `--text-primary` | `#1C1917` | `#F5F2EB` | Deep Sogan Espresso / Warm Ivory |
+| Text Muted | `--text-muted` | `#57534E` | `#A8A29E` | Muted Umber / Stone Ash untuk metadata & catatan kaki |
+| Tipografi | `--font-display` / `--font-sans` / `--font-mono` | `Newsreader` + `Plus Jakarta Sans` + `JetBrains Mono` | Sama | Editorial serif + UI sans + mono `tabular-nums` |
 
 ---
 
@@ -121,7 +122,7 @@ flowchart LR
 
 | Kriteria | Implementasi pada Prototipe | Status |
 | :--- | :--- | :---: |
-| **Kontras Warna (WCAG 1.4.3)** | Teks utama (`#111827` pada `#FFFFFF` dan `#F8FAFC` pada `#0F172A`) melebihi rasio 14:1; teks tombol primer dark mode memakai `#042F2E` pada `#14B8A6` (> 8:1). | Lulus |
+| **Kontras Warna (WCAG 1.4.3)** | Teks utama (`#1C1917` pada `#F7F5F0` rasio 15,4:1 dan `#F5F2EB` pada `#11100E`); tombol primer `#FFFFFF` pada `#B44C2E` (5,1:1) dan `#1A0E0A` pada `#E06D4B` (> 6,5:1). | Lulus |
 | **Aksesibilitas Papan Ketik (WCAG 2.1.1)** | Seluruh tautan, tombol, tab ARIA, sel heksagon peta (`role="button"`, `tabindex="0"`), dan drawer (`Escape` untuk menutup + pemulihan fokus) dapat dioperasikan tanpa tetikus. | Lulus |
 | **Indikator Fokus Terlihat (WCAG 2.4.7)** | Aturan global `:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }` aktif pada kedua tema. | Lulus |
 | **Target Sentuh & Mobile (WCAG 2.5.8)** | Tombol dan kontrol utama memiliki tinggi minimum `44px`; kolom input mobile menggunakan `font-size: 16px` untuk mencegah *auto-zoom* pada iOS Safari. | Lulus |

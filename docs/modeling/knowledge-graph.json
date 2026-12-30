@@ -2,14 +2,14 @@
   "metadata": {
     "system_name": "TerasSolo",
     "formal_title": "Rancang Bangun TerasSolo: Sistem Rekomendasi Hunian dan Intelijen Kawasan Berbasis Natural Language Query, Data Geospasial, dan Arsitektur Multi-Role di Wilayah Solo Raya",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "schema_version": "terassolo-kg-v1",
     "author": "Dicky Candra Permana (V3424022)",
     "institution": "Program Studi D3 Teknik Informatika, Sekolah Vokasi, Universitas Sebelas Maret",
     "generated_at": "2026-12-30",
     "source_of_truth_files": [
       "docs/CONTEXT_HANDOVER_MIGRASI_TERASSOLO.md",
-      "../geopulse-solo/Draft_Proposal_TerasSolo_V3424022.pdf",
+      "Draft_Proposal_TerasSolo_V3424022.pdf",
       "backend/main.py",
       "backend/models.py",
       "backend/schemas.py",
@@ -20,7 +20,8 @@
       "backend/routers/admin.py",
       "backend/services/spatial.py",
       "backend/services/nl_search.py",
-      "docs/modeling/00-codebase-inventory.json"
+      "docs/modeling/00-codebase-inventory.json",
+      "DESIGN.md"
     ],
     "edge_types": [
       "PERFORMS",
@@ -31,7 +32,8 @@
       "EXPOSES",
       "RENDERED_BY",
       "VERIFIED_BY",
-      "HAS_GAP"
+      "HAS_GAP",
+      "CONSTRAINS"
     ],
     "summary_counts": {
       "actors": 6,
@@ -45,7 +47,8 @@
       "ui_views": 6,
       "test_cases": 16,
       "gaps": 10
-    }
+    },
+    "updated_at": "2026-12-30"
   },
   "nodes": {
     "actors": [
@@ -543,33 +546,222 @@
       }
     ],
     "api_endpoints": [
-      { "id": "API-01", "method": "GET", "path": "/api/v1/health", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-02", "method": "GET", "path": "/api/v1/profiles", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-03", "method": "GET", "path": "/api/v1/anchors", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-04", "method": "GET", "path": "/api/v1/methodology", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-05", "method": "GET", "path": "/api/v1/boundary", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-06", "method": "GET", "path": "/api/v1/roads", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-07", "method": "GET", "path": "/api/v1/search", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-08", "method": "GET", "path": "/api/v1/hexgrid", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-09", "method": "GET", "path": "/api/v1/inspect/{h3_id}", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-10", "method": "POST", "path": "/api/v1/alternatives", "auth": "public", "router": "backend/main.py", "code_status": "implemented" },
-      { "id": "API-11", "method": "POST", "path": "/api/v1/search/nl", "auth": "public", "router": "backend/routers/nl_search.py", "code_status": "implemented" },
-      { "id": "API-12", "method": "GET", "path": "/api/v1/listings", "auth": "public", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-13", "method": "GET", "path": "/api/v1/listings/area-summary/{h3_id}", "auth": "public", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-14", "method": "POST", "path": "/api/v1/listings/{listing_id}/lead-click", "auth": "optional_jwt", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-15", "method": "POST", "path": "/api/v1/auth/register", "auth": "public", "router": "backend/routers/auth.py", "code_status": "implemented" },
-      { "id": "API-16", "method": "POST", "path": "/api/v1/auth/login", "auth": "public", "router": "backend/routers/auth.py", "code_status": "implemented" },
-      { "id": "API-17", "method": "POST", "path": "/api/v1/auth/logout", "auth": "public", "router": "backend/routers/auth.py", "code_status": "implemented" },
-      { "id": "API-18", "method": "GET", "path": "/api/v1/auth/me", "auth": "jwt(user,agent,admin)", "router": "backend/routers/auth.py", "code_status": "implemented" },
-      { "id": "API-19", "method": "GET", "path": "/api/v1/agent/listings", "auth": "jwt(agent,admin)", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-20", "method": "POST", "path": "/api/v1/agent/listings", "auth": "jwt(agent,admin)", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-21", "method": "PATCH", "path": "/api/v1/agent/listings/{listing_id}", "auth": "jwt(agent_owner,admin)", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-22", "method": "DELETE", "path": "/api/v1/agent/listings/{listing_id}", "auth": "jwt(agent_owner,admin)", "router": "backend/routers/listings.py", "code_status": "implemented" },
-      { "id": "API-23", "method": "GET", "path": "/api/v1/admin/listings", "auth": "jwt(admin)", "router": "backend/routers/admin.py", "code_status": "implemented" },
-      { "id": "API-24", "method": "PATCH", "path": "/api/v1/admin/listings/{listing_id}/moderate", "auth": "jwt(admin)", "router": "backend/routers/admin.py", "code_status": "implemented" },
-      { "id": "API-25", "method": "GET", "path": "/api/v1/admin/anchors", "auth": "jwt(admin)", "router": "backend/routers/admin.py", "code_status": "implemented" },
-      { "id": "API-26", "method": "POST", "path": "/api/v1/admin/anchors", "auth": "jwt(admin)", "router": "backend/routers/admin.py", "code_status": "implemented" },
-      { "id": "API-27", "method": "DELETE", "path": "/api/v1/admin/anchors/{anchor_id}", "auth": "jwt(admin)", "router": "backend/routers/admin.py", "code_status": "implemented" }
+      {
+        "id": "API-01",
+        "method": "GET",
+        "path": "/api/v1/health",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-02",
+        "method": "GET",
+        "path": "/api/v1/profiles",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-03",
+        "method": "GET",
+        "path": "/api/v1/anchors",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-04",
+        "method": "GET",
+        "path": "/api/v1/methodology",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-05",
+        "method": "GET",
+        "path": "/api/v1/boundary",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-06",
+        "method": "GET",
+        "path": "/api/v1/roads",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-07",
+        "method": "GET",
+        "path": "/api/v1/search",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-08",
+        "method": "GET",
+        "path": "/api/v1/hexgrid",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-09",
+        "method": "GET",
+        "path": "/api/v1/inspect/{h3_id}",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-10",
+        "method": "POST",
+        "path": "/api/v1/alternatives",
+        "auth": "public",
+        "router": "backend/main.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-11",
+        "method": "POST",
+        "path": "/api/v1/search/nl",
+        "auth": "public",
+        "router": "backend/routers/nl_search.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-12",
+        "method": "GET",
+        "path": "/api/v1/listings",
+        "auth": "public",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-13",
+        "method": "GET",
+        "path": "/api/v1/listings/area-summary/{h3_id}",
+        "auth": "public",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-14",
+        "method": "POST",
+        "path": "/api/v1/listings/{listing_id}/lead-click",
+        "auth": "optional_jwt",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-15",
+        "method": "POST",
+        "path": "/api/v1/auth/register",
+        "auth": "public",
+        "router": "backend/routers/auth.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-16",
+        "method": "POST",
+        "path": "/api/v1/auth/login",
+        "auth": "public",
+        "router": "backend/routers/auth.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-17",
+        "method": "POST",
+        "path": "/api/v1/auth/logout",
+        "auth": "public",
+        "router": "backend/routers/auth.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-18",
+        "method": "GET",
+        "path": "/api/v1/auth/me",
+        "auth": "jwt(user,agent,admin)",
+        "router": "backend/routers/auth.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-19",
+        "method": "GET",
+        "path": "/api/v1/agent/listings",
+        "auth": "jwt(agent,admin)",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-20",
+        "method": "POST",
+        "path": "/api/v1/agent/listings",
+        "auth": "jwt(agent,admin)",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-21",
+        "method": "PATCH",
+        "path": "/api/v1/agent/listings/{listing_id}",
+        "auth": "jwt(agent_owner,admin)",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-22",
+        "method": "DELETE",
+        "path": "/api/v1/agent/listings/{listing_id}",
+        "auth": "jwt(agent_owner,admin)",
+        "router": "backend/routers/listings.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-23",
+        "method": "GET",
+        "path": "/api/v1/admin/listings",
+        "auth": "jwt(admin)",
+        "router": "backend/routers/admin.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-24",
+        "method": "PATCH",
+        "path": "/api/v1/admin/listings/{listing_id}/moderate",
+        "auth": "jwt(admin)",
+        "router": "backend/routers/admin.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-25",
+        "method": "GET",
+        "path": "/api/v1/admin/anchors",
+        "auth": "jwt(admin)",
+        "router": "backend/routers/admin.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-26",
+        "method": "POST",
+        "path": "/api/v1/admin/anchors",
+        "auth": "jwt(admin)",
+        "router": "backend/routers/admin.py",
+        "code_status": "implemented"
+      },
+      {
+        "id": "API-27",
+        "method": "DELETE",
+        "path": "/api/v1/admin/anchors/{anchor_id}",
+        "auth": "jwt(admin)",
+        "router": "backend/routers/admin.py",
+        "code_status": "implemented"
+      }
     ],
     "entities_postgresql": [
       {
@@ -577,7 +769,18 @@
         "table_name": "users",
         "model_class": "User",
         "description": "Akun pengguna multi-role (user, agent, admin) dengan hash Argon2id, token_version, nama agensi, dan nomor telepon.",
-        "key_columns": ["id (PK)", "email (UQ)", "password_hash", "role", "full_name", "phone", "agency_name", "is_active", "token_version", "created_at"],
+        "key_columns": [
+          "id (PK)",
+          "email (UQ)",
+          "password_hash",
+          "role",
+          "full_name",
+          "phone",
+          "agency_name",
+          "is_active",
+          "token_version",
+          "created_at"
+        ],
         "code_status": "implemented"
       },
       {
@@ -585,7 +788,19 @@
         "table_name": "anchor_landmarks",
         "model_class": "AnchorLandmark",
         "description": "Titik anchor terkurasi dan terverifikasi untuk Solo Raya (sekolah, kampus, RS, stasiun, simpul kota) beserta alias pencarian.",
-        "key_columns": ["id (PK)", "slug (UQ)", "name", "aliases_json", "category", "kabupaten_kota", "lat", "lon", "h3_id", "is_verified", "created_by_user_id (FK users.id)"],
+        "key_columns": [
+          "id (PK)",
+          "slug (UQ)",
+          "name",
+          "aliases_json",
+          "category",
+          "kabupaten_kota",
+          "lat",
+          "lon",
+          "h3_id",
+          "is_verified",
+          "created_by_user_id (FK users.id)"
+        ],
         "code_status": "implemented"
       },
       {
@@ -593,7 +808,23 @@
         "table_name": "property_listings",
         "model_class": "PropertyListing",
         "description": "Listing properti (rumah, kontrakan, tanah, kos) tertaut sel H3 Res-9, kepemilikan agen, status ketersediaan, dan status moderasi.",
-        "key_columns": ["id (PK)", "agent_id (FK users.id)", "title", "property_type", "transaction_type", "price_idr", "price_period", "land_area_m2", "building_area_m2", "lat", "lon", "h3_id", "availability_status", "moderation_status", "is_dummy"],
+        "key_columns": [
+          "id (PK)",
+          "agent_id (FK users.id)",
+          "title",
+          "property_type",
+          "transaction_type",
+          "price_idr",
+          "price_period",
+          "land_area_m2",
+          "building_area_m2",
+          "lat",
+          "lon",
+          "h3_id",
+          "availability_status",
+          "moderation_status",
+          "is_dummy"
+        ],
         "code_status": "implemented"
       },
       {
@@ -601,7 +832,13 @@
         "table_name": "lead_clicks",
         "model_class": "LeadClick",
         "description": "Log pelacakan klik tombol kontak agen per listing untuk analitik performa listing tanpa menyimpan transaksi pembayaran.",
-        "key_columns": ["id (PK)", "listing_id (FK property_listings.id)", "user_id (FK users.id, nullable)", "source", "clicked_at"],
+        "key_columns": [
+          "id (PK)",
+          "listing_id (FK property_listings.id)",
+          "user_id (FK users.id, nullable)",
+          "source",
+          "clicked_at"
+        ],
         "code_status": "implemented"
       },
       {
@@ -609,7 +846,17 @@
         "table_name": "nl_query_logs",
         "model_class": "NLQueryLog (Proposed)",
         "description": "Usulan tabel audit kueri Natural Language untuk mencatat parser_mode, hasil JSON, flag relaksasi, dan latensi pada lingkungan produksi.",
-        "key_columns": ["id (PK)", "user_id (FK users.id, nullable)", "query_text", "parser_mode", "parsed_json", "relaxed", "exact_match_count", "latency_ms", "created_at"],
+        "key_columns": [
+          "id (PK)",
+          "user_id (FK users.id, nullable)",
+          "query_text",
+          "parser_mode",
+          "parsed_json",
+          "relaxed",
+          "exact_match_count",
+          "latency_ms",
+          "created_at"
+        ],
         "code_status": "proposed"
       },
       {
@@ -617,7 +864,15 @@
         "table_name": "saved_comparisons",
         "model_class": "SavedComparison (Proposed)",
         "description": "Usulan tabel penyimpanan sesi perbandingan kandidat kawasan dan catatan survei bagi pengguna terdaftar.",
-        "key_columns": ["id (PK)", "user_id (FK users.id)", "label", "profile", "h3_ids_json", "notes", "created_at"],
+        "key_columns": [
+          "id (PK)",
+          "user_id (FK users.id)",
+          "label",
+          "profile",
+          "h3_ids_json",
+          "notes",
+          "created_at"
+        ],
         "code_status": "proposed"
       }
     ],
@@ -676,7 +931,9 @@
       {
         "id": "UI-01",
         "name": "Landing Page Anchor-First",
-        "frontend_components": ["LandingPage.tsx"],
+        "frontend_components": [
+          "LandingPage.tsx"
+        ],
         "prototype_file": "docs/modeling/ui-prototype/01-landing-anchor-first.html",
         "description": "Halaman depan berorientasi titik tujuan (split hero, pilih profil pendatang, 1-4 anchor, NL Query entry, bukti cakupan 2.262 sel Solo Raya, perbandingan masalah/solusi, dan FAQ).",
         "code_status": "implemented"
@@ -684,7 +941,14 @@
       {
         "id": "UI-02",
         "name": "Interactive Map Workspace & Area Insight Drawer",
-        "frontend_components": ["SoloHexMap.tsx", "TopControlBar.tsx", "NaturalSearchBar.tsx", "InspectorDrawer.tsx", "FactorWaterfallChart.tsx", "AlternativeCard.tsx"],
+        "frontend_components": [
+          "SoloHexMap.tsx",
+          "TopControlBar.tsx",
+          "NaturalSearchBar.tsx",
+          "InspectorDrawer.tsx",
+          "FactorWaterfallChart.tsx",
+          "AlternativeCard.tsx"
+        ],
         "prototype_file": "docs/modeling/ui-prototype/02-map-workspace-area-insight.html",
         "description": "Ruang kerja peta H3 interaktif (MapLibre GL + Deck.gl), bar pencarian NL + banner constraint relaxation, pin listing, daftar Top-5 rekomendasi, serta panel Area Insight (waterfall 5 pilar, bottleneck warning, alternatif 1,5 km, dan kartu listing).",
         "code_status": "implemented"
@@ -692,7 +956,9 @@
       {
         "id": "UI-03",
         "name": "Multi-Zone Comparison & Survey Export",
-        "frontend_components": ["CompareModal.tsx"],
+        "frontend_components": [
+          "CompareModal.tsx"
+        ],
         "prototype_file": "docs/modeling/ui-prototype/03-compare-and-survey-export.html",
         "description": "Tampilan perbandingan berdampingan hingga 3 kandidat kawasan pada 5 pilar dan indikator risiko, dilengkapi checklist survei lapangan interaktif dan ekspor ringkasan WhatsApp.",
         "code_status": "partial"
@@ -700,7 +966,9 @@
       {
         "id": "UI-04",
         "name": "Agent Property Management Portal",
-        "frontend_components": ["AgentDashboardModal.tsx"],
+        "frontend_components": [
+          "AgentDashboardModal.tsx"
+        ],
         "prototype_file": "docs/modeling/ui-prototype/04-agent-dashboard.html",
         "description": "Dashboard agen properti untuk KPI ringkas, tabel pengelolaan CRUD listing, pembaruan status tersedia/terjual/tersewa, pemantauan lead clicks, dan form tambah/edit listing dengan preview Area Insight otomatis.",
         "code_status": "implemented"
@@ -708,7 +976,9 @@
       {
         "id": "UI-05",
         "name": "Admin Moderation & Anchor Curation Console",
-        "frontend_components": ["AdminDashboardModal.tsx"],
+        "frontend_components": [
+          "AdminDashboardModal.tsx"
+        ],
         "prototype_file": "docs/modeling/ui-prototype/05-admin-moderation-portal.html",
         "description": "Konsol tata kelola admin untuk moderasi antrean listing (approved/rejected + catatan) serta kurasi titik anchor terverifikasi Solo Raya.",
         "code_status": "implemented"
@@ -716,7 +986,10 @@
       {
         "id": "UI-06",
         "name": "Authentication & Methodology Modals",
-        "frontend_components": ["AuthModal.tsx", "MethodologyModal.tsx"],
+        "frontend_components": [
+          "AuthModal.tsx",
+          "MethodologyModal.tsx"
+        ],
         "prototype_file": "docs/modeling/ui-prototype/index.html",
         "description": "Dialog autentikasi (login/register multi-role) dan modal transparansi metodologi (5 pilar, Persamaan 3.1, arketipe K-Means, serta metrik Silhouette dan Davies-Bouldin).",
         "code_status": "implemented"
@@ -849,7 +1122,7 @@
         "name": "Automated UI Component Tests (Vitest) & GitHub Actions CI",
         "target_kpi": "Seluruh unit/component test frontend dan pipeline CI hijau",
         "instrument": "Vitest & .github/workflows/ci.yml",
-        "code_status": "planned"
+        "code_status": "implemented"
       }
     ],
     "gaps": [
@@ -858,312 +1131,1407 @@
         "severity": "high",
         "title": "Evaluasi LLM Mode API Riil Belum Tercatat & Truncation Anchor",
         "description": "Laporan data/processed/nl_eval_report.json baru mencatat 35 prompt (100% slot, 0% halusinasi, avg 70,06 ms) pada mode deterministic_fallback; pengujian komparatif memakai API LLM sungguhan belum dijalankan dan _try_llm_parse memotong daftar anchor ke landmarks[:24] dari 32 anchor terkurasi.",
-        "mitigation": "Hapus batas landmarks[:24], jalankan pipelines/eval_nl_search.py dengan GEMINI_API_KEY atau OPENAI_API_KEY aktif, dan dokumentasikan perbandingan akurasi serta latensi (< 3 detik)."
+        "mitigation": "Hapus batas landmarks[:24], jalankan pipelines/eval_nl_search.py dengan GEMINI_API_KEY atau OPENAI_API_KEY aktif, dan dokumentasikan perbandingan akurasi serta latensi (< 3 detik).",
+        "status": "partial",
+        "code_status": "partial",
+        "resolved_in_commit": "b8d6ce5",
+        "resolution_note": "Truncation landmarks[:24] dihapus & unresolved_anchors terverifikasi pytest; evaluasi API LLM riil menunggu API key."
       },
       {
         "id": "GAP-02",
         "severity": "medium",
         "title": "Vitest & GitHub Actions CI Belum Dikonfigurasi",
         "description": "Proposal Tabel 3.2 dan 3.3 mencantumkan Vitest dan GitHub Actions CI, namun repositori saat ini baru memiliki suite pytest untuk backend dan pipeline.",
-        "mitigation": "Tambahkan konfigurasi Vitest di frontend/ dan workflow .github/workflows/ci.yml untuk menjalankan pytest serta frontend build/test otomatis."
+        "mitigation": "Tambahkan konfigurasi Vitest di frontend/ dan workflow .github/workflows/ci.yml untuk menjalankan pytest serta frontend build/test otomatis.",
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolved_in_commit": "b8d6ce5",
+        "resolution_note": "Vitest + happy-dom terpasang (6/6 lulus) dan terintegrasi pada GitHub Actions CI."
       },
       {
         "id": "GAP-03",
         "severity": "low",
         "title": "Ekspor WhatsApp & Monitoring Lanjutan Admin Baru Sebagian di UI Produksi",
         "description": "CompareModal dan AdminDashboardModal saat ini telah mendukung komparasi dan moderasi inti, namun ekspor ringkasan survei WhatsApp sekali klik dan tab monitoring NL/user management baru dimodelkan penuh pada prototipe UI target.",
-        "mitigation": "Implementasikan utilitas format teks WhatsApp pada CompareModal dan tambahkan endpoint statistik admin bila diperlukan pada iterasi Sprint 3."
+        "mitigation": "Implementasikan utilitas format teks WhatsApp pada CompareModal dan tambahkan endpoint statistik admin bila diperlukan pada iterasi Sprint 3.",
+        "status": "open",
+        "code_status": "open",
+        "resolution_note": "Menunggu Fase 3 (kelengkapan PATCH anchor, edit form penuh, paginasi)."
       },
       {
         "id": "GAP-04",
         "severity": "medium",
         "title": "Endpoint Refresh Token Belum Diekspos",
         "description": "Fungsi create_refresh_token dan set_refresh_cookie sudah diimplementasikan di backend/auth.py, tetapi endpoint POST /api/v1/auth/refresh belum diekspos di backend/routers/auth.py.",
-        "mitigation": "Tambahkan endpoint POST /api/v1/auth/refresh yang memvalidasi cookie refresh token beserta token_version pengguna."
+        "mitigation": "Tambahkan endpoint POST /api/v1/auth/refresh yang memvalidasi cookie refresh token beserta token_version pengguna.",
+        "status": "open",
+        "code_status": "open",
+        "resolution_note": "Menunggu Fase 2 (endpoint /auth/refresh, rotasi token_version saat logout, rate limiting)."
       },
       {
         "id": "GAP-05",
         "severity": "low",
         "title": "Entitas Audit NL Query & Komparasi Tersimpan Masih Proposed",
         "description": "Tabel nl_query_logs (ENT-PG-05) dan saved_comparisons (ENT-PG-06) belum dibuat pada migrasi Alembic 0001 dan diusulkan sebagai penyempurnaan skema transaksional.",
-        "mitigation": "Tambahkan migrasi Alembic 0002 apabila fitur logging NL produksi dan bookmark komparasi user terdaftar diaktifkan."
+        "mitigation": "Tambahkan migrasi Alembic 0002 apabila fitur logging NL produksi dan bookmark komparasi user terdaftar diaktifkan.",
+        "status": "open",
+        "code_status": "open",
+        "resolution_note": "Menunggu Fase 2 (migrasi Alembic 0002 untuk nl_query_logs & saved_comparisons)."
       },
       {
         "id": "GAP-06",
         "severity": "info",
         "title": "Asimetri Data Resmi RDTR, BST, & NSR di Luar Kota Surakarta",
         "description": "Data resmi RDTR, halte BST, dan Perwali NSR No. 24 Tahun 2024 hanya tersedia penuh di Kota Surakarta; 3 kabupaten sekitar (Sukoharjo, Karanganyar, Boyolali) memakai proksi data lingkungan yang merata.",
-        "mitigation": "Batasan ini telah dinyatakan eksplisit pada Ruang Lingkup Bab 1.5 Proposal dan indikator region_type tetap ditampilkan transparan pada Area Insight."
+        "mitigation": "Batasan ini telah dinyatakan eksplisit pada Ruang Lingkup Bab 1.5 Proposal dan indikator region_type tetap ditampilkan transparan pada Area Insight.",
+        "status": "open",
+        "code_status": "open",
+        "resolution_note": "Menunggu Fase 2 (catatan eksplisit asimetri data resmi luar Surakarta di API/UI)."
       },
       {
         "id": "GAP-07",
         "severity": "medium",
         "title": "Verifikasi Lapangan & UAT/SUS Menunggu Jadwal Evaluasi TA",
         "description": "Audit lapangan 15-20 titik anchor (TC-14) dan sesi UAT + SUS 10-20 responden (TC-15) direncanakan pada fase evaluasi April-Mei 2027 sesuai Tabel 3.4 Proposal.",
-        "mitigation": "Siapkan lembar verifikasi lapangan, skenario UAT 15 menit, dan formulir kuesioner SUS anonim sebelum sesi uji."
+        "mitigation": "Siapkan lembar verifikasi lapangan, skenario UAT 15 menit, dan formulir kuesioner SUS anonim sebelum sesi uji.",
+        "status": "open",
+        "code_status": "open",
+        "resolution_note": "Menunggu Fase 4 (verifikasi lapangan 15-20 titik & sesi UAT/SUS 10-20 responden)."
       },
       {
         "id": "GAP-08",
         "severity": "high",
         "title": "Ketidaksinkronan Deployment Docker & PostgreSQL 16",
         "description": "Dockerfile dan requirements-prod.txt belum menyertakan dependensi multi-role/NL (sqlalchemy, alembic, PyJWT, argon2-cffi, psycopg, httpx) maupun pipelines/seed_app_db.py; docker-compose.yml belum memuat layanan PostgreSQL 16.",
-        "mitigation": "Sinkronkan requirements-prod.txt, Dockerfile, dan docker-compose.yml dengan layanan PostgreSQL 16 serta uji alembic upgrade head."
+        "mitigation": "Sinkronkan requirements-prod.txt, Dockerfile, dan docker-compose.yml dengan layanan PostgreSQL 16 serta uji alembic upgrade head.",
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolved_in_commit": "b8d6ce5",
+        "resolution_note": "requirements-prod.txt, Dockerfile, docker-compose.yml (postgres:16-alpine), dan job CI PostgreSQL 16 telah disinkronkan."
       },
       {
         "id": "GAP-09",
         "severity": "high",
         "title": "Bug Parsing HTTP 204 No Content pada Frontend DELETE API",
         "description": "frontend/src/lib/api.ts memanggil res.json() secara langsung pada respons HTTP 204 No Content saat menghapus listing agen atau anchor admin.",
-        "mitigation": "Tangani status 204 No Content sebelum pemanggilan res.json() pada helper fetch di frontend/src/lib/api.ts."
+        "mitigation": "Tangani status 204 No Content sebelum pemanggilan res.json() pada helper fetch di frontend/src/lib/api.ts.",
+        "status": "resolved",
+        "code_status": "resolved",
+        "resolved_in_commit": "b8d6ce5",
+        "resolution_note": "Bug HTTP 204 No Content di frontend/src/lib/api.ts telah diperbaiki dan dikunci unit test Vitest."
       },
       {
         "id": "GAP-10",
         "severity": "medium",
         "title": "Latensi Hangat /api/v1/hexgrid Sedikit di Atas Target 100 ms",
         "description": "Pengukuran lokal oleh code-auditor mencatat latensi hangat GET /api/v1/hexgrid sebesar 109,96 ms (sedikit melampaui target < 100 ms pada NFR-01), sedangkan GET /api/v1/inspect/{h3_id} sudah optimal di 29,52 ms.",
-        "mitigation": "Optimalkan serialisasi respons 2.262 sel (misal cache respons terkompresi/orjson) agar /api/v1/hexgrid konsisten < 100 ms."
+        "mitigation": "Optimalkan serialisasi respons 2.262 sel (misal cache respons terkompresi/orjson) agar /api/v1/hexgrid konsisten < 100 ms.",
+        "status": "open",
+        "code_status": "open",
+        "resolution_note": "Menunggu Fase 2 (optimasi latensi hangat /api/v1/hexgrid dari 109,96 ms ke <60 ms)."
       }
     ]
   },
   "edges": [
-    { "source": "ACT-01", "target": "UC-01", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-02", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-03", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-04", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-05", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-06", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-07", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-08", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-09", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-10", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-11", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-12", "type": "PERFORMS" },
-    { "source": "ACT-01", "target": "UC-18", "type": "PERFORMS" },
-
-    { "source": "ACT-02", "target": "UC-01", "type": "PERFORMS" },
-    { "source": "ACT-02", "target": "UC-04", "type": "PERFORMS" },
-    { "source": "ACT-02", "target": "UC-06", "type": "PERFORMS" },
-    { "source": "ACT-02", "target": "UC-09", "type": "PERFORMS" },
-    { "source": "ACT-02", "target": "UC-11", "type": "PERFORMS" },
-    { "source": "ACT-02", "target": "UC-12", "type": "PERFORMS" },
-    { "source": "ACT-02", "target": "UC-13", "type": "PERFORMS" },
-
-    { "source": "ACT-03", "target": "UC-12", "type": "PERFORMS" },
-    { "source": "ACT-03", "target": "UC-13", "type": "PERFORMS" },
-    { "source": "ACT-03", "target": "UC-14", "type": "PERFORMS" },
-    { "source": "ACT-03", "target": "UC-15", "type": "PERFORMS" },
-
-    { "source": "ACT-04", "target": "UC-12", "type": "PERFORMS" },
-    { "source": "ACT-04", "target": "UC-13", "type": "PERFORMS" },
-    { "source": "ACT-04", "target": "UC-14", "type": "PERFORMS" },
-    { "source": "ACT-04", "target": "UC-16", "type": "PERFORMS" },
-    { "source": "ACT-04", "target": "UC-17", "type": "PERFORMS" },
-    { "source": "ACT-04", "target": "UC-19", "type": "PERFORMS" },
-
-    { "source": "ACT-05", "target": "UC-04", "type": "PERFORMS" },
-    { "source": "ACT-06", "target": "UC-19", "type": "PERFORMS" },
-
-    { "source": "FR-01", "target": "BP-01", "type": "REALIZES" },
-    { "source": "FR-02", "target": "BP-01", "type": "REALIZES" },
-    { "source": "FR-03", "target": "BP-01", "type": "REALIZES" },
-    { "source": "FR-04", "target": "BP-01", "type": "REALIZES" },
-    { "source": "FR-05", "target": "BP-02", "type": "REALIZES" },
-    { "source": "FR-06", "target": "BP-02", "type": "REALIZES" },
-    { "source": "FR-07", "target": "BP-02", "type": "REALIZES" },
-    { "source": "FR-08", "target": "BP-03", "type": "REALIZES" },
-    { "source": "FR-09", "target": "BP-03", "type": "REALIZES" },
-    { "source": "FR-10", "target": "BP-03", "type": "REALIZES" },
-    { "source": "FR-11", "target": "BP-03", "type": "REALIZES" },
-    { "source": "FR-12", "target": "BP-04", "type": "REALIZES" },
-    { "source": "FR-13", "target": "BP-04", "type": "REALIZES" },
-    { "source": "FR-14", "target": "BP-04", "type": "REALIZES" },
-    { "source": "FR-15", "target": "BP-05", "type": "REALIZES" },
-    { "source": "FR-16", "target": "BP-05", "type": "REALIZES" },
-    { "source": "FR-17", "target": "BP-06", "type": "REALIZES" },
-    { "source": "FR-18", "target": "BP-06", "type": "REALIZES" },
-    { "source": "FR-19", "target": "BP-07", "type": "REALIZES" },
-    { "source": "FR-20", "target": "BP-07", "type": "REALIZES" },
-    { "source": "FR-21", "target": "BP-08", "type": "REALIZES" },
-    { "source": "FR-22", "target": "BP-08", "type": "REALIZES" },
-
-    { "source": "UC-01", "target": "FR-01", "type": "IMPLEMENTS" },
-    { "source": "UC-02", "target": "FR-02", "type": "IMPLEMENTS" },
-    { "source": "UC-02", "target": "FR-04", "type": "IMPLEMENTS" },
-    { "source": "UC-03", "target": "FR-03", "type": "IMPLEMENTS" },
-    { "source": "UC-04", "target": "FR-05", "type": "IMPLEMENTS" },
-    { "source": "UC-04", "target": "FR-06", "type": "IMPLEMENTS" },
-    { "source": "UC-05", "target": "FR-07", "type": "IMPLEMENTS" },
-    { "source": "UC-06", "target": "FR-08", "type": "IMPLEMENTS" },
-    { "source": "UC-06", "target": "FR-09", "type": "IMPLEMENTS" },
-    { "source": "UC-07", "target": "FR-10", "type": "IMPLEMENTS" },
-    { "source": "UC-08", "target": "FR-11", "type": "IMPLEMENTS" },
-    { "source": "UC-09", "target": "FR-12", "type": "IMPLEMENTS" },
-    { "source": "UC-10", "target": "FR-13", "type": "IMPLEMENTS" },
-    { "source": "UC-11", "target": "FR-14", "type": "IMPLEMENTS" },
-    { "source": "UC-12", "target": "FR-15", "type": "IMPLEMENTS" },
-    { "source": "UC-13", "target": "FR-16", "type": "IMPLEMENTS" },
-    { "source": "UC-14", "target": "FR-17", "type": "IMPLEMENTS" },
-    { "source": "UC-15", "target": "FR-18", "type": "IMPLEMENTS" },
-    { "source": "UC-16", "target": "FR-19", "type": "IMPLEMENTS" },
-    { "source": "UC-17", "target": "FR-20", "type": "IMPLEMENTS" },
-    { "source": "UC-18", "target": "FR-21", "type": "IMPLEMENTS" },
-    { "source": "UC-19", "target": "FR-22", "type": "IMPLEMENTS" },
-
-    { "source": "UC-01", "target": "API-02", "type": "EXPOSES" },
-    { "source": "UC-01", "target": "API-03", "type": "EXPOSES" },
-    { "source": "UC-02", "target": "API-05", "type": "EXPOSES" },
-    { "source": "UC-02", "target": "API-06", "type": "EXPOSES" },
-    { "source": "UC-02", "target": "API-08", "type": "EXPOSES" },
-    { "source": "UC-03", "target": "API-07", "type": "EXPOSES" },
-    { "source": "UC-04", "target": "API-11", "type": "EXPOSES" },
-    { "source": "UC-05", "target": "API-11", "type": "EXPOSES" },
-    { "source": "UC-06", "target": "API-09", "type": "EXPOSES" },
-    { "source": "UC-07", "target": "API-10", "type": "EXPOSES" },
-    { "source": "UC-08", "target": "API-12", "type": "EXPOSES" },
-    { "source": "UC-08", "target": "API-13", "type": "EXPOSES" },
-    { "source": "UC-09", "target": "API-09", "type": "EXPOSES" },
-    { "source": "UC-10", "target": "API-09", "type": "EXPOSES" },
-    { "source": "UC-11", "target": "API-14", "type": "EXPOSES" },
-    { "source": "UC-12", "target": "API-15", "type": "EXPOSES" },
-    { "source": "UC-12", "target": "API-16", "type": "EXPOSES" },
-    { "source": "UC-12", "target": "API-17", "type": "EXPOSES" },
-    { "source": "UC-13", "target": "API-18", "type": "EXPOSES" },
-    { "source": "UC-14", "target": "API-19", "type": "EXPOSES" },
-    { "source": "UC-14", "target": "API-20", "type": "EXPOSES" },
-    { "source": "UC-14", "target": "API-21", "type": "EXPOSES" },
-    { "source": "UC-14", "target": "API-22", "type": "EXPOSES" },
-    { "source": "UC-15", "target": "API-19", "type": "EXPOSES" },
-    { "source": "UC-15", "target": "API-21", "type": "EXPOSES" },
-    { "source": "UC-16", "target": "API-23", "type": "EXPOSES" },
-    { "source": "UC-16", "target": "API-24", "type": "EXPOSES" },
-    { "source": "UC-17", "target": "API-25", "type": "EXPOSES" },
-    { "source": "UC-17", "target": "API-26", "type": "EXPOSES" },
-    { "source": "UC-17", "target": "API-27", "type": "EXPOSES" },
-    { "source": "UC-18", "target": "API-01", "type": "EXPOSES" },
-    { "source": "UC-18", "target": "API-04", "type": "EXPOSES" },
-
-    { "source": "API-01", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-01", "target": "ENT-DUCK-02", "type": "READS" },
-    { "source": "API-03", "target": "ENT-PG-02", "type": "READS" },
-    { "source": "API-03", "target": "ENT-DUCK-03", "type": "READS" },
-    { "source": "API-04", "target": "ENT-DUCK-05", "type": "READS" },
-    { "source": "API-05", "target": "ENT-DUCK-06", "type": "READS" },
-    { "source": "API-06", "target": "ENT-DUCK-07", "type": "READS" },
-    { "source": "API-07", "target": "ENT-PG-02", "type": "READS" },
-    { "source": "API-07", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-07", "target": "ENT-DUCK-02", "type": "READS" },
-    { "source": "API-08", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-09", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-09", "target": "ENT-DUCK-02", "type": "READS" },
-    { "source": "API-09", "target": "ENT-DUCK-04", "type": "READS" },
-    { "source": "API-09", "target": "ENT-DUCK-05", "type": "READS" },
-    { "source": "API-10", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-11", "target": "ENT-PG-02", "type": "READS" },
-    { "source": "API-11", "target": "ENT-PG-03", "type": "READS" },
-    { "source": "API-11", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-12", "target": "ENT-PG-03", "type": "READS" },
-    { "source": "API-12", "target": "ENT-PG-01", "type": "READS" },
-    { "source": "API-12", "target": "ENT-PG-04", "type": "READS" },
-    { "source": "API-13", "target": "ENT-PG-03", "type": "READS" },
-    { "source": "API-13", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-14", "target": "ENT-PG-03", "type": "READS" },
-    { "source": "API-14", "target": "ENT-PG-04", "type": "WRITES" },
-    { "source": "API-15", "target": "ENT-PG-01", "type": "WRITES" },
-    { "source": "API-16", "target": "ENT-PG-01", "type": "READS" },
-    { "source": "API-18", "target": "ENT-PG-01", "type": "READS" },
-    { "source": "API-19", "target": "ENT-PG-03", "type": "READS" },
-    { "source": "API-19", "target": "ENT-PG-04", "type": "READS" },
-    { "source": "API-20", "target": "ENT-PG-03", "type": "WRITES" },
-    { "source": "API-20", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-21", "target": "ENT-PG-03", "type": "WRITES" },
-    { "source": "API-22", "target": "ENT-PG-03", "type": "WRITES" },
-    { "source": "API-23", "target": "ENT-PG-03", "type": "READS" },
-    { "source": "API-24", "target": "ENT-PG-03", "type": "WRITES" },
-    { "source": "API-25", "target": "ENT-PG-02", "type": "READS" },
-    { "source": "API-26", "target": "ENT-PG-02", "type": "WRITES" },
-    { "source": "API-26", "target": "ENT-DUCK-01", "type": "READS" },
-    { "source": "API-27", "target": "ENT-PG-02", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-01", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-02", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-03", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-04", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-05", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-06", "type": "WRITES" },
-    { "source": "UC-19", "target": "ENT-DUCK-07", "type": "WRITES" },
-
-    { "source": "UC-01", "target": "UI-01", "type": "RENDERED_BY" },
-    { "source": "UC-01", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-02", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-03", "target": "UI-01", "type": "RENDERED_BY" },
-    { "source": "UC-03", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-04", "target": "UI-01", "type": "RENDERED_BY" },
-    { "source": "UC-04", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-05", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-06", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-07", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-08", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-09", "target": "UI-03", "type": "RENDERED_BY" },
-    { "source": "UC-10", "target": "UI-03", "type": "RENDERED_BY" },
-    { "source": "UC-11", "target": "UI-02", "type": "RENDERED_BY" },
-    { "source": "UC-12", "target": "UI-06", "type": "RENDERED_BY" },
-    { "source": "UC-14", "target": "UI-04", "type": "RENDERED_BY" },
-    { "source": "UC-15", "target": "UI-04", "type": "RENDERED_BY" },
-    { "source": "UC-16", "target": "UI-05", "type": "RENDERED_BY" },
-    { "source": "UC-17", "target": "UI-05", "type": "RENDERED_BY" },
-    { "source": "UC-18", "target": "UI-06", "type": "RENDERED_BY" },
-
-    { "source": "FR-01", "target": "TC-01", "type": "VERIFIED_BY" },
-    { "source": "FR-02", "target": "TC-01", "type": "VERIFIED_BY" },
-    { "source": "FR-03", "target": "TC-01", "type": "VERIFIED_BY" },
-    { "source": "FR-04", "target": "TC-07", "type": "VERIFIED_BY" },
-    { "source": "FR-05", "target": "TC-02", "type": "VERIFIED_BY" },
-    { "source": "FR-05", "target": "TC-12", "type": "VERIFIED_BY" },
-    { "source": "FR-06", "target": "TC-08", "type": "VERIFIED_BY" },
-    { "source": "FR-07", "target": "TC-02", "type": "VERIFIED_BY" },
-    { "source": "FR-07", "target": "TC-12", "type": "VERIFIED_BY" },
-    { "source": "FR-08", "target": "TC-01", "type": "VERIFIED_BY" },
-    { "source": "FR-09", "target": "TC-09", "type": "VERIFIED_BY" },
-    { "source": "FR-10", "target": "TC-01", "type": "VERIFIED_BY" },
-    { "source": "FR-11", "target": "TC-01", "type": "VERIFIED_BY" },
-    { "source": "FR-12", "target": "TC-03", "type": "VERIFIED_BY" },
-    { "source": "FR-13", "target": "TC-03", "type": "VERIFIED_BY" },
-    { "source": "FR-14", "target": "TC-03", "type": "VERIFIED_BY" },
-    { "source": "FR-15", "target": "TC-06", "type": "VERIFIED_BY" },
-    { "source": "FR-16", "target": "TC-06", "type": "VERIFIED_BY" },
-    { "source": "FR-17", "target": "TC-04", "type": "VERIFIED_BY" },
-    { "source": "FR-18", "target": "TC-04", "type": "VERIFIED_BY" },
-    { "source": "FR-19", "target": "TC-05", "type": "VERIFIED_BY" },
-    { "source": "FR-20", "target": "TC-05", "type": "VERIFIED_BY" },
-    { "source": "FR-21", "target": "TC-13", "type": "VERIFIED_BY" },
-    { "source": "FR-22", "target": "TC-09", "type": "VERIFIED_BY" },
-
-    { "source": "NFR-01", "target": "TC-10", "type": "VERIFIED_BY" },
-    { "source": "NFR-02", "target": "TC-11", "type": "VERIFIED_BY" },
-    { "source": "NFR-03", "target": "TC-12", "type": "VERIFIED_BY" },
-    { "source": "NFR-04", "target": "TC-06", "type": "VERIFIED_BY" },
-    { "source": "NFR-05", "target": "TC-06", "type": "VERIFIED_BY" },
-    { "source": "NFR-06", "target": "TC-08", "type": "VERIFIED_BY" },
-    { "source": "NFR-07", "target": "TC-15", "type": "VERIFIED_BY" },
-    { "source": "NFR-08", "target": "TC-07", "type": "VERIFIED_BY" },
-    { "source": "NFR-09", "target": "TC-16", "type": "VERIFIED_BY" },
-    { "source": "NFR-10", "target": "TC-14", "type": "VERIFIED_BY" },
-
-    { "source": "FR-05", "target": "GAP-01", "type": "HAS_GAP" },
-    { "source": "NFR-03", "target": "GAP-01", "type": "HAS_GAP" },
-    { "source": "NFR-09", "target": "GAP-02", "type": "HAS_GAP" },
-    { "source": "TC-16", "target": "GAP-02", "type": "HAS_GAP" },
-    { "source": "FR-13", "target": "GAP-03", "type": "HAS_GAP" },
-    { "source": "UI-03", "target": "GAP-03", "type": "HAS_GAP" },
-    { "source": "FR-15", "target": "GAP-04", "type": "HAS_GAP" },
-    { "source": "ENT-PG-05", "target": "GAP-05", "type": "HAS_GAP" },
-    { "source": "ENT-PG-06", "target": "GAP-05", "type": "HAS_GAP" },
-    { "source": "ENT-DUCK-01", "target": "GAP-06", "type": "HAS_GAP" },
-    { "source": "TC-14", "target": "GAP-07", "type": "HAS_GAP" },
-    { "source": "TC-15", "target": "GAP-07", "type": "HAS_GAP" },
-    { "source": "NFR-09", "target": "GAP-08", "type": "HAS_GAP" },
-    { "source": "FR-17", "target": "GAP-09", "type": "HAS_GAP" },
-    { "source": "FR-20", "target": "GAP-09", "type": "HAS_GAP" },
-    { "source": "NFR-01", "target": "GAP-10", "type": "HAS_GAP" },
-    { "source": "TC-10", "target": "GAP-10", "type": "HAS_GAP" }
+    {
+      "source": "ACT-01",
+      "target": "UC-01",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-02",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-03",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-04",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-05",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-06",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-07",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-08",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-09",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-10",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-11",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-12",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "UC-18",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-01",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-04",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-06",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-09",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-11",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-12",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "UC-13",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-03",
+      "target": "UC-12",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-03",
+      "target": "UC-13",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-03",
+      "target": "UC-14",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-03",
+      "target": "UC-15",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "UC-12",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "UC-13",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "UC-14",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "UC-16",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "UC-17",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "UC-19",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-05",
+      "target": "UC-04",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-06",
+      "target": "UC-19",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "FR-01",
+      "target": "BP-01",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-02",
+      "target": "BP-01",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-03",
+      "target": "BP-01",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-04",
+      "target": "BP-01",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-05",
+      "target": "BP-02",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-06",
+      "target": "BP-02",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-07",
+      "target": "BP-02",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-08",
+      "target": "BP-03",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-09",
+      "target": "BP-03",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-10",
+      "target": "BP-03",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-11",
+      "target": "BP-03",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-12",
+      "target": "BP-04",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-13",
+      "target": "BP-04",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-14",
+      "target": "BP-04",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-15",
+      "target": "BP-05",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-16",
+      "target": "BP-05",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-17",
+      "target": "BP-06",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-18",
+      "target": "BP-06",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-19",
+      "target": "BP-07",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-20",
+      "target": "BP-07",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-21",
+      "target": "BP-08",
+      "type": "REALIZES"
+    },
+    {
+      "source": "FR-22",
+      "target": "BP-08",
+      "type": "REALIZES"
+    },
+    {
+      "source": "UC-01",
+      "target": "FR-01",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-02",
+      "target": "FR-02",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-02",
+      "target": "FR-04",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-03",
+      "target": "FR-03",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-04",
+      "target": "FR-05",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-04",
+      "target": "FR-06",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-05",
+      "target": "FR-07",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-06",
+      "target": "FR-08",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-06",
+      "target": "FR-09",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-07",
+      "target": "FR-10",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-08",
+      "target": "FR-11",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-09",
+      "target": "FR-12",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-10",
+      "target": "FR-13",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-11",
+      "target": "FR-14",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-12",
+      "target": "FR-15",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-13",
+      "target": "FR-16",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-14",
+      "target": "FR-17",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-15",
+      "target": "FR-18",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-16",
+      "target": "FR-19",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-17",
+      "target": "FR-20",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-18",
+      "target": "FR-21",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-19",
+      "target": "FR-22",
+      "type": "IMPLEMENTS"
+    },
+    {
+      "source": "UC-01",
+      "target": "API-02",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-01",
+      "target": "API-03",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-02",
+      "target": "API-05",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-02",
+      "target": "API-06",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-02",
+      "target": "API-08",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-03",
+      "target": "API-07",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-04",
+      "target": "API-11",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-05",
+      "target": "API-11",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-06",
+      "target": "API-09",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-07",
+      "target": "API-10",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-08",
+      "target": "API-12",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-08",
+      "target": "API-13",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-09",
+      "target": "API-09",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-10",
+      "target": "API-09",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-11",
+      "target": "API-14",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-12",
+      "target": "API-15",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-12",
+      "target": "API-16",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-12",
+      "target": "API-17",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-13",
+      "target": "API-18",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-14",
+      "target": "API-19",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-14",
+      "target": "API-20",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-14",
+      "target": "API-21",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-14",
+      "target": "API-22",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-15",
+      "target": "API-19",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-15",
+      "target": "API-21",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-16",
+      "target": "API-23",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-16",
+      "target": "API-24",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-17",
+      "target": "API-25",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-17",
+      "target": "API-26",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-17",
+      "target": "API-27",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-18",
+      "target": "API-01",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "UC-18",
+      "target": "API-04",
+      "type": "EXPOSES"
+    },
+    {
+      "source": "API-01",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-01",
+      "target": "ENT-DUCK-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-03",
+      "target": "ENT-PG-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-03",
+      "target": "ENT-DUCK-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-04",
+      "target": "ENT-DUCK-05",
+      "type": "READS"
+    },
+    {
+      "source": "API-05",
+      "target": "ENT-DUCK-06",
+      "type": "READS"
+    },
+    {
+      "source": "API-06",
+      "target": "ENT-DUCK-07",
+      "type": "READS"
+    },
+    {
+      "source": "API-07",
+      "target": "ENT-PG-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-07",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-07",
+      "target": "ENT-DUCK-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-08",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-09",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-09",
+      "target": "ENT-DUCK-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-09",
+      "target": "ENT-DUCK-04",
+      "type": "READS"
+    },
+    {
+      "source": "API-09",
+      "target": "ENT-DUCK-05",
+      "type": "READS"
+    },
+    {
+      "source": "API-10",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-11",
+      "target": "ENT-PG-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-11",
+      "target": "ENT-PG-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-11",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-12",
+      "target": "ENT-PG-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-12",
+      "target": "ENT-PG-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-12",
+      "target": "ENT-PG-04",
+      "type": "READS"
+    },
+    {
+      "source": "API-13",
+      "target": "ENT-PG-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-13",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-14",
+      "target": "ENT-PG-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-14",
+      "target": "ENT-PG-04",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-15",
+      "target": "ENT-PG-01",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-16",
+      "target": "ENT-PG-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-18",
+      "target": "ENT-PG-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-19",
+      "target": "ENT-PG-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-19",
+      "target": "ENT-PG-04",
+      "type": "READS"
+    },
+    {
+      "source": "API-20",
+      "target": "ENT-PG-03",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-20",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-21",
+      "target": "ENT-PG-03",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-22",
+      "target": "ENT-PG-03",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-23",
+      "target": "ENT-PG-03",
+      "type": "READS"
+    },
+    {
+      "source": "API-24",
+      "target": "ENT-PG-03",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-25",
+      "target": "ENT-PG-02",
+      "type": "READS"
+    },
+    {
+      "source": "API-26",
+      "target": "ENT-PG-02",
+      "type": "WRITES"
+    },
+    {
+      "source": "API-26",
+      "target": "ENT-DUCK-01",
+      "type": "READS"
+    },
+    {
+      "source": "API-27",
+      "target": "ENT-PG-02",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-01",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-02",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-03",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-04",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-05",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-06",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-19",
+      "target": "ENT-DUCK-07",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-01",
+      "target": "UI-01",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-01",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-02",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-03",
+      "target": "UI-01",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-03",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-04",
+      "target": "UI-01",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-04",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-05",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-06",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-07",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-08",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-09",
+      "target": "UI-03",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-10",
+      "target": "UI-03",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-11",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-12",
+      "target": "UI-06",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-14",
+      "target": "UI-04",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-15",
+      "target": "UI-04",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-16",
+      "target": "UI-05",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-17",
+      "target": "UI-05",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-18",
+      "target": "UI-06",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "FR-01",
+      "target": "TC-01",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-02",
+      "target": "TC-01",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-03",
+      "target": "TC-01",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-04",
+      "target": "TC-07",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-05",
+      "target": "TC-02",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-05",
+      "target": "TC-12",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-06",
+      "target": "TC-08",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-07",
+      "target": "TC-02",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-07",
+      "target": "TC-12",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-08",
+      "target": "TC-01",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-09",
+      "target": "TC-09",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-10",
+      "target": "TC-01",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-11",
+      "target": "TC-01",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-12",
+      "target": "TC-03",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-13",
+      "target": "TC-03",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-14",
+      "target": "TC-03",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-15",
+      "target": "TC-06",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-16",
+      "target": "TC-06",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-17",
+      "target": "TC-04",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-18",
+      "target": "TC-04",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-19",
+      "target": "TC-05",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-20",
+      "target": "TC-05",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-21",
+      "target": "TC-13",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-22",
+      "target": "TC-09",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-01",
+      "target": "TC-10",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-02",
+      "target": "TC-11",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-03",
+      "target": "TC-12",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-04",
+      "target": "TC-06",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-05",
+      "target": "TC-06",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-06",
+      "target": "TC-08",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-07",
+      "target": "TC-15",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-08",
+      "target": "TC-07",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-09",
+      "target": "TC-16",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "NFR-10",
+      "target": "TC-14",
+      "type": "VERIFIED_BY"
+    },
+    {
+      "source": "FR-05",
+      "target": "GAP-01",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "NFR-03",
+      "target": "GAP-01",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "NFR-09",
+      "target": "GAP-02",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "TC-16",
+      "target": "GAP-02",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "FR-13",
+      "target": "GAP-03",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "UI-03",
+      "target": "GAP-03",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "FR-15",
+      "target": "GAP-04",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "ENT-PG-05",
+      "target": "GAP-05",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "ENT-PG-06",
+      "target": "GAP-05",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "ENT-DUCK-01",
+      "target": "GAP-06",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "TC-14",
+      "target": "GAP-07",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "TC-15",
+      "target": "GAP-07",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "NFR-09",
+      "target": "GAP-08",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "FR-17",
+      "target": "GAP-09",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "FR-20",
+      "target": "GAP-09",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "NFR-01",
+      "target": "GAP-10",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "TC-10",
+      "target": "GAP-10",
+      "type": "HAS_GAP"
+    },
+    {
+      "source": "ACT-01",
+      "target": "BP-01",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "BP-02",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "BP-03",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-01",
+      "target": "BP-04",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "BP-01",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "BP-02",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "BP-03",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "BP-04",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-02",
+      "target": "BP-05",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-03",
+      "target": "BP-05",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-03",
+      "target": "BP-06",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "BP-05",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "BP-07",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-04",
+      "target": "BP-08",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-05",
+      "target": "BP-02",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "ACT-06",
+      "target": "BP-08",
+      "type": "PERFORMS"
+    },
+    {
+      "source": "NFR-01",
+      "target": "API-06",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-01",
+      "target": "API-07",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-02",
+      "target": "API-22",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-07",
+      "target": "UI-01",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-07",
+      "target": "UI-02",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-07",
+      "target": "UI-03",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-07",
+      "target": "UI-04",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-07",
+      "target": "UI-05",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-07",
+      "target": "UI-06",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-09",
+      "target": "BP-08",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-09",
+      "target": "UI-02",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-10",
+      "target": "ENT-PG-02",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "NFR-10",
+      "target": "BP-07",
+      "type": "CONSTRAINS"
+    },
+    {
+      "source": "API-22",
+      "target": "ENT-PG-05",
+      "type": "WRITES"
+    },
+    {
+      "source": "UI-03",
+      "target": "ENT-PG-06",
+      "type": "WRITES"
+    },
+    {
+      "source": "UC-13",
+      "target": "UI-02",
+      "type": "RENDERED_BY"
+    },
+    {
+      "source": "UC-13",
+      "target": "UI-06",
+      "type": "RENDERED_BY"
+    }
   ]
 }
