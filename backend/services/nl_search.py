@@ -249,7 +249,7 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
     if not openai_key and not gemini_key:
         return None
 
-    anchor_names = ", ".join(lm.name for lm in landmarks[:24])
+    anchor_names = ", ".join(lm.name for lm in landmarks)
     system_prompt = (
         "Anda adalah parser kueri pencarian hunian di wilayah Solo Raya (Kota Surakarta, Sukoharjo, Karanganyar, Boyolali). "
         "Keluarkan HANYA objek JSON valid sesuai skema berikut tanpa markdown:\n"
@@ -305,17 +305,22 @@ def _try_llm_parse(query: str, landmarks: list[AnchorLandmark]) -> Optional[Pars
         payload = json.loads(raw_json_text)
         # Re-ground anchors strictly against curated DB landmarks (0% hallucinated coordinates)
         resolved_anchors: list[AnchorConstraint] = []
+        unresolved_anchors: list[str] = []
         for raw_a in payload.get("anchors") or []:
             if not isinstance(raw_a, dict):
                 continue
-            name_q = str(raw_a.get("name") or "").strip().lower()
+            raw_name = str(raw_a.get("name") or "").strip()
+            name_q = raw_name.lower()
             max_km = float(raw_a.get("max_km") or 1.8)
             match = _extract_anchor_candidates(name_q, landmarks)
             if match:
                 c = match[0]
                 c.max_km = max(0.5, min(15.0, max_km))
                 resolved_anchors.append(c)
+            elif raw_name:
+                unresolved_anchors.append(raw_name)
         payload["anchors"] = [a.model_dump() for a in resolved_anchors[:4]]
+        payload["unresolved_anchors"] = unresolved_anchors[:4]
         return ParsedSpatialQuery.model_validate(payload)
     except Exception as exc:
         logger.warning("LLM JSON failed Pydantic validation, falling back to rules: %s", exc)
@@ -570,7 +575,7 @@ def execute_nl_search(
         relaxed=relaxed,
         relaxation_steps=relaxation_steps,
         relaxation_reason=relaxation_reason,
-        unresolved_anchors=[],
+        unresolved_anchors=parsed.unresolved_anchors,
         listings=out_listings,
         recommended_cells=top_cells[:5],
         latency_ms=latency_ms,

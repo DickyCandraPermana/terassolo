@@ -1,17 +1,41 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: terassolo-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-terassolo}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-terassolo_dev}
+      POSTGRES_DB: ${POSTGRES_DB:-terassolo}
+    volumes:
+      - terassolo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-terassolo} -d ${POSTGRES_DB:-terassolo}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
   terassolo:
     build: .
     container_name: terassolo
     restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
     ports:
       - "127.0.0.1:8104:8000"
     mem_limit: 512m
     volumes:
       - ./data:/app/data
     environment:
-      DATABASE_URL: ${DATABASE_URL:-sqlite:///./data/terassolo_app.db}
+      ENV: ${ENV:-production}
+      REQUIRE_JWT_SECRET: ${REQUIRE_JWT_SECRET:-true}
+      DATABASE_URL: ${DATABASE_URL:-postgresql+psycopg://terassolo:terassolo_dev@postgres:5432/terassolo}
       JWT_SECRET: ${JWT_SECRET:-}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       LLM_MODEL: ${LLM_MODEL:-}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+
+volumes:
+  terassolo_pgdata:

@@ -483,6 +483,7 @@ class ParsedSpatialQuery(BaseModel):
     profile: ProfileType = "keluarga_muda"
     far_from_center_ok: bool = False
     anchors: list[AnchorConstraint] = Field(default_factory=list, max_length=4)
+    unresolved_anchors: list[str] = Field(default_factory=list, max_length=4)
 
 
 class NLSearchRequest(BaseModel):

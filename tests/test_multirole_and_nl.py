@@ -260,3 +260,89 @@ def test_area_summary_and_local_latency(isolated_client: TestClient):
     # Generous smoke bound for local CI/Windows runner
     assert hg_ms < 2500
     assert insp_ms < 1000
+
+
+def test_llm_parser_no_anchor_truncation_and_tracks_unresolved(monkeypatch):
+    """Regression lock for GAP-01: all curated landmarks are sent to LLM and unknown anchors are reported."""
+    import json
+    from backend.models import AnchorLandmark
+    from backend.services import nl_search as nl_mod
+
+    landmarks = [
+        AnchorLandmark(
+            id=i + 1,
+            slug=f"landmark-{i + 1}",
+            name=f"Landmark Solo {i + 1}",
+            aliases_json="[]",
+            category="Sekolah",
+            sublabel="Solo",
+            kabupaten_kota="Kota Surakarta",
+            lat=-7.56 + (i * 0.001),
+            lon=110.82 + (i * 0.001),
+            is_verified=True,
+        )
+        for i in range(32)
+    ]
+
+    captured_prompt = {}
+
+    class _FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "choices": [
+                    {
+                        "message": {
+                            "content": json.dumps(
+                                {
+                                    "intent": "find_listing",
+                                    "property_type": "rumah",
+                                    "transaction_type": "jual",
+                                    "min_land_area_m2": 100,
+                                    "max_price_idr": 900000000,
+                                    "price_period": "total",
+                                    "avoid_flood_high": True,
+                                    "region_filter": "all",
+                                    "kabupaten_kota": None,
+                                    "profile": "keluarga_muda",
+                                    "far_from_center_ok": False,
+                                    "anchors": [
+                                        {"name": "Landmark Solo 32", "max_km": 2.0},
+                                        {"name": "Tempat Fiktif Tidak Ada", "max_km": 1.5},
+                                    ],
+                                }
+                            )
+                        }
+                    }
+                ]
+            }
+
+    class _FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def post(self, url, headers=None, json=None, **kwargs):
+            captured_prompt["system"] = json["messages"][0]["content"]
+            return _FakeResp()
+
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key-not-real")
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr(nl_mod.httpx, "Client", _FakeClient)
+
+    parsed = nl_mod._try_llm_parse("cari rumah dekat Landmark Solo 32", landmarks)
+    assert parsed is not None
+    # Landmark #32 must be present in prompt (no [:24] truncation)
+    assert "Landmark Solo 32" in captured_prompt["system"]
+    # Known landmark resolved with DB coordinates; unknown landmark never hallucinated
+    assert len(parsed.anchors) == 1
+    assert parsed.anchors[0].slug == "landmark-32"
+    assert parsed.unresolved_anchors == ["Tempat Fiktif Tidak Ada"]
+
