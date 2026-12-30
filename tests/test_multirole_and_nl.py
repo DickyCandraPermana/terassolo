@@ -411,3 +411,109 @@ def test_gemini_empty_llm_model_env_falls_back_to_default(monkeypatch):
     assert parsed is not None
     assert "models/gemini-2.5-flash-lite:generateContent" in captured_url["url"]
 
+
+def test_phase2_auth_refresh_logout_revocation_and_listing_remoderation(isolated_client: TestClient):
+    """Verify GAP-04: /auth/refresh, token_version revocation on logout, is_dummy=False, and re-moderation on edit."""
+    # Login as agent1 -> sets refresh cookie
+    login_res = isolated_client.post(
+        "/api/v1/auth/login",
+        json={"email": "agen.solo@terassolo.local", "password": "AgenDemo2026!"},
+    )
+    assert login_res.status_code == 200
+    token1 = login_res.json()["access_token"]
+
+    # Refresh token rotates session cleanly
+    ref = isolated_client.post("/api/v1/auth/refresh")
+    assert ref.status_code == 200, ref.text
+    token2 = ref.json()["access_token"]
+    assert token2
+
+    # Agent creates real listing -> is_dummy must be False
+    created = isolated_client.post(
+        "/api/v1/agent/listings",
+        headers=_auth_header(token2),
+        json={
+            "title": "Rumah Baru Baturan Fase 2",
+            "property_type": "rumah",
+            "transaction_type": "jual",
+            "price_idr": 750_000_000,
+            "price_period": "total",
+            "land_area_m2": 120,
+            "building_area_m2": 85,
+            "bedrooms": 3,
+            "bathrooms": 2,
+            "address_hint": "Baturan, Colomadu",
+            "kabupaten_kota": "Kab. Karanganyar",
+            "lat": -7.535,
+            "lon": 110.785,
+        },
+    )
+    assert created.status_code == 201, created.text
+    lid = created.json()["id"]
+    assert created.json()["is_dummy"] is False
+    assert created.json()["moderation_status"] == "pending"
+
+    # Admin approves it
+    admin_tok = _login(isolated_client, "admin@terassolo.local", "AdminDemo2026!")
+    mod = isolated_client.patch(
+        f"/api/v1/admin/listings/{lid}/moderate",
+        headers=_auth_header(admin_tok),
+        json={"moderation_status": "approved", "moderation_note": "OK"},
+    )
+    assert mod.status_code == 200
+    assert mod.json()["moderation_status"] == "approved"
+
+    # Agent edits substantive field (price_idr) -> must reset to pending
+    upd = isolated_client.patch(
+        f"/api/v1/agent/listings/{lid}",
+        headers=_auth_header(token2),
+        json={"price_idr": 790_000_000},
+    )
+    assert upd.status_code == 200
+    assert upd.json()["moderation_status"] == "pending"
+
+    # Logout must increment token_version and immediately revoke token1 & token2
+    out = isolated_client.post("/api/v1/auth/logout", headers=_auth_header(token2))
+    assert out.status_code == 200
+    assert isolated_client.get("/api/v1/auth/me", headers=_auth_header(token2)).status_code == 401
+    assert isolated_client.get("/api/v1/auth/me", headers=_auth_header(token1)).status_code == 401
+
+
+def test_phase2_nl_logs_admin_health_saved_comparisons_and_coverage_note(isolated_client: TestClient):
+    """Verify GAP-05 (nl_query_logs, saved_comparisons) & GAP-06 (official_data_coverage_note)."""
+    # Run an NL query -> should persist NLQueryLog
+    nl = isolated_client.post(
+        "/api/v1/search/nl",
+        json={"query": "cari kos murah dekat UNS", "limit": 5},
+    )
+    assert nl.status_code == 200
+
+    admin_tok = _login(isolated_client, "admin@terassolo.local", "AdminDemo2026!")
+    health = isolated_client.get("/api/v1/admin/nl-health", headers=_auth_header(admin_tok))
+    assert health.status_code == 200
+    hdata = health.json()
+    assert hdata["total_queries"] >= 1
+    assert hdata["avg_latency_ms"] >= 0
+
+    # Saved comparisons CRUD for user role
+    user_tok = _login(isolated_client, "pendatang@terassolo.local", "UserDemo2026!")
+    hg = isolated_client.get("/api/v1/hexgrid?profile=keluarga_muda").json()
+    h3_sample = [c["h3_id"] for c in hg["top_recommendations"][:2]]
+
+    sc = isolated_client.post(
+        "/api/v1/comparisons",
+        headers=_auth_header(user_tok),
+        json={"label": "Kandidat Keluarga Solo", "profile": "keluarga_muda", "h3_ids": h3_sample},
+    )
+    assert sc.status_code == 201, sc.text
+    cid = sc.json()["id"]
+    listed = isolated_client.get("/api/v1/comparisons", headers=_auth_header(user_tok))
+    assert listed.status_code == 200
+    assert any(x["id"] == cid for x in listed.json())
+    assert isolated_client.delete(f"/api/v1/comparisons/{cid}", headers=_auth_header(user_tok)).status_code == 204
+
+    # Official data coverage note present on inspect
+    insp = isolated_client.get(f"/api/v1/inspect/{h3_sample[0]}?profile=keluarga_muda")
+    assert insp.status_code == 200
+    assert len(insp.json()["official_data_coverage_note"]) > 20
+

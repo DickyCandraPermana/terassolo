@@ -313,7 +313,7 @@ def create_agent_listing(
         availability_status=payload.availability_status,
         moderation_status="approved" if user.role == "admin" else "pending",
         moderation_note="Disetujui otomatis (admin)" if user.role == "admin" else "Menunggu moderasi admin",
-        is_dummy=True,
+        is_dummy=False,
     )
     db.add(listing)
     db.commit()
@@ -335,6 +335,22 @@ def update_agent_listing(
     if user.role != "admin" and listing.agent_id != user.id:
         raise HTTPException(status_code=403, detail="Anda tidak memiliki akses mengubah listing agen lain.")
 
+    substantive_fields = {
+        "title",
+        "property_type",
+        "transaction_type",
+        "price_idr",
+        "price_period",
+        "land_area_m2",
+        "building_area_m2",
+        "address_hint",
+        "lat",
+        "lon",
+        "description",
+    }
+    was_approved = listing.moderation_status == "approved"
+    was_rejected = listing.moderation_status == "rejected"
+
     data = payload.model_dump(exclude_unset=True)
     for k, v in data.items():
         setattr(listing, k, v)
@@ -342,6 +358,11 @@ def update_agent_listing(
     if "lat" in data or "lon" in data:
         spatial_service = request.app.state.spatial_service
         listing.h3_id = _resolve_h3_for_coords(listing.lat, listing.lon, spatial_service)
+
+    if user.role != "admin" and any(k in data for k in substantive_fields):
+        if was_approved or was_rejected:
+            listing.moderation_status = "pending"
+            listing.moderation_note = "Diperbarui agen; menunggu moderasi ulang admin"
 
     db.commit()
     db.refresh(listing)

@@ -5,13 +5,16 @@ from __future__ import annotations
 import logging
 import os
 import secrets
+import threading
+import time
+from collections import defaultdict, deque
 from datetime import datetime, timedelta, timezone
 from typing import Any, Callable, Optional
 
 import jwt
 from argon2 import PasswordHasher
 from argon2.exceptions import InvalidHashError, VerificationError, VerifyMismatchError
-from fastapi import Depends, HTTPException, Response, status
+from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -188,3 +191,51 @@ def require_roles(*roles: str) -> Callable[..., User]:
         return user
 
     return _checker
+
+
+def resolve_user_from_refresh_cookie(request: Request, db: Session) -> User:
+    raw_token = request.cookies.get(REFRESH_COOKIE_NAME)
+    if not raw_token:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Refresh token tidak ditemukan.",
+        )
+    payload = decode_token(raw_token, "refresh")
+    user = db.get(User, str(payload["sub"]))
+    if user is None or not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Akun pengguna tidak ditemukan atau tidak aktif.",
+        )
+    if int(payload.get("tv", 1)) != int(user.token_version or 1):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Sesi refresh telah dicabut. Silakan masuk kembali.",
+        )
+    return user
+
+
+_rate_lock = threading.Lock()
+_rate_buckets: dict[str, deque[float]] = defaultdict(deque)
+
+
+def rate_limit(scope: str, max_requests: int, window_seconds: int) -> Callable[..., None]:
+    def _limiter(request: Request) -> None:
+        if os.getenv("DISABLE_RATE_LIMIT", "").strip() == "1":
+            return
+        client_ip = request.client.host if request.client else "unknown"
+        key = f"{scope}:{client_ip}"
+        now = time.monotonic()
+        cutoff = now - window_seconds
+        with _rate_lock:
+            bucket = _rate_buckets[key]
+            while bucket and bucket[0] < cutoff:
+                bucket.popleft()
+            if len(bucket) >= max_requests:
+                raise HTTPException(
+                    status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                    detail="Terlalu banyak permintaan. Coba beberapa saat lagi.",
+                )
+            bucket.append(now)
+
+    return _limiter

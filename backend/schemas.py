@@ -222,6 +222,7 @@ class InspectResponse(BaseModel):
     bottleneck_warnings: list[BottleneckWarning]
     survey_checklist: list[SurveyChecklistItem]
     nearby_amenities: list[NearbyAmenity]
+    official_data_coverage_note: str = ""
 
 
 class AlternativeRequest(BaseModel):
@@ -504,3 +505,31 @@ class NLSearchResponse(BaseModel):
     listings: list[PropertyListingOut] = Field(default_factory=list)
     recommended_cells: list[HexCellSummary] = Field(default_factory=list)
     latency_ms: float = 0.0
+
+
+class NLHealthResponse(BaseModel):
+    total_queries: int = 0
+    llm_structured_count: int = 0
+    deterministic_fallback_count: int = 0
+    fallback_rate_pct: float = 0.0
+    relaxed_count: int = 0
+    avg_latency_ms: float = 0.0
+
+
+class SavedComparisonCreate(BaseModel):
+    label: str = Field(default="Perbandingan Zona", min_length=1, max_length=160)
+    profile: ProfileType = "keluarga_muda"
+    h3_ids: list[str] = Field(min_length=1, max_length=3)
+    anchors: list[AnchorPointInput] = Field(default_factory=list, max_length=4)
+    notes: str = Field(default="", max_length=1000)
+
+
+class SavedComparisonOut(BaseModel):
+    id: str
+    user_id: str
+    label: str
+    profile: ProfileType
+    h3_ids: list[str]
+    anchors: list[AnchorPointInput] = Field(default_factory=list)
+    notes: str = ""
+    created_at: str

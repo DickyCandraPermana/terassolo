@@ -138,6 +138,7 @@ class SpatialService:
         self._cells_by_id: dict[str, dict[str, Any]] = {}
         self._bottlenecks_cache: Optional[list[dict[str, Any]]] = None
         self._roads_cache: dict[str, RoadsResponse] = {}
+        self._hexgrid_cache: dict[tuple[Any, ...], tuple[list[HexCellSummary], list[HexCellSummary]]] = {}
 
     def _cursor(self) -> duckdb.DuckDBPyConnection:
         with self._lock:
@@ -159,6 +160,54 @@ class SpatialService:
             cols = [d[0] for d in rel.description]
             rows = rel.fetchall()
         loaded = [dict(zip(cols, r)) for r in rows]
+        for cell in loaded:
+            res_share = float(cell["rdtr_res_share"])
+            comm_share = float(cell["rdtr_comm_share"])
+            bcr = float(cell["building_coverage"])
+            restr = float(cell["restricted_road_ratio"])
+            ntl = float(cell["viirs_ntl_2025"])
+            tranquility = round(
+                0.30 * (100.0 * res_share)
+                + 0.28 * (100.0 * max(0.0, 1.0 - min(1.0, restr * 1.6)))
+                + 0.20 * (100.0 * max(0.0, 1.0 - min(1.0, comm_share * 1.2)))
+                + 0.12 * (100.0 * max(0.0, 1.0 - max(0.0, bcr - 0.35) * 1.5))
+                + 0.10 * (100.0 * max(0.0, 1.0 - min(1.0, ntl / 45.0))),
+                1,
+            )
+            s_edu = _saturation_norm(float(cell["edu_1km"]), 18.0)
+            s_health = _saturation_norm(float(cell["health_1km"]), 14.0)
+            s_food = _saturation_norm(float(cell["food_1km"]), 70.0)
+            s_retail = _saturation_norm(float(cell["retail_1km"]), 55.0)
+            s_worship = _saturation_norm(float(cell["worship_1km"]), 12.0)
+            s_transit = min(
+                100.0,
+                0.5 * _saturation_norm(float(cell["transit_1km"]), 8.0)
+                + 0.5 * min(100.0, float(cell["bst_stops_500m"]) * 10.0),
+            )
+            s_kos_campus = 0.5 * _saturation_norm(float(cell["kos_1km"]), 16.0) + 0.5 * (
+                100.0 * math.exp(-float(cell["dist_campus_km"]) / 2.2)
+            )
+            default_dist = round(float(cell["dist_ppk_km"]), 2)
+            default_centrality = 100.0 * math.exp(-(default_dist ** 1.25) / 14.0)
+            cell["_pre"] = {
+                "tranquility": tranquility,
+                "amenity": {
+                    "keluarga_muda": round(
+                        0.28 * s_edu + 0.30 * s_health + 0.22 * s_retail + 0.10 * s_food + 0.10 * s_worship, 1
+                    ),
+                    "pekerja_muda": round(
+                        0.30 * s_food + 0.25 * s_retail + 0.25 * s_transit + 0.20 * s_health, 1
+                    ),
+                    "perantau_awal": round(
+                        0.28 * s_food + 0.30 * s_kos_campus + 0.22 * s_retail + 0.20 * s_transit, 1
+                    ),
+                },
+                "flood_safety": round(max(0.0, min(100.0, 100.0 - float(cell["flood_risk_score"]))), 1),
+                "affordability": round(max(0.0, min(100.0, 100.0 - float(cell["cost_index"]))), 1),
+                "default_dist": default_dist,
+                "default_commute_min": round(default_dist * 2.6 + 3.0, 1),
+                "default_commute_score": round(0.65 * default_centrality + 0.35 * float(cell["road_access_score"]), 1),
+            }
         self._cells_cache = loaded
         self._cells_by_id = {str(r["h3_id"]): r for r in loaded}
         return loaded
@@ -192,10 +241,10 @@ class SpatialService:
         profile: ProfileType,
         anchors: list[AnchorPointInput],
     ) -> dict[str, Any]:
-        lat, lon = float(cell["lat"]), float(cell["lon"])
+        pre = cell.get("_pre")
         anchor_distances: list[AnchorDistanceItem] = []
-
         if anchors:
+            lat, lon = float(cell["lat"]), float(cell["lon"])
             decays: list[float] = []
             for a in anchors:
                 d_km = round(haversine_m(lat, lon, a.lat, a.lon) / 1000.0, 2)
@@ -225,66 +274,66 @@ class SpatialService:
             commute_base = 0.78 * dist_decay + 0.22 * float(cell["road_access_score"])
             if profile == "perantau_awal":
                 bst_bonus = min(10.0, float(cell["bst_stops_500m"]) * 1.2)
-                commute_score = min(100.0, 0.92 * commute_base + bst_bonus)
+                commute_score = round(min(100.0, 0.92 * commute_base + bst_bonus), 1)
             else:
-                commute_score = commute_base
+                commute_score = round(commute_base, 1)
+        elif pre is not None:
+            anchor_dist_km = pre["default_dist"]
+            est_commute_min = pre["default_commute_min"]
+            commute_score = pre["default_commute_score"]
         else:
             anchor_dist_km = round(float(cell["dist_ppk_km"]), 2)
             centrality = 100.0 * math.exp(-(anchor_dist_km ** 1.25) / 14.0)
-            commute_score = 0.65 * centrality + 0.35 * float(cell["road_access_score"])
+            commute_score = round(0.65 * centrality + 0.35 * float(cell["road_access_score"]), 1)
             est_commute_min = round(anchor_dist_km * 2.6 + 3.0, 1)
 
-        # Tranquility & street width
-        res_share = float(cell["rdtr_res_share"])
-        comm_share = float(cell["rdtr_comm_share"])
-        bcr = float(cell["building_coverage"])
-        restr = float(cell["restricted_road_ratio"])
-        ntl = float(cell["viirs_ntl_2025"])
-        res_pref = 100.0 * res_share
-        open_street = 100.0 * max(0.0, 1.0 - min(1.0, restr * 1.6))
-        quiet_comm = 100.0 * max(0.0, 1.0 - min(1.0, comm_share * 1.2))
-        bcr_comfort = 100.0 * max(0.0, 1.0 - max(0.0, bcr - 0.35) * 1.5)
-        ntl_calm = 100.0 * max(0.0, 1.0 - min(1.0, ntl / 45.0))
-        tranquility_score = (
-            0.30 * res_pref
-            + 0.28 * open_street
-            + 0.20 * quiet_comm
-            + 0.12 * bcr_comfort
-            + 0.10 * ntl_calm
-        )
-
-        # Profile-tailored amenities (1 km catchment)
-        s_edu = _saturation_norm(float(cell["edu_1km"]), 18.0)
-        s_health = _saturation_norm(float(cell["health_1km"]), 14.0)
-        s_food = _saturation_norm(float(cell["food_1km"]), 70.0)
-        s_retail = _saturation_norm(float(cell["retail_1km"]), 55.0)
-        s_worship = _saturation_norm(float(cell["worship_1km"]), 12.0)
-        s_transit = min(
-            100.0,
-            0.5 * _saturation_norm(float(cell["transit_1km"]), 8.0)
-            + 0.5 * min(100.0, float(cell["bst_stops_500m"]) * 10.0),
-        )
-        s_kos_campus = 0.5 * _saturation_norm(float(cell["kos_1km"]), 16.0) + 0.5 * (
-            100.0 * math.exp(-float(cell["dist_campus_km"]) / 2.2)
-        )
-
-        if profile == "keluarga_muda":
-            amenity_score = 0.28 * s_edu + 0.30 * s_health + 0.22 * s_retail + 0.10 * s_food + 0.10 * s_worship
-        elif profile == "pekerja_muda":
-            amenity_score = 0.30 * s_food + 0.25 * s_retail + 0.25 * s_transit + 0.20 * s_health
-        else:  # perantau_awal
-            amenity_score = 0.28 * s_food + 0.30 * s_kos_campus + 0.22 * s_retail + 0.20 * s_transit
-
-        flood_safety_score = max(0.0, min(100.0, 100.0 - float(cell["flood_risk_score"])))
-        affordability_score = max(0.0, min(100.0, 100.0 - float(cell["cost_index"])))
-
-        sub_scores = {
-            "commute": round(commute_score, 1),
-            "tranquility": round(tranquility_score, 1),
-            "amenity": round(amenity_score, 1),
-            "flood_safety": round(flood_safety_score, 1),
-            "affordability": round(affordability_score, 1),
-        }
+        if pre is not None:
+            sub_scores = {
+                "commute": commute_score,
+                "tranquility": pre["tranquility"],
+                "amenity": pre["amenity"][profile],
+                "flood_safety": pre["flood_safety"],
+                "affordability": pre["affordability"],
+            }
+        else:
+            res_share = float(cell["rdtr_res_share"])
+            comm_share = float(cell["rdtr_comm_share"])
+            bcr = float(cell["building_coverage"])
+            restr = float(cell["restricted_road_ratio"])
+            ntl = float(cell["viirs_ntl_2025"])
+            tranquility_score = (
+                0.30 * (100.0 * res_share)
+                + 0.28 * (100.0 * max(0.0, 1.0 - min(1.0, restr * 1.6)))
+                + 0.20 * (100.0 * max(0.0, 1.0 - min(1.0, comm_share * 1.2)))
+                + 0.12 * (100.0 * max(0.0, 1.0 - max(0.0, bcr - 0.35) * 1.5))
+                + 0.10 * (100.0 * max(0.0, 1.0 - min(1.0, ntl / 45.0)))
+            )
+            s_edu = _saturation_norm(float(cell["edu_1km"]), 18.0)
+            s_health = _saturation_norm(float(cell["health_1km"]), 14.0)
+            s_food = _saturation_norm(float(cell["food_1km"]), 70.0)
+            s_retail = _saturation_norm(float(cell["retail_1km"]), 55.0)
+            s_worship = _saturation_norm(float(cell["worship_1km"]), 12.0)
+            s_transit = min(
+                100.0,
+                0.5 * _saturation_norm(float(cell["transit_1km"]), 8.0)
+                + 0.5 * min(100.0, float(cell["bst_stops_500m"]) * 10.0),
+            )
+            s_kos_campus = 0.5 * _saturation_norm(float(cell["kos_1km"]), 16.0) + 0.5 * (
+                100.0 * math.exp(-float(cell["dist_campus_km"]) / 2.2)
+            )
+            if profile == "keluarga_muda":
+                amenity_score = 0.28 * s_edu + 0.30 * s_health + 0.22 * s_retail + 0.10 * s_food + 0.10 * s_worship
+            elif profile == "pekerja_muda":
+                amenity_score = 0.30 * s_food + 0.25 * s_retail + 0.25 * s_transit + 0.20 * s_health
+            else:
+                amenity_score = 0.28 * s_food + 0.30 * s_kos_campus + 0.22 * s_retail + 0.20 * s_transit
+            sub_scores = {
+                "commute": commute_score,
+                "tranquility": round(tranquility_score, 1),
+                "amenity": round(amenity_score, 1),
+                "flood_safety": round(max(0.0, min(100.0, 100.0 - float(cell["flood_risk_score"]))), 1),
+                "affordability": round(max(0.0, min(100.0, 100.0 - float(cell["cost_index"]))), 1),
+            }
 
         weights = PROFILE_CONFIGS[profile].weights
         raw_fit = sum(weights[p] * sub_scores[p] for p in weights)
@@ -417,7 +466,7 @@ class SpatialService:
 
     def _to_summary(self, cell: dict[str, Any], scored: dict[str, Any]) -> HexCellSummary:
         sub = scored["sub_scores"]
-        return HexCellSummary(
+        return HexCellSummary.model_construct(
             h3_id=str(cell["h3_id"]),
             zone_name=str(cell["zone_name"]),
             kelurahan_name=str(cell["kelurahan_name"]),
@@ -462,6 +511,15 @@ class SpatialService:
         region_filter: RegionFilterType = "all",
     ) -> tuple[list[HexCellSummary], list[HexCellSummary]]:
         resolved_anchors = self._normalize_anchors(anchor_lat, anchor_lon, anchors)
+        cache_key = (
+            profile,
+            tuple((round(a.lat, 5), round(a.lon, 5)) for a in resolved_anchors),
+            flood_filter,
+            region_filter,
+        )
+        cached = self._hexgrid_cache.get(cache_key)
+        if cached is not None:
+            return cached
         raw_cells = self._ensure_cells_loaded()
         summaries: list[HexCellSummary] = []
         for c in raw_cells:
@@ -488,7 +546,11 @@ class SpatialService:
             if len(top_recs) >= 5:
                 break
 
-        return summaries, top_recs
+        result = (summaries, top_recs)
+        if len(self._hexgrid_cache) >= 64:
+            self._hexgrid_cache.pop(next(iter(self._hexgrid_cache)))
+        self._hexgrid_cache[cache_key] = result
+        return result
 
     def _build_factor_details(self, cell: dict[str, Any], scored: dict[str, Any]) -> list[FactorContribution]:
         sub = scored["sub_scores"]
@@ -737,6 +799,11 @@ class SpatialService:
             bottleneck_warnings=bottlenecks,
             survey_checklist=checklist,
             nearby_amenities=amenities[:36],
+            official_data_coverage_note=(
+                "Cakupan penuh data resmi Pemkot Surakarta (RDTR, Halte BST, Perwali NSR 24/2024, dan zona banjir BPBD)."
+                if bool(cell["is_kota_surakarta"])
+                else "Wilayah kabupaten sekitar Kota Surakarta menggunakan proksi data spasial terbuka merata (Overture Maps, Foursquare OS, OSM, WorldPop 2025, VIIRS NTL 2025); layer RDTR, Halte BST, dan NSR resmi hanya tersedia penuh di Kota Surakarta."
+            ),
         )
 
     def find_alternatives(

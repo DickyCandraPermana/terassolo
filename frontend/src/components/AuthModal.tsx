@@ -10,6 +10,9 @@ interface Props {
   onAuthenticated: (user: UserInfo) => void;
 }
 
+const SHOW_DEMO_ACCOUNTS =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_ACCOUNTS === "true";
+
 const DEMO_ACCOUNTS: { label: string; role: string; email: string; password: string }[] = [
   { label: "Pendatang", role: "user", email: "pendatang@terassolo.local", password: "UserDemo2026!" },
   { label: "Agen Solo", role: "agent", email: "agen.solo@terassolo.local", password: "AgenDemo2026!" },
@@ -247,25 +250,27 @@ export function AuthModal({ open, onClose, onAuthenticated }: Props) {
           </button>
         </form>
 
-        <div className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-800">
-          <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-400">
-            <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
-            <span>Akses Cepat Akun Demo Lokal</span>
+        {SHOW_DEMO_ACCOUNTS && (
+          <div className="mt-4 border-t border-slate-200 pt-3 dark:border-slate-800">
+            <div className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-slate-600 dark:text-slate-400">
+              <ShieldCheck className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+              <span>Akses Cepat Akun Demo Lokal</span>
+            </div>
+            <div className="grid grid-cols-3 gap-1.5">
+              {DEMO_ACCOUNTS.map((d) => (
+                <button
+                  key={d.email}
+                  type="button"
+                  disabled={loading}
+                  onClick={() => void handleDemoLogin(d.email, d.password)}
+                  className="min-h-[36px] rounded-lg border border-slate-200 bg-stone-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-teal-500 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+                >
+                  {d.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="grid grid-cols-3 gap-1.5">
-            {DEMO_ACCOUNTS.map((d) => (
-              <button
-                key={d.email}
-                type="button"
-                disabled={loading}
-                onClick={() => void handleDemoLogin(d.email, d.password)}
-                className="min-h-[36px] rounded-lg border border-slate-200 bg-stone-50 px-2 py-1 text-[11px] font-bold text-slate-700 hover:border-teal-500 hover:bg-teal-50 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
-              >
-                {d.label}
-              </button>
-            ))}
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

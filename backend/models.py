@@ -180,3 +180,45 @@ class LeadClick(Base):
     clicked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow)
 
     listing: Mapped["PropertyListing"] = relationship(back_populates="lead_clicks")
+
+
+class NLQueryLog(Base):
+    """Audit & observability log for Natural Language spatial queries (ENT-PG-05)."""
+
+    __tablename__ = "nl_query_logs"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
+    user_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    query_text: Mapped[str] = mapped_column(String(400), nullable=False)
+    parser_mode: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    exact_match_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    relaxed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default=sa.false())
+    returned_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    latency_ms: Mapped[float] = mapped_column(Float, nullable=False, default=0.0, server_default=text("0"))
+    unresolved_anchors_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]", server_default="[]")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow, index=True)
+
+
+class SavedComparison(Base):
+    """User-saved comparison sets of 1-3 H3 residential zones (ENT-PG-06)."""
+
+    __tablename__ = "saved_comparisons"
+
+    id: Mapped[str] = mapped_column(String(36), primary_key=True, default=_new_uuid)
+    user_id: Mapped[str] = mapped_column(
+        String(36),
+        ForeignKey("users.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    label: Mapped[str] = mapped_column(String(160), nullable=False, default="Perbandingan Zona")
+    profile: Mapped[str] = mapped_column(String(32), nullable=False, default="keluarga_muda")
+    h3_ids_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    anchors_json: Mapped[str] = mapped_column(Text, nullable=False, default="[]")
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="", server_default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=_utcnow, index=True)

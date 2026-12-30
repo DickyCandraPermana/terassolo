@@ -12,13 +12,14 @@ from sqlalchemy.orm import Session
 
 from backend.auth import require_roles
 from backend.db import get_db
-from backend.models import AnchorLandmark, LeadClick, PropertyListing, User
+from backend.models import AnchorLandmark, LeadClick, NLQueryLog, PropertyListing, User
 from backend.routers.listings import _serialize_listing
 from backend.schemas import (
     AnchorLandmarkCreate,
     AnchorLandmarkOut,
     ModerationPayload,
     ModerationStatusType,
+    NLHealthResponse,
     PropertyListingOut,
 )
 from backend.services.spatial import haversine_m
@@ -167,3 +168,26 @@ def admin_delete_anchor(
     db.delete(anchor)
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.get("/nl-health", response_model=NLHealthResponse)
+def admin_nl_health(
+    _admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+) -> NLHealthResponse:
+    rows = db.scalars(select(NLQueryLog)).all()
+    total = len(rows)
+    if total == 0:
+        return NLHealthResponse()
+    llm_cnt = sum(1 for r in rows if r.parser_mode == "llm_structured")
+    fb_cnt = total - llm_cnt
+    rel_cnt = sum(1 for r in rows if r.relaxed)
+    avg_ms = round(sum(float(r.latency_ms or 0.0) for r in rows) / total, 2)
+    return NLHealthResponse(
+        total_queries=total,
+        llm_structured_count=llm_cnt,
+        deterministic_fallback_count=fb_cnt,
+        fallback_rate_pct=round((fb_cnt / total) * 100.0, 2),
+        relaxed_count=rel_cnt,
+        avg_latency_ms=avg_ms,
+    )

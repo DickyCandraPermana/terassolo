@@ -19,6 +19,7 @@ from backend.db import Base, _resolve_session_factory, get_db, resolve_engine
 from backend.models import AnchorLandmark, User
 from backend.routers import admin as admin_router
 from backend.routers import auth as auth_router
+from backend.routers import comparisons as comparisons_router
 from backend.routers import listings as listings_router
 from backend.routers import nl_search as nl_search_router
 from backend.schemas import (
@@ -89,6 +90,7 @@ app.add_middleware(
 app.include_router(auth_router.router)
 app.include_router(nl_search_router.router)
 app.include_router(listings_router.router)
+app.include_router(comparisons_router.router)
 app.include_router(admin_router.router)
 
 

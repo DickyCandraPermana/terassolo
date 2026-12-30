@@ -415,24 +415,38 @@ def execute_nl_search(
     from backend.schemas import AnchorPointInput
 
     sp_anchors = [AnchorPointInput(**a) for a in anchor_inputs]
-    cells, top_cells = spatial_service.get_hexgrid(
+    # Single get_hexgrid call (eliminates redundant 2nd/3rd spatial scoring passes)
+    all_cells, default_top_cells = spatial_service.get_hexgrid(
         profile=parsed.profile,
         anchors=sp_anchors,
-        flood_filter="aman" if parsed.avoid_flood_high else "all",
-        region_filter=parsed.region_filter if not parsed.far_from_center_ok else "all",
+        flood_filter="all",
+        region_filter="all",
     )
-    if not top_cells:
-        _, top_cells = spatial_service.get_hexgrid(profile=parsed.profile, anchors=sp_anchors)
-
-    cell_lookup = {c.h3_id: {"flood_risk_level": c.flood_risk_level, "region_type": c.region_type, "fit_score": c.fit_score} for c in cells}
-    # Ensure lookup covers cells outside flood/region filter for exact listing flood evaluation
-    if len(cell_lookup) < 2000:
-        all_cells, _ = spatial_service.get_hexgrid(profile=parsed.profile, anchors=sp_anchors)
-        for c in all_cells:
-            cell_lookup.setdefault(
-                c.h3_id,
-                {"flood_risk_level": c.flood_risk_level, "region_type": c.region_type, "fit_score": c.fit_score},
-            )
+    cell_lookup = {
+        c.h3_id: {"flood_risk_level": c.flood_risk_level, "region_type": c.region_type, "fit_score": c.fit_score}
+        for c in all_cells
+    }
+    target_region = parsed.region_filter if not parsed.far_from_center_ok else "all"
+    filtered_cells = [
+        c
+        for c in all_cells
+        if (target_region == "all" or c.region_type == target_region)
+        and (not parsed.avoid_flood_high or c.flood_risk_level == "rendah")
+    ]
+    if filtered_cells:
+        safe_pool = [c for c in filtered_cells if c.flood_risk_level != "tinggi"] or filtered_cells
+        ranked_cells = sorted(safe_pool, key=lambda x: x.fit_score, reverse=True)
+        top_cells = []
+        zone_counts: dict[str, int] = {}
+        for item in ranked_cells:
+            if zone_counts.get(item.zone_name, 0) >= 2 and len(ranked_cells) > 10:
+                continue
+            top_cells.append(item)
+            zone_counts[item.zone_name] = zone_counts.get(item.zone_name, 0) + 1
+            if len(top_cells) >= 5:
+                break
+    else:
+        top_cells = default_top_cells
 
     # Fetch all approved & available listings with agent info + lead count
     rows = db.execute(

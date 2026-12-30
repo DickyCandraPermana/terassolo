@@ -13,14 +13,16 @@ import { TopControlBar } from "./components/TopControlBar";
 import { isSameAnchor, MAX_ANCHORS } from "./config/brand";
 import {
   fetchBoundary,
+  fetchCurrentUser,
   fetchHexgrid,
   fetchOfficialRoads,
   fetchPublicListings,
   findAlternatives,
   inspectCell,
   logoutAccount,
+  refreshAuthSession,
 } from "./lib/api";
-import { clearAuthSession, getStoredUser } from "./lib/auth";
+import { clearAuthSession, getStoredToken, getStoredUser, saveAuthSession } from "./lib/auth";
 import type {
   AlternativeResponse,
   AnchorPoint,
@@ -182,6 +184,26 @@ export function App() {
       /* ignore */
     }
   }, [savedLocations]);
+
+  // Verify stored JWT session on mount; attempt refresh cookie rotation if expired
+  useEffect(() => {
+    if (!getStoredToken()) return;
+    const ac = new AbortController();
+    fetchCurrentUser(ac.signal)
+      .then((user) => setCurrentUser(user))
+      .catch(async (err) => {
+        if (isAbortError(err)) return;
+        try {
+          const refreshed = await refreshAuthSession(ac.signal);
+          saveAuthSession(refreshed.access_token, refreshed.user);
+          setCurrentUser(refreshed.user);
+        } catch {
+          clearAuthSession();
+          setCurrentUser(null);
+        }
+      });
+    return () => ac.abort();
+  }, []);
 
   useEffect(() => {
     const onPopState = () => {

@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
@@ -11,7 +11,10 @@ from backend.auth import (
     clear_refresh_cookie,
     create_access_token,
     get_current_user,
+    get_optional_user,
     hash_password,
+    rate_limit,
+    resolve_user_from_refresh_cookie,
     set_refresh_cookie,
     verify_password,
 )
@@ -34,7 +37,12 @@ def _to_user_out(user: User) -> UserOut:
     )
 
 
-@router.post("/register", response_model=AuthResponse, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "/register",
+    response_model=AuthResponse,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(rate_limit("auth_register", 20, 60))],
+)
 def register(
     payload: RegisterRequest,
     response: Response,
@@ -73,7 +81,11 @@ def register(
     )
 
 
-@router.post("/login", response_model=AuthResponse)
+@router.post(
+    "/login",
+    response_model=AuthResponse,
+    dependencies=[Depends(rate_limit("auth_login", 30, 60))],
+)
 def login(
     payload: LoginRequest,
     response: Response,
@@ -96,8 +108,38 @@ def login(
     )
 
 
+@router.post("/refresh", response_model=AuthResponse)
+def refresh_session(
+    request: Request,
+    response: Response,
+    db: Session = Depends(get_db),
+) -> AuthResponse:
+    user = resolve_user_from_refresh_cookie(request, db)
+    set_refresh_cookie(response, user)
+    token = create_access_token(user)
+    return AuthResponse(
+        access_token=token,
+        expires_in=ACCESS_TOKEN_EXPIRE_SECONDS,
+        user=_to_user_out(user),
+    )
+
+
 @router.post("/logout")
-def logout(response: Response) -> dict[str, str]:
+def logout(
+    request: Request,
+    response: Response,
+    user: User | None = Depends(get_optional_user),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    target = user
+    if target is None:
+        try:
+            target = resolve_user_from_refresh_cookie(request, db)
+        except HTTPException:
+            target = None
+    if target is not None:
+        target.token_version = int(target.token_version or 1) + 1
+        db.commit()
     clear_refresh_cookie(response)
     return {"status": "ok"}
 

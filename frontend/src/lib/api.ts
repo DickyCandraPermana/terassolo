@@ -205,6 +205,14 @@ export function fetchCurrentUser(signal?: AbortSignal): Promise<UserInfo> {
   });
 }
 
+export function refreshAuthSession(signal?: AbortSignal): Promise<AuthResponse> {
+  return requestJson(`${API_BASE}/auth/refresh`, {
+    method: "POST",
+    credentials: "include",
+    signal,
+  });
+}
+
 export function runNlSearch(
   query: string,
   profile?: ProfileType,
