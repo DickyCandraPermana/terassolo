@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="id">
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Metode Pengembangan Sistem TerasSolo</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --fg: #0f172a;
+    --muted: #475569;
+    --input-bg: #eff6ff;
+    --input-bd: #1d4ed8;
+    --input-hd: #1e40af;
+    --process-bg: #eef2ff;
+    --process-bd: #4338ca;
+    --process-hd: #3730a3;
+    --storage-bg: #f0fdfa;
+    --storage-bd: #0f766e;
+    --storage-hd: #0f766e;
+    --external-bg: #fffbeb;
+    --external-bd: #d97706;
+    --external-txt: #92400e;
+    --neutral-bg: #f8fafc;
+    --neutral-bd: #334155;
+    --neutral-hd: #1e293b;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  main { max-width: 820px; margin: 0 auto; padding: 0; }
+  svg { width: 820px; height: 1080px; display: block; background: #ffffff; }
+  .title { font-size: 22px; font-weight: 700; fill: var(--fg); }
+  .subtitle { font-size: 14px; fill: var(--muted); }
+  .phase-hd { font-size: 16.5px; font-weight: 700; fill: #ffffff; }
+  .card-title { font-size: 15.5px; font-weight: 700; }
+  .card-body { font-size: 14px; fill: #1e293b; }
+  .small-body { font-size: 13.5px; fill: #1e293b; }
+  .loop-lbl { font-size: 13px; font-weight: 700; fill: var(--external-txt); }
+  .rev-lbl { font-size: 12.5px; font-weight: 700; fill: #475569; }
+</style>
+<main>
+  <svg id="diagram" viewBox="0 0 820 1080" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Diagram Alir Metode Pengembangan Sistem TerasSolo">
+    <defs>
+      <marker id="arr-dark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#334155" />
+      </marker>
+      <marker id="arr-amber" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+      </marker>
+      <marker id="arr-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+      </marker>
+    </defs>
+
+    <rect x="0" y="0" width="820" height="1080" fill="#ffffff" />
+
+    <!-- Header -->
+    <text x="410" y="42" text-anchor="middle" class="title">Metode Pengembangan Agile Iteratif Berorientasi Pengguna</text>
+    <text x="410" y="68" text-anchor="middle" class="subtitle">Alur kerja TerasSolo dari validasi kebutuhan hunian hingga evaluasi akhir</text>
+
+    <!-- CONNECTORS FIRST -->
+    <path d="M 332 216 L 332 252" fill="none" stroke="#334155" stroke-width="2.6" marker-end="url(#arr-dark)" />
+    <path d="M 332 384 L 332 420" fill="none" stroke="#334155" stroke-width="2.6" marker-end="url(#arr-dark)" />
+    <path d="M 332 762 L 332 798" fill="none" stroke="#334155" stroke-width="2.6" marker-end="url(#arr-dark)" />
+    <path d="M 332 936 L 332 970" fill="none" stroke="#334155" stroke-width="2.6" marker-end="url(#arr-dark)" />
+
+    <!-- Right-side Sprint feedback loop -->
+    <path d="M 636 704 L 716 704 L 716 520 L 638 520" fill="none" stroke="#d97706" stroke-width="2.8" stroke-linejoin="round" marker-end="url(#arr-amber)" />
+
+    <!-- Outer dashed revision feedback loop from Stage 4 -> Stage 2 -->
+    <path d="M 626 868 L 780 868 L 780 318 L 628 318" fill="none" stroke="#64748b" stroke-width="1.9" stroke-dasharray="7 5" stroke-linejoin="round" marker-end="url(#arr-muted)" />
+
+    <!-- PHASE 1 -->
+    <rect x="38" y="96" width="588" height="120" rx="12" fill="var(--storage-bg)" stroke="var(--storage-bd)" stroke-width="2.2" />
+    <path d="M 38 108 Q 38 96 50 96 L 614 96 Q 626 96 626 108 L 626 138 L 38 138 Z" fill="var(--storage-hd)" />
+    <text x="332" y="123" text-anchor="middle" class="phase-hd">1. Identifikasi Kebutuhan (User Discovery)</text>
+    <text x="332" y="168" text-anchor="middle" class="card-body">Observasi portal &amp; wawancara pendatang baru</text>
+    <text x="332" y="191" text-anchor="middle" class="card-body">(pola anchor-first &amp; Area Insight) menjadi backlog prioritas</text>
+
+    <!-- PHASE 2 -->
+    <rect x="38" y="254" width="588" height="130" rx="12" fill="var(--input-bg)" stroke="var(--input-bd)" stroke-width="2.2" />
+    <path d="M 38 266 Q 38 254 50 254 L 614 254 Q 626 254 626 266 L 626 296 L 38 296 Z" fill="var(--input-hd)" />
+    <text x="332" y="281" text-anchor="middle" class="phase-hd">2. Perancangan Sistem &amp; Kurasi Data</text>
+    <text x="332" y="330" text-anchor="middle" class="card-body">Arsitektur multi-role, skema JSON LLM, desain UI Area Insight,</text>
+    <text x="332" y="354" text-anchor="middle" class="card-body">&amp; kurasi titik anchor terverifikasi (bebas geocoding noise)</text>
+
+    <!-- PHASE 3: ITERATIVE SPRINT CONTAINER -->
+    <rect x="32" y="422" width="600" height="340" rx="14" fill="var(--process-bg)" stroke="var(--process-bd)" stroke-width="2.2" stroke-dasharray="8 5" />
+    <rect x="52" y="436" width="560" height="40" rx="8" fill="var(--process-hd)" />
+    <text x="332" y="462" text-anchor="middle" class="phase-hd">3. Pengembangan Iteratif (Sprint 1 sampai 3)</text>
+
+    <path d="M 332 560 L 332 580" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-dark)" />
+    <path d="M 332 652 L 332 672" fill="none" stroke="#475569" stroke-width="2.2" marker-end="url(#arr-dark)" />
+
+    <!-- Sprint 1 -->
+    <rect x="58" y="488" width="548" height="72" rx="9" fill="#ffffff" stroke="#0f766e" stroke-width="2" />
+    <text x="332" y="516" text-anchor="middle" class="card-title" fill="#0f766e">Iterasi 1 (Data Solo Raya &amp; K-Means)</text>
+    <text x="332" y="541" text-anchor="middle" class="small-body">Pembangunan grid H3, skor hunian aditif, &amp; klasterisasi K-Means</text>
+
+    <!-- Sprint 2 -->
+    <rect x="58" y="582" width="548" height="70" rx="9" fill="#ffffff" stroke="#1d4ed8" stroke-width="2" />
+    <text x="332" y="610" text-anchor="middle" class="card-title" fill="#1d4ed8">Iterasi 2 (LLM Query &amp; Multi-Role API)</text>
+    <text x="332" y="635" text-anchor="middle" class="small-body">LLM-to-Spatial JSON (Pydantic), fallback parser, &amp; autentikasi 3 peran</text>
+
+    <!-- Sprint 3 -->
+    <rect x="58" y="674" width="548" height="70" rx="9" fill="#ffffff" stroke="#4338ca" stroke-width="2" />
+    <text x="332" y="702" text-anchor="middle" class="card-title" fill="#4338ca">Iterasi 3 (UI Area Insight &amp; Listing)</text>
+    <text x="332" y="727" text-anchor="middle" class="small-body">Peta + pin listing properti, dashboard agen, &amp; panel moderasi admin</text>
+
+    <!-- Feedback loop pill badge -->
+    <rect x="656" y="556" width="106" height="106" rx="10" fill="var(--external-bg)" stroke="var(--external-bd)" stroke-width="1.8" />
+    <text x="709" y="585" text-anchor="middle" class="loop-lbl">Evaluasi &amp;</text>
+    <text x="709" y="604" text-anchor="middle" class="loop-lbl">Perbaikan</text>
+    <text x="709" y="623" text-anchor="middle" class="loop-lbl">Iteratif</text>
+    <text x="709" y="643" text-anchor="middle" class="loop-lbl" font-size="11.5">(Feedback)</text>
+
+    <!-- Outer revision label rotated -->
+    <text x="795" y="445" text-anchor="middle" class="rev-lbl" transform="rotate(-90 795 445)">Revisi Temuan Uji</text>
+
+    <!-- PHASE 4 -->
+    <rect x="38" y="800" width="588" height="136" rx="12" fill="var(--storage-bg)" stroke="var(--storage-bd)" stroke-width="2.2" />
+    <path d="M 38 812 Q 38 800 50 800 L 614 800 Q 626 800 626 812 L 626 842 L 38 842 Z" fill="var(--storage-hd)" />
+    <text x="332" y="827" text-anchor="middle" class="phase-hd">4. Pengujian Sistem &amp; Validasi Lapangan</text>
+    <text x="332" y="876" text-anchor="middle" class="card-body">Uji Black-Box &amp; Grey-Box, latensi (&lt; 100 ms peta; &lt; 3 dtk LLM),</text>
+    <text x="332" y="901" text-anchor="middle" class="card-body">akurasi prompt LLM (0% halusinasi), survei anchor, &amp; UAT/SUS</text>
+
+    <!-- PHASE 5 -->
+    <rect x="38" y="972" width="588" height="90" rx="12" fill="var(--neutral-bg)" stroke="var(--neutral-bd)" stroke-width="2.2" />
+    <path d="M 38 984 Q 38 972 50 972 L 614 972 Q 626 972 626 984 L 626 1012 L 38 1012 Z" fill="var(--neutral-hd)" />
+    <text x="332" y="998" text-anchor="middle" class="phase-hd">5. Evaluasi Akhir &amp; Pelaporan Tugas Akhir</text>
+    <text x="332" y="1040" text-anchor="middle" class="small-body">Laporan hasil uji, cek Turnitin (≤ 30%), deklarasi AI, panduan pengguna, &amp; Ujian TA</text>
+  </svg>
+</main>
+</html>

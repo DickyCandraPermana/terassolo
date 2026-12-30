@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerasSolo · Konsol Tata Kelola &amp; Moderasi Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    .admin-head {
+      padding: 28px 0 0;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .tab-panel {
+      padding: 28px 0 48px;
+    }
+    .tab-panel[hidden] {
+      display: none;
+    }
+    .queue-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+    .anchor-form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+    .health-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 18px;
+    }
+    @media (max-width: 900px) {
+      .queue-card,
+      .anchor-form-grid,
+      .health-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konsol admin</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-lockup" href="./01-landing-anchor-first.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">TerasSolo</span>
+          <span class="brand-sub">Konsol Moderasi &amp; Kurasi Admin</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link" href="./01-landing-anchor-first.html">Beranda</a>
+        <a class="nav-link" href="./02-map-workspace-area-insight.html">Peta Solo Raya</a>
+        <a class="nav-link" href="./03-compare-and-survey-export.html">Bandingkan</a>
+        <a class="nav-link" href="./04-agent-dashboard.html">Portal Agen</a>
+        <a class="nav-link" href="./05-admin-moderation-portal.html" aria-current="page">Admin</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="badge badge-risk">Role: Admin</span>
+        <button id="themeToggle" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Mode Gelap</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="admin-head">
+    <div class="container">
+      <h1 style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 4px;">
+        Tata Kelola Listing, Kurasi Anchor &amp; Kesehatan NL Query
+      </h1>
+      <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 18px;">
+        Pastikan listing simulasi akurat, titik anchor terverifikasi lapangan bebas geocoding noise, dan layanan parser deterministik selalu siaga.
+      </p>
+
+      <div class="tabs" role="tablist" aria-label="Bagian konsol admin">
+        <button type="button" class="tab-btn" role="tab" id="tab-mod" aria-controls="panel-mod" aria-selected="true">
+          1. Antrean Moderasi Listing (<span id="pendingBadge" class="tnum">3</span>)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-anchor" aria-controls="panel-anchor" aria-selected="false">
+          2. Kurasi Anchor Terverifikasi (<span id="anchorCountBadge" class="tnum">5</span>)
+        </button>
+        <button type="button" class="tab-btn" role="tab" id="tab-health" aria-controls="panel-health" aria-selected="false">
+          3. Manajemen Role &amp; Monitor NL Query
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="container">
+    <!-- TAB 1: Listing Moderation Queue -->
+    <section id="panel-mod" class="tab-panel" role="tabpanel" aria-labelledby="tab-mod">
+      <div id="moderationList"></div>
+    </section>
+
+    <!-- TAB 2: Verified Anchor Curation -->
+    <section id="panel-anchor" class="tab-panel" role="tabpanel" aria-labelledby="tab-anchor" hidden>
+      <div class="card" style="margin-bottom: 24px;">
+        <h2 style="font-size: 1rem; font-weight: 800; margin-bottom: 12px;">Tambah Titik Anchor Terverifikasi</h2>
+        <form id="anchorForm">
+          <div class="anchor-form-grid">
+            <div class="field">
+              <label for="aName">Nama Resmi Landmark</label>
+              <input id="aName" class="input" type="text" required placeholder="Contoh: RSUD Dr. Moewardi" />
+            </div>
+            <div class="field">
+              <label for="aAlias">Alias Pencarian (pisahkan koma)</label>
+              <input id="aAlias" class="input" type="text" placeholder="RS Moewardi, Moewardi Solo" />
+            </div>
+            <div class="field">
+              <label for="aCategory">Kategori</label>
+              <select id="aCategory" class="select">
+                <option value="Sekolah">Sekolah</option>
+                <option value="Kampus">Kampus</option>
+                <option value="Rumah Sakit">Rumah Sakit</option>
+                <option value="Stasiun / Simpul">Stasiun / Simpul</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aWilayah">Kabupaten / Kota</label>
+              <select id="aWilayah" class="select">
+                <option value="Kota Surakarta">Kota Surakarta</option>
+                <option value="Kab. Sukoharjo">Kab. Sukoharjo</option>
+                <option value="Kab. Karanganyar">Kab. Karanganyar</option>
+                <option value="Kab. Boyolali">Kab. Boyolali</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="aLat">Latitude Lapangan</label>
+              <input id="aLat" class="input tnum" type="text" inputmode="decimal" value="-7.5588" required />
+            </div>
+            <div class="field">
+              <label for="aLon">Longitude Lapangan</label>
+              <input id="aLon" class="input tnum" type="text" inputmode="decimal" value="110.8414" required />
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-sm">Simpan &amp; Tandai Terverifikasi Lapangan</button>
+        </form>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Titik Anchor &amp; Alias</th>
+              <th scope="col">Kategori</th>
+              <th scope="col">Wilayah</th>
+              <th scope="col">Koordinat Audit</th>
+              <th scope="col">Verifikasi Lapangan</th>
+            </tr>
+          </thead>
+          <tbody id="anchorTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: User/Role Management & NL Query / Fallback Health Monitor -->
+    <section id="panel-health" class="tab-panel" role="tabpanel" aria-labelledby="tab-health" hidden>
+      <h2 style="font-size: 1.0625rem; font-weight: 800; margin-bottom: 12px;">Monitor Kesehatan NL Query &amp; Fallback Parser</h2>
+      <div class="health-grid">
+        <div class="health-card">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Status LLM JSON Parser</div>
+          <div style="font-size: 1.375rem; font-weight: 800; color: var(--status-good); margin: 4px 0;">Aktif (Pydantic Strict)</div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary);">Target akurasi &ge; 85%, 0% hallucinated listing</div>
+        </div>
+        <div class="health-card">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Fallback Parser Deterministik</div>
+          <div style="font-size: 1.375rem; font-weight: 800; color: var(--primary); margin: 4px 0;">Siaga (Failover &lt; 25 ms)</div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary);">Otomatis aktif bila API LLM timeout / gagal</div>
+        </div>
+        <div class="health-card">
+          <div style="font-size: 0.78rem; font-weight: 700; color: var(--text-muted);">Respons Grid H3 DuckDB</div>
+          <div style="font-size: 1.375rem; font-weight: 800; margin: 4px 0;" class="tnum">42 ms (Target &lt; 100 ms)</div>
+          <div style="font-size: 0.78rem; color: var(--text-secondary);">Read-only spatial query terpisah dari PostgreSQL</div>
+        </div>
+      </div>
+
+      <h2 style="font-size: 1.0625rem; font-weight: 800; margin-bottom: 12px;">Manajemen Akun &amp; Peran (Multi-Role RBAC)</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col">Pengguna</th>
+              <th scope="col">Email</th>
+              <th scope="col">Peran Saat Ini</th>
+              <th scope="col">Ubah Peran</th>
+            </tr>
+          </thead>
+          <tbody id="userTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("terassolo-theme");
+      const theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeToggle");
+      function sync(t) {
+        btn.textContent = t === "dark" ? "Mode Terang" : "Mode Gelap";
+        btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      }
+      sync(theme);
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("terassolo-theme", next);
+        sync(next);
+      });
+    })();
+
+    // Tabs
+    const tabs = document.querySelectorAll('[role="tab"]');
+    tabs.forEach((t) => {
+      t.addEventListener("click", () => {
+        tabs.forEach((other) => {
+          other.setAttribute("aria-selected", other === t ? "true" : "false");
+          document.getElementById(other.getAttribute("aria-controls")).hidden = other !== t;
+        });
+      });
+    });
+
+    // Moderation Queue Data
+    const QUEUE = [
+      { id: "L-104", title: "Paviliun 2 KT Dekat UMS Pabelan", agent: "Hendra Properti", area: "Pabelan, Kartasura", price: "Rp 22 jt/thn", coords: "-7.5582, 110.7712", score: 76, status: "Pending", reason: "" },
+      { id: "L-109", title: "Rumah Baru Siap Huni Mojosongo", agent: "Sari Properti Solo", area: "Mojosongo, Surakarta", price: "Rp 590 jt", coords: "-7.5364, 110.8489", score: 79, status: "Pending", reason: "" },
+      { id: "L-110", title: "Kavling Pinggir Sungai Sangkrah", agent: "Solo Timur Realty", area: "Sangkrah, Surakarta", price: "Rp 310 jt", coords: "-7.5798, 110.8461", score: 44, status: "Pending", reason: "" },
+    ];
+
+    function renderQueue() {
+      const wrap = document.getElementById("moderationList");
+      const pending = QUEUE.filter((q) => q.status === "Pending");
+      document.getElementById("pendingBadge").textContent = pending.length;
+
+      wrap.innerHTML = "";
+      QUEUE.forEach((item) => {
+        const card = document.createElement("article");
+        card.className = "queue-card";
+        const badgeCls = item.status === "Approved" ? "badge-good" : item.status === "Rejected" ? "badge-risk" : "badge-warn";
+        card.innerHTML = `
+          <div>
+            <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 6px; flex-wrap: wrap;">
+              <span class="badge ${badgeCls}">${item.status}</span>
+              <span class="badge ${item.score >= 70 ? "badge-good" : "badge-risk"} tnum">Skor H3: ${item.score}/100</span>
+              <span style="font-size: 0.78rem; color: var(--text-muted);">${item.id}</span>
+            </div>
+            <h3 style="font-size: 1.0625rem; font-weight: 800; margin-bottom: 4px;">${item.title}</h3>
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin: 0 0 6px;">
+              Agen: <strong>${item.agent}</strong> · ${item.area} · <strong class="tnum">${item.price}</strong>
+            </p>
+            <div style="font-size: 0.78rem; color: var(--text-muted);" class="tnum">Koordinat: ${item.coords}</div>
+            ${item.reason ? `<div style="margin-top: 8px; font-size: 0.8rem; color: var(--status-risk-text);">Catatan: ${item.reason}</div>` : ""}
+          </div>
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <label for="reason-${item.id}" style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">Catatan Kurasi / Alasan Penolakan</label>
+            <input id="reason-${item.id}" class="input" type="text" placeholder="Wajib diisi bila menolak listing..." value="${item.reason}" style="min-height: 38px; font-size: 0.82rem;" />
+            <div style="display: flex; gap: 8px;">
+              <button type="button" class="btn btn-primary btn-sm" data-approve="${item.id}" style="flex: 1;">Setujui Tayang</button>
+              <button type="button" class="btn btn-danger btn-sm" data-reject="${item.id}" style="flex: 1;">Tolak</button>
+            </div>
+          </div>
+        `;
+        card.querySelector(`[data-approve="${item.id}"]`).addEventListener("click", () => {
+          item.status = "Approved";
+          item.reason = card.querySelector(`#reason-${item.id}`).value.trim() || "Koordinat dan atribut sesuai kurasi.";
+          renderQueue();
+          showToast(`Listing ${item.id} disetujui dan dipublikasikan.`);
+        });
+        card.querySelector(`[data-reject="${item.id}"]`).addEventListener("click", () => {
+          const r = card.querySelector(`#reason-${item.id}`).value.trim();
+          if (!r) {
+            showToast("Isi alasan penolakan terlebih dahulu agar agen dapat memperbaiki.");
+            card.querySelector(`#reason-${item.id}`).focus();
+            return;
+          }
+          item.status = "Rejected";
+          item.reason = r;
+          renderQueue();
+          showToast(`Listing ${item.id} ditolak dengan catatan kurasi.`);
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    // Anchors Data
+    const ANCHORS = [
+      { name: "SMA Negeri 1 Surakarta", aliases: "SMAN 1 Solo, Smansa Solo", category: "Sekolah", wilayah: "Kota Surakarta", coords: "-7.5580, 110.8240", verified: true },
+      { name: "RSUD Dr. Moewardi", aliases: "RS Moewardi, Moewardi Jebres", category: "Rumah Sakit", wilayah: "Kota Surakarta", coords: "-7.5588, 110.8414", verified: true },
+      { name: "Universitas Muhammadiyah Surakarta (UMS)", aliases: "UMS Pabelan, Kampus 2 UMS", category: "Kampus", wilayah: "Kab. Sukoharjo", coords: "-7.5567, 110.7716", verified: true },
+      { name: "Stasiun Solo Balapan", aliases: "Balapan, Stasiun Utama Solo", category: "Stasiun / Simpul", wilayah: "Kota Surakarta", coords: "-7.5561, 110.8214", verified: true },
+      { name: "Kawasan Solo Baru (Bundaran Pandawa)", aliases: "Solo Baru, Grogol", category: "Stasiun / Simpul", wilayah: "Kab. Sukoharjo", coords: "-7.6025, 110.8148", verified: false },
+    ];
+
+    function renderAnchors() {
+      document.getElementById("anchorCountBadge").textContent = ANCHORS.length;
+      const tbody = document.getElementById("anchorTableBody");
+      tbody.innerHTML = ANCHORS.map(
+        (a) => `
+        <tr>
+          <td>
+            <div style="font-weight: 800;">${a.name}</div>
+            <div style="font-size: 0.75rem; color: var(--text-muted);">Alias: ${a.aliases || "Tidak ada"}</div>
+          </td>
+          <td><span class="badge badge-neutral">${a.category}</span></td>
+          <td>${a.wilayah}</td>
+          <td class="tnum">${a.coords}</td>
+          <td>
+            <span class="badge ${a.verified ? "badge-good" : "badge-warn"}">
+              ${a.verified ? "Terverifikasi Lapangan" : "Perlu Audit Lapangan"}
+            </span>
+          </td>
+        </tr>
+      `
+      ).join("");
+    }
+
+    document.getElementById("anchorForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      ANCHORS.unshift({
+        name: document.getElementById("aName").value.trim(),
+        aliases: document.getElementById("aAlias").value.trim(),
+        category: document.getElementById("aCategory").value,
+        wilayah: document.getElementById("aWilayah").value,
+        coords: `${document.getElementById("aLat").value.trim()}, ${document.getElementById("aLon").value.trim()}`,
+        verified: true,
+      });
+      document.getElementById("aName").value = "";
+      document.getElementById("aAlias").value = "";
+      renderAnchors();
+      showToast("Titik anchor baru ditambahkan dan ditandai terverifikasi lapangan.");
+    });
+
+    // Users Role Management
+    const USERS = [
+      { name: "Dicky Candra (Admin)", email: "admin@terassolo.local", role: "admin" },
+      { name: "Sari Properti Solo", email: "sari.agen@terassolo.local", role: "agent" },
+      { name: "Hendra Properti", email: "hendra.agen@terassolo.local", role: "agent" },
+      { name: "Rina Pendatang Baru", email: "rina.user@terassolo.local", role: "user" },
+    ];
+
+    function renderUsers() {
+      const tbody = document.getElementById("userTableBody");
+      tbody.innerHTML = "";
+      USERS.forEach((u) => {
+        const tr = document.createElement("tr");
+        const badgeCls = u.role === "admin" ? "badge-risk" : u.role === "agent" ? "badge-warn" : "badge-primary";
+        tr.innerHTML = `
+          <td style="font-weight: 700;">${u.name}</td>
+          <td>${u.email}</td>
+          <td><span class="badge ${badgeCls}">${u.role}</span></td>
+          <td>
+            <select aria-label="Ubah peran ${u.name}" class="select" style="min-height: 34px; font-size: 0.8rem; padding: 4px 8px; width: auto;">
+              ${["user", "agent", "admin"].map((r) => `<option value="${r}" ${r === u.role ? "selected" : ""}>${r}</option>`).join("")}
+            </select>
+          </td>
+        `;
+        tr.querySelector("select").addEventListener("change", (e) => {
+          u.role = e.target.value;
+          renderUsers();
+          showToast(`Peran ${u.name} diubah menjadi ${u.role}.`);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function showToast(msg) {
+      const region = document.getElementById("toastRegion");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      region.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    renderQueue();
+    renderAnchors();
+    renderUsers();
+  </script>
+</body>
+</html>

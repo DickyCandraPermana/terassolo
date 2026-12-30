@@ -1,0 +1,710 @@
+{
+  "metadata": {
+    "project": "TerasSolo",
+    "repository": "d:/semester 6/ta-ideas-plans/geopulse-alt",
+    "proposal_reference": "d:/semester 6/ta-ideas-plans/geopulse-solo/Draft_Proposal_TerasSolo_V3424022.pdf",
+    "handover_reference": "d:/semester 6/ta-ideas-plans/geopulse-alt/docs/CONTEXT_HANDOVER_MIGRASI_TERASSOLO.md",
+    "audit_date": "2026-12-29",
+    "git_status": {
+      "modified_files_count": 11,
+      "untracked_entries_count": 18,
+      "modified_files": [
+        "backend/main.py",
+        "backend/schemas.py",
+        "docker-compose.yml",
+        "frontend/src/App.tsx",
+        "frontend/src/components/InspectorDrawer.tsx",
+        "frontend/src/components/LandingPage.tsx",
+        "frontend/src/components/SoloHexMap.tsx",
+        "frontend/src/components/TopControlBar.tsx",
+        "frontend/src/lib/api.ts",
+        "frontend/src/types/terassolo.ts",
+        "requirements.txt"
+      ],
+      "untracked_entries": [
+        "alembic.ini",
+        "alembic/",
+        "backend/auth.py",
+        "backend/db.py",
+        "backend/models.py",
+        "backend/routers/",
+        "backend/services/nl_search.py",
+        "data/processed/nl_eval_report.json",
+        "data/terassolo_app.db",
+        "docs/CONTEXT_HANDOVER_MIGRASI_TERASSOLO.md",
+        "frontend/src/components/AdminDashboardModal.tsx",
+        "frontend/src/components/AgentDashboardModal.tsx",
+        "frontend/src/components/AuthModal.tsx",
+        "frontend/src/components/NaturalSearchBar.tsx",
+        "frontend/src/lib/auth.ts",
+        "pipelines/eval_nl_search.py",
+        "pipelines/seed_app_db.py",
+        "tests/test_multirole_and_nl.py"
+      ]
+    },
+    "readiness_summary_pct": {
+      "geospatial_duckdb_etl": 92,
+      "additive_scoring_area_intelligence": 90,
+      "nl_query_llm_and_relaxation": 65,
+      "multirole_auth_and_listings": 75,
+      "frontend_ui_and_map": 82,
+      "testing_cicd_and_deployment": 45,
+      "overall_weighted_readiness": 75
+    }
+  },
+  "backend_endpoints": [
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "router": "backend/main.py",
+      "line": 94,
+      "auth": "public",
+      "roles": [],
+      "response_model": "HealthResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/profiles",
+      "router": "backend/main.py",
+      "line": 101,
+      "auth": "public",
+      "roles": [],
+      "response_model": "list[ProfileMetadata]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/anchors",
+      "router": "backend/main.py",
+      "line": 106,
+      "auth": "public",
+      "roles": [],
+      "response_model": "list[AnchorPreset]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/methodology",
+      "router": "backend/main.py",
+      "line": 133,
+      "auth": "public",
+      "roles": [],
+      "response_model": "MethodologyResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/boundary",
+      "router": "backend/main.py",
+      "line": 138,
+      "auth": "public",
+      "roles": [],
+      "response_model": "BoundaryResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roads",
+      "router": "backend/main.py",
+      "line": 146,
+      "auth": "public",
+      "roles": [],
+      "response_model": "RoadsResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/search",
+      "router": "backend/main.py",
+      "line": 151,
+      "auth": "public",
+      "roles": [],
+      "response_model": "list[SearchResultItem]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/hexgrid",
+      "router": "backend/main.py",
+      "line": 234,
+      "auth": "public",
+      "roles": [],
+      "response_model": "HexgridResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inspect/{h3_id}",
+      "router": "backend/main.py",
+      "line": 264,
+      "auth": "public",
+      "roles": [],
+      "response_model": "InspectResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/alternatives",
+      "router": "backend/main.py",
+      "line": 286,
+      "auth": "public",
+      "roles": [],
+      "response_model": "AlternativeResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/register",
+      "router": "backend/routers/auth.py",
+      "line": 36,
+      "auth": "public",
+      "roles": ["user", "agent"],
+      "response_model": "AuthResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "router": "backend/routers/auth.py",
+      "line": 74,
+      "auth": "public",
+      "roles": ["user", "agent", "admin"],
+      "response_model": "AuthResponse"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "router": "backend/routers/auth.py",
+      "line": 97,
+      "auth": "public",
+      "roles": [],
+      "response_model": "dict[str, str]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/me",
+      "router": "backend/routers/auth.py",
+      "line": 103,
+      "auth": "bearer_jwt",
+      "roles": ["user", "agent", "admin"],
+      "response_model": "UserOut"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/search/nl",
+      "router": "backend/routers/nl_search.py",
+      "line": 15,
+      "auth": "public",
+      "roles": [],
+      "response_model": "NLSearchResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/listings",
+      "router": "backend/routers/listings.py",
+      "line": 83,
+      "auth": "public",
+      "roles": [],
+      "response_model": "list[PropertyListingOut]"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/listings/area-summary/{h3_id}",
+      "router": "backend/routers/listings.py",
+      "line": 139,
+      "auth": "public",
+      "roles": [],
+      "response_model": "AreaMarketSummary"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/listings/{listing_id}/lead-click",
+      "router": "backend/routers/listings.py",
+      "line": 212,
+      "auth": "optional_bearer_jwt",
+      "roles": [],
+      "response_model": "LeadClickResponse"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/agent/listings",
+      "router": "backend/routers/listings.py",
+      "line": 244,
+      "auth": "bearer_jwt",
+      "roles": ["agent", "admin"],
+      "response_model": "list[PropertyListingOut]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/agent/listings",
+      "router": "backend/routers/listings.py",
+      "line": 272,
+      "auth": "bearer_jwt",
+      "roles": ["agent", "admin"],
+      "response_model": "PropertyListingOut"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/agent/listings/{listing_id}",
+      "router": "backend/routers/listings.py",
+      "line": 317,
+      "auth": "bearer_jwt_owner_or_admin",
+      "roles": ["agent", "admin"],
+      "response_model": "PropertyListingOut"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/agent/listings/{listing_id}",
+      "router": "backend/routers/listings.py",
+      "line": 356,
+      "auth": "bearer_jwt_owner_or_admin",
+      "roles": ["agent", "admin"],
+      "response_model": "204 No Content"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/listings",
+      "router": "backend/routers/admin.py",
+      "line": 50,
+      "auth": "bearer_jwt",
+      "roles": ["admin"],
+      "response_model": "list[PropertyListingOut]"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/v1/admin/listings/{listing_id}/moderate",
+      "router": "backend/routers/admin.py",
+      "line": 80,
+      "auth": "bearer_jwt",
+      "roles": ["admin"],
+      "response_model": "PropertyListingOut"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/admin/anchors",
+      "router": "backend/routers/admin.py",
+      "line": 107,
+      "auth": "bearer_jwt",
+      "roles": ["admin"],
+      "response_model": "list[AnchorLandmarkOut]"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/admin/anchors",
+      "router": "backend/routers/admin.py",
+      "line": 116,
+      "auth": "bearer_jwt",
+      "roles": ["admin"],
+      "response_model": "AnchorLandmarkOut"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/v1/admin/anchors/{anchor_id}",
+      "router": "backend/routers/admin.py",
+      "line": 157,
+      "auth": "bearer_jwt",
+      "roles": ["admin"],
+      "response_model": "204 No Content"
+    }
+  ],
+  "sqlalchemy_tables": {
+    "database_file": "data/terassolo_app.db",
+    "alembic_revision": "0001_initial_multirole_listings",
+    "tables": {
+      "users": {
+        "row_count": 4,
+        "breakdown": { "admin": 1, "agent": 2, "user": 1 },
+        "columns": [
+          "id (VARCHAR(36), PK)",
+          "email (VARCHAR(320), UNIQUE, INDEX)",
+          "full_name (VARCHAR(200))",
+          "password_hash (VARCHAR(512))",
+          "role (VARCHAR(20), CHECK IN user/agent/admin, INDEX)",
+          "phone (VARCHAR(64))",
+          "agency_name (VARCHAR(160))",
+          "is_active (BOOLEAN)",
+          "token_version (INTEGER)",
+          "created_at (DATETIME)"
+        ]
+      },
+      "anchor_landmarks": {
+        "row_count": 32,
+        "columns": [
+          "id (VARCHAR(36), PK)",
+          "slug (VARCHAR(100), UNIQUE, INDEX)",
+          "name (VARCHAR(200), INDEX)",
+          "aliases_json (TEXT)",
+          "category (VARCHAR(64))",
+          "sublabel (VARCHAR(200))",
+          "kabupaten_kota (VARCHAR(100))",
+          "lat (FLOAT)",
+          "lon (FLOAT)",
+          "h3_id (VARCHAR(32), INDEX)",
+          "is_verified (BOOLEAN)",
+          "created_by_user_id (VARCHAR(36), FK users.id SET NULL)",
+          "created_at (DATETIME)",
+          "updated_at (DATETIME)"
+        ]
+      },
+      "property_listings": {
+        "row_count": 120,
+        "breakdown": {
+          "by_status": { "approved_tersedia": 116, "pending_tersedia": 4 },
+          "by_type": { "rumah_jual": 41, "tanah_jual": 27, "kos_sewa": 21, "kontrakan_sewa": 20, "rumah_sewa": 11 },
+          "by_kabupaten": { "Kota Surakarta": 50, "Kab. Sukoharjo": 29, "Kab. Karanganyar": 27, "Kab. Boyolali": 14 }
+        },
+        "columns": [
+          "id (VARCHAR(36), PK)",
+          "agent_id (VARCHAR(36), FK users.id CASCADE, INDEX)",
+          "title (VARCHAR(220))",
+          "property_type (VARCHAR(24), CHECK, INDEX)",
+          "transaction_type (VARCHAR(16), CHECK, INDEX)",
+          "price_idr (BIGINT, INDEX)",
+          "price_period (VARCHAR(16), CHECK)",
+          "land_area_m2 (FLOAT, INDEX)",
+          "building_area_m2 (FLOAT)",
+          "bedrooms (INTEGER)",
+          "bathrooms (INTEGER)",
+          "address_hint (VARCHAR(255))",
+          "kabupaten_kota (VARCHAR(100), INDEX)",
+          "kecamatan_name (VARCHAR(100))",
+          "kelurahan_name (VARCHAR(100))",
+          "lat (FLOAT)",
+          "lon (FLOAT)",
+          "h3_id (VARCHAR(32), INDEX)",
+          "description (TEXT)",
+          "contact_url (VARCHAR(500))",
+          "availability_status (VARCHAR(24), CHECK, INDEX)",
+          "moderation_status (VARCHAR(24), CHECK, INDEX)",
+          "moderation_note (TEXT)",
+          "is_dummy (BOOLEAN)",
+          "created_at (DATETIME)",
+          "updated_at (DATETIME)"
+        ]
+      },
+      "lead_clicks": {
+        "row_count": 0,
+        "columns": [
+          "id (VARCHAR(36), PK)",
+          "listing_id (VARCHAR(36), FK property_listings.id CASCADE, INDEX)",
+          "user_id (VARCHAR(36), FK users.id SET NULL, INDEX)",
+          "source (VARCHAR(48))",
+          "clicked_at (DATETIME)"
+        ]
+      }
+    }
+  },
+  "duckdb_tables": {
+    "database_file": "data/processed/terassolo.duckdb",
+    "tables": {
+      "h3_cells": {
+        "row_count": 2262,
+        "breakdown_by_kabupaten": {
+          "Kota Surakarta": 469,
+          "Kab. Sukoharjo": 1059,
+          "Kab. Karanganyar": 506,
+          "Kab. Boyolali": 228
+        },
+        "column_count": 52,
+        "columns": [
+          "h3_id", "zone_name", "kelurahan_name", "kecamatan_name", "kabupaten_kota",
+          "region_type", "is_kota_surakarta", "lat", "lon", "est_population",
+          "wp_pop_2025", "wp_youth_15_34", "wp_adult_35_59", "wp_senior_60p",
+          "wp_youth_share", "wp_senior_share", "viirs_ntl_2025", "building_count",
+          "building_area_m2", "res_buildings", "comm_buildings", "building_coverage",
+          "road_segments", "major_roads", "residential_roads", "restricted_road_ratio",
+          "road_access_score", "rdtr_res_share", "rdtr_comm_share", "commercial_zone_tier",
+          "perwali_nsr_jt", "bst_stops_500m", "dist_ppk_km", "dist_campus_km",
+          "dist_river_m", "edu_1km", "health_1km", "food_1km", "retail_1km",
+          "transit_1km", "worship_1km", "kos_1km", "total_pois", "flood_risk_level",
+          "flood_risk_score", "flood_note", "cost_index", "cost_tier",
+          "archetype_id", "archetype_label", "archetype_desc", "resolution"
+        ]
+      },
+      "poi_entities": {
+        "row_count": 25333,
+        "breakdown_by_group": {
+          "other": 9321,
+          "food": 6369,
+          "retail": 4265,
+          "education": 2076,
+          "health": 1360,
+          "worship": 1163,
+          "transit": 502,
+          "kos": 277
+        },
+        "columns": [
+          "poi_id", "h3_id", "name", "basic_category", "taxonomy_primary",
+          "amenity_group", "confidence", "lat", "lon", "source",
+          "address", "phone", "website", "social", "updated_at"
+        ]
+      },
+      "official_roads": {
+        "row_count": 1776,
+        "columns": ["road_class", "remark", "geom_json", "source"]
+      },
+      "anchor_presets": {
+        "row_count": 9,
+        "columns": ["id", "label", "sublabel", "category", "lat", "lon", "h3_id"]
+      },
+      "bottleneck_points": {
+        "row_count": 7,
+        "columns": ["id", "name", "kind", "lat", "lon", "note"]
+      },
+      "cluster_metrics": {
+        "row_count": 5,
+        "metrics": {
+          "silhouette_score": 0.181,
+          "davies_bouldin_score": 1.6762,
+          "calinski_harabasz_score": 709.13
+        },
+        "columns": [
+          "archetype_id", "archetype_label", "archetype_desc", "cell_count",
+          "avg_population", "avg_res_buildings", "avg_cost_index", "avg_dist_ppk_km",
+          "silhouette_score", "davies_bouldin_score", "calinski_harabasz_score", "total_cells"
+        ]
+      },
+      "admin_boundary": {
+        "row_count": 1,
+        "columns": ["name", "area_km2", "geojson"]
+      }
+    }
+  },
+  "frontend_inventory": {
+    "package_name": "geopulse-frontend",
+    "routes": [
+      { "path": "/", "view": "landing", "component": "frontend/src/components/LandingPage.tsx" },
+      { "path": "/cek-lokasi", "view": "workspace", "component": "frontend/src/App.tsx" }
+    ],
+    "components": [
+      "frontend/src/components/LandingPage.tsx",
+      "frontend/src/components/TopControlBar.tsx",
+      "frontend/src/components/NaturalSearchBar.tsx",
+      "frontend/src/components/SoloHexMap.tsx",
+      "frontend/src/components/InspectorDrawer.tsx",
+      "frontend/src/components/FactorWaterfallChart.tsx",
+      "frontend/src/components/AlternativeCard.tsx",
+      "frontend/src/components/CompareModal.tsx",
+      "frontend/src/components/MethodologyModal.tsx",
+      "frontend/src/components/AuthModal.tsx",
+      "frontend/src/components/AgentDashboardModal.tsx",
+      "frontend/src/components/AdminDashboardModal.tsx"
+    ],
+    "libraries_and_config": [
+      "frontend/src/lib/api.ts",
+      "frontend/src/lib/auth.ts",
+      "frontend/src/lib/kml.ts",
+      "frontend/src/config/brand.ts",
+      "frontend/src/types/terassolo.ts"
+    ]
+  },
+  "test_suites": {
+    "pytest": {
+      "status": "PASSED",
+      "passed": 14,
+      "failed": 0,
+      "duration_seconds": 9.01,
+      "files": [
+        { "path": "tests/test_api.py", "tests": 5, "passed": 5, "failed": 0 },
+        { "path": "tests/test_multirole_and_nl.py", "tests": 7, "passed": 7, "failed": 0 },
+        { "path": "tests/test_pipeline_invariants.py", "tests": 2, "passed": 2, "failed": 0 }
+      ]
+    },
+    "vitest": {
+      "status": "MISSING",
+      "passed": 0,
+      "failed": 0,
+      "note": "Vitest is not installed in frontend/package.json and has no test files or CI step."
+    },
+    "nl_eval_harness": {
+      "script": "pipelines/eval_nl_search.py",
+      "report": "data/processed/nl_eval_report.json",
+      "prompt_count": 35,
+      "parser_mode_tested": "deterministic_fallback",
+      "slot_accuracy_pct": 100.0,
+      "hallucination_rate_pct": 0.0,
+      "relaxed_queries_count": 16,
+      "avg_latency_ms": 70.06,
+      "real_llm_eval_run": false
+    },
+    "warm_local_latency_ms": {
+      "hexgrid": 109.96,
+      "inspect": 29.52,
+      "proposal_target_ms": 100.0
+    }
+  },
+  "gaps": [
+    {
+      "id": "GAP-01",
+      "severity": "P0",
+      "status": "DRIFT / INCONSISTENT",
+      "subsystem": "testing_cicd_and_deployment",
+      "title": "Dockerfile and requirements-prod.txt missing multi-role & NL dependencies and seed module",
+      "evidence": [
+        "requirements-prod.txt:1-5 only lists fastapi, uvicorn, duckdb, h3, pydantic (missing sqlalchemy, alembic, PyJWT, argon2-cffi, psycopg[binary], httpx).",
+        "Dockerfile:18-20 copies only backend/, terassolo.duckdb, and frontend/dist, omitting pipelines/ and alembic/, while backend/main.py:61 imports pipelines.seed_app_db on startup."
+      ],
+      "impact": "Docker image build or container startup will immediately fail with ModuleNotFoundError in production VPS deployment."
+    },
+    {
+      "id": "GAP-02",
+      "severity": "P0",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "frontend_ui_and_map",
+      "title": "Frontend DELETE calls crash on 204 No Content response",
+      "evidence": [
+        "frontend/src/lib/api.ts:318-323 (deleteAgentListing) and 352-356 (deleteAdminAnchor) invoke requestJson() which unconditionally calls res.json() at line 57.",
+        "backend/routers/listings.py:356 and backend/routers/admin.py:157 return HTTP 204 No Content with empty body."
+      ],
+      "impact": "Deleting a listing in AgentDashboardModal or deleting an anchor in AdminDashboardModal throws SyntaxError in browser despite DB deletion succeeding."
+    },
+    {
+      "id": "GAP-03",
+      "severity": "P0",
+      "status": "MISSING",
+      "subsystem": "testing_cicd_and_deployment",
+      "title": "PostgreSQL 16 service and Alembic migration verification missing in docker-compose and CI",
+      "evidence": [
+        "docker-compose.yml:1-17 defines only 'terassolo' service with DATABASE_URL defaulting to sqlite:///./data/terassolo_app.db; no postgres:16 service or ENV=production/REQUIRE_JWT_SECRET.",
+        ".github/workflows/ci-cd.yml:15-31 runs pytest only against SQLite and never tests alembic upgrade head on PostgreSQL 16."
+      ],
+      "impact": "Contradicts Proposal Bab 3.3 / Tabel 3.2 (PostgreSQL 16 + Alembic) and leaves PostgreSQL dialect/DDL compatibility unverified."
+    },
+    {
+      "id": "GAP-04",
+      "severity": "P0",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "nl_query_llm_and_relaxation",
+      "title": "Real LLM API evaluation not executed and LLM prompt truncates curated anchors",
+      "evidence": [
+        "data/processed/nl_eval_report.json shows 35/35 prompts evaluated solely on parser_mode='deterministic_fallback'.",
+        "backend/services/nl_search.py:217 sends only landmarks[:24] to the LLM system prompt even though anchor_landmarks has 32 verified rows."
+      ],
+      "impact": "Proposal Indikator Keberhasilan #3 requires real LLM structured JSON parsing evaluation (>=85% accuracy, <3s latency, 0% hallucination) plus fallback comparison; 8 curated anchors are invisible to the LLM."
+    },
+    {
+      "id": "GAP-05",
+      "severity": "P0",
+      "status": "MISSING",
+      "subsystem": "testing_cicd_and_deployment",
+      "title": "Vitest frontend automated testing suite completely absent",
+      "evidence": [
+        "frontend/package.json:6-27 contains no vitest dependency or test script.",
+        ".github/workflows/ci-cd.yml:33-53 runs only pnpm run build without frontend tests."
+      ],
+      "impact": "Directly violates Proposal Tabel 3.2, Bab 3.5 poin 2, and Tabel 3.3 which commit to pytest + Vitest + GitHub Actions CI."
+    },
+    {
+      "id": "GAP-06",
+      "severity": "P1",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "additive_scoring_area_intelligence",
+      "title": "/api/v1/hexgrid warm local latency exceeds <100 ms proposal target",
+      "evidence": [
+        "Measured warm local latency: GET /api/v1/hexgrid = 109.96 ms (GET /api/v1/inspect = 29.52 ms).",
+        "backend/services/spatial.py:567-580 loops over 2,262 cells in Python and instantiates 2,262 Pydantic HexCellSummary models on every request."
+      ],
+      "impact": "Exceeds Proposal Bab 1.7 & Tabel 3.3 target (<100 ms local for hexgrid loading); also slows NL search which calls get_hexgrid() up to twice."
+    },
+    {
+      "id": "GAP-07",
+      "severity": "P1",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "multirole_auth_and_listings",
+      "title": "Incomplete JWT refresh/revocation lifecycle and client session validation",
+      "evidence": [
+        "backend/routers/auth.py sets terassolo_refresh httponly cookie on login/register, but no POST /api/v1/auth/refresh endpoint exists.",
+        "backend/routers/auth.py:97-100 logout clears cookie without incrementing User.token_version, leaving access tokens valid until 60-min expiry.",
+        "frontend/src/App.tsx:136 loads user from localStorage without verifying via GET /api/v1/auth/me."
+      ],
+      "impact": "Users lose sessions every 60 minutes despite 14-day refresh cookie, logged-out JWTs stay valid, and stale UI sessions persist."
+    },
+    {
+      "id": "GAP-08",
+      "severity": "P1",
+      "status": "DRIFT / INCONSISTENT",
+      "subsystem": "multirole_auth_and_listings",
+      "title": "Hardcoded demo credentials in frontend bundle, hardcoded is_dummy=True, and moderation bypass on edit",
+      "evidence": [
+        "frontend/src/components/AuthModal.tsx:13-17 ships plaintext demo passwords (including AdminDemo2026!) in production bundle.",
+        "backend/routers/listings.py:322 hardcodes is_dummy=True for agent-created listings.",
+        "backend/routers/listings.py:317-345 PATCH /api/v1/agent/listings/{id} does not reset moderation_status='pending' when an approved listing's content changes."
+      ],
+      "impact": "Production security risk if deployed with seeded demo accounts; agents can alter approved listing text/price without re-moderation."
+    },
+    {
+      "id": "GAP-09",
+      "severity": "P1",
+      "status": "DRIFT / INCONSISTENT",
+      "subsystem": "testing_cicd_and_deployment",
+      "title": "Uncommitted multi-role/NL changes and stale repo documentation/metadata",
+      "evidence": [
+        "git status -s shows 11 modified files and 18 untracked files/directories.",
+        "README.md:5,16 still describes TerasSolo as an adaptation of geopulse-solo (LokaPas), cites old Silhouette=0.1810/DBI=1.6762, uses 'kawasan penyangga', and omits NL Query & Multi-Role docs.",
+        "frontend/package.json:2 still named 'geopulse-frontend'; frontend/src/config/brand.ts:25 still has nameNote: 'Nama sementara'."
+      ],
+      "impact": "Contradicts handover narrative rules and leaves repo in unversioned state."
+    },
+    {
+      "id": "GAP-10",
+      "severity": "P1",
+      "status": "MISSING",
+      "subsystem": "testing_cicd_and_deployment",
+      "title": "Proposal evaluation instruments & empirical validation not yet executed",
+      "evidence": [
+        "No field verification log for 15-20 anchors/areas in Solo Raya (Proposal Bab 1.7 #3, Bab 3.4.1).",
+        "No UAT scenario sheets or SUS questionnaire results for 10-20 respondents (target SUS >= 68, Proposal Bab 1.7 #4, Bab 3.5 #5).",
+        "No formal black-box test report across 3 roles or repeatable latency benchmark script."
+      ],
+      "impact": "Required deliverables for Semhas/Sidang TA (Proposal Bab 1.6 Luaran #3 & Tabel 3.3)."
+    },
+    {
+      "id": "GAP-11",
+      "severity": "P2",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "multirole_auth_and_listings",
+      "title": "Missing Admin anchor update, user management, and Agent full listing edit UI",
+      "evidence": [
+        "backend/routers/admin.py lacks PATCH /api/v1/admin/anchors/{anchor_id} and user management endpoints.",
+        "frontend/src/components/AgentDashboardModal.tsx only allows status dropdown and delete; no edit modal for title/price/area/description."
+      ],
+      "impact": "Admin must delete and recreate anchors to fix typos/coordinates; agents cannot edit listing details from UI."
+    },
+    {
+      "id": "GAP-12",
+      "severity": "P2",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "nl_query_llm_and_relaxation",
+      "title": "unresolved_anchors always empty and duplicate hexgrid computation in NL search",
+      "evidence": [
+        "backend/services/nl_search.py:574 hardcodes unresolved_anchors=[].",
+        "backend/services/nl_search.py:424-437 calls spatial_service.get_hexgrid() up to twice per NL search request."
+      ],
+      "impact": "Users receive no feedback when an unknown landmark is mentioned; unnecessary ~70-110 ms latency overhead."
+    },
+    {
+      "id": "GAP-13",
+      "severity": "P2",
+      "status": "DRIFT / INCONSISTENT",
+      "subsystem": "testing_cicd_and_deployment",
+      "title": "Unused legacy ML dependencies (xgboost, shap) remain in requirements.txt",
+      "evidence": [
+        "requirements.txt:5-6 lists xgboost>=2.1.0 and shap>=0.46.0 despite zero imports across backend/ and pipelines/."
+      ],
+      "impact": "Bloats CI install time and contradicts handover decision that TerasSolo uses intrinsically explainable additive scoring without SHAP."
+    },
+    {
+      "id": "GAP-14",
+      "severity": "P2",
+      "status": "PARTIAL / PROTOTYPE",
+      "subsystem": "multirole_auth_and_listings",
+      "title": "Missing rate limiting, pagination, and spatial indexing on listing queries",
+      "evidence": [
+        "No rate limiter on /api/v1/auth/login, /api/v1/auth/register, or /api/v1/search/nl.",
+        "backend/routers/listings.py:155-182 scans all approved listings in Python for haversine distance; no offset/cursor pagination on listing endpoints."
+      ],
+      "impact": "Production hardening gap for public VPS deployment (brute-force auth & LLM API quota abuse)."
+    },
+    {
+      "id": "GAP-15",
+      "severity": "P2",
+      "status": "DRIFT / INCONSISTENT",
+      "subsystem": "frontend_ui_and_map",
+      "title": "Minor terminology drift ('wilayah penyangga') in UI copy and API strings",
+      "evidence": [
+        "frontend/src/components/LandingPage.tsx, MethodologyModal.tsx, SoloHexMap.tsx, backend/services/spatial.py:637, and backend/services/nl_search.py:521 still display 'wilayah penyangga' / 'kawasan penyangga'."
+      ],
+      "impact": "Minor inconsistency with locked proposal terminology ('kabupaten sekitar Kota Surakarta')."
+    }
+  ]
+}

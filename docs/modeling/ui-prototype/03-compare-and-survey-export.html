@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerasSolo · Perbandingan 3 Zona &amp; Ekspor Survei WhatsApp</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    .page-head {
+      padding: 32px 0 24px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .page-head-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .section {
+      padding: 32px 0;
+    }
+    .winner-cell {
+      background: var(--primary-soft);
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .split-bottom {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .checklist-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-canvas);
+      margin-bottom: 8px;
+    }
+    .checklist-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--primary);
+      flex-shrink: 0;
+    }
+    .checklist-item.done label {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .progress-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+      margin: 10px 0 16px;
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--primary);
+      transition: width var(--transition-base);
+    }
+    .wa-preview {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: var(--text-primary);
+      max-height: 440px;
+      overflow-y: auto;
+    }
+    @media (max-width: 960px) {
+      .split-bottom {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke tabel perbandingan</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-lockup" href="./01-landing-anchor-first.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">TerasSolo</span>
+          <span class="brand-sub">Perbandingan Kandidat &amp; Survei</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link" href="./01-landing-anchor-first.html">Beranda</a>
+        <a class="nav-link" href="./02-map-workspace-area-insight.html">Peta Solo Raya</a>
+        <a class="nav-link" href="./03-compare-and-survey-export.html" aria-current="page">Bandingkan Zona</a>
+        <a class="nav-link" href="./04-agent-dashboard.html">Portal Agen</a>
+        <a class="nav-link" href="./05-admin-moderation-portal.html">Admin</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Mode Gelap</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="page-head">
+    <div class="container page-head-row">
+      <div>
+        <h1 style="font-size: 1.625rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px;">
+          Perbandingan 3 Zona Kandidat Solo Raya
+        </h1>
+        <p style="color: var(--text-secondary); margin: 0; font-size: 0.9375rem;">
+          Profil aktif: <strong>Keluarga Muda</strong> · Titik Tujuan: <strong>SMA Negeri 1 Surakarta</strong> + <strong>RS Dr. Moewardi</strong>
+        </p>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <a href="./02-map-workspace-area-insight.html" class="btn btn-secondary btn-sm">Ubah Pilihan di Peta</a>
+        <button id="copyWaTopBtn" type="button" class="btn btn-primary btn-sm">Salin Ringkasan WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+  <main id="main-content" class="container section">
+    <section aria-labelledby="compare-table-heading" style="margin-bottom: 36px;">
+      <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 14px; flex-wrap: wrap; gap: 8px;">
+        <h2 id="compare-table-heading" style="font-size: 1.125rem; font-weight: 800; margin: 0;">
+          Matriks Evaluasi 5 Pilar &amp; Kondisi Lapangan
+        </h2>
+        <span style="font-size: 0.8125rem; color: var(--text-muted);">Sel berlatar teal menandakan nilai terbaik di antara ketiga kandidat.</span>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th scope="col" style="width: 24%;">Parameter Evaluasi</th>
+              <th scope="col">1. Baturan (Colomadu)</th>
+              <th scope="col">2. Kerten / Jajar (Laweyan)</th>
+              <th scope="col">3. Madegondo (Solo Baru)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Skor Cocok Hunian (0-100)</th>
+              <td class="winner-cell tnum">87 / 100 (Sangat Cocok)</td>
+              <td class="tnum"><strong>84 / 100</strong> (Sangat Cocok)</td>
+              <td class="tnum"><strong>80 / 100</strong> (Sangat Cocok)</td>
+            </tr>
+            <tr>
+              <th>Karakter Kawasan (K-Means)</th>
+              <td><span class="badge badge-primary">Suburban Nyaman &amp; Lega</span></td>
+              <td><span class="badge badge-neutral">Permukiman Inti Kota</span></td>
+              <td><span class="badge badge-primary">Suburban Nyaman &amp; Lega</span></td>
+            </tr>
+            <tr>
+              <th>Kewaspadaan Banjir</th>
+              <td><span class="badge badge-good">Relatif Aman (&gt; 1,3 km sungai)</span></td>
+              <td><span class="badge badge-good">Relatif Aman (940 m sungai)</span></td>
+              <td><span class="badge badge-warn">Waspada Genangan (sisi timur)</span></td>
+            </tr>
+            <tr>
+              <th>Rata-rata Komuter (2 Tujuan)</th>
+              <td class="tnum">4,4 km (~14 menit)</td>
+              <td class="winner-cell tnum">3,1 km (~11 menit)</td>
+              <td class="tnum">5,2 km (~16 menit)</td>
+            </tr>
+            <tr>
+              <th>Lebar &amp; Kelas Jalan Akses</th>
+              <td class="winner-cell">Lokal Lega (6-7 m, 2 mobil)</td>
+              <td>Kolektor / Lokal (5-6 m, 2 mobil)</td>
+              <td>Klaster Tertata (6 m, 2 mobil)</td>
+            </tr>
+            <tr>
+              <th>Indikasi Biaya Kawasan</th>
+              <td class="winner-cell">Terjangkau (Perbatasan)</td>
+              <td>Menengah (Dalam Kota)</td>
+              <td>Menengah (Koridor Solo Baru)</td>
+            </tr>
+            <tr>
+              <th>Pilar 1: Akses Titik Tujuan (25%)</th>
+              <td class="tnum">+8,5 poin</td>
+              <td class="winner-cell tnum">+11,2 poin</td>
+              <td class="tnum">+7,0 poin</td>
+            </tr>
+            <tr>
+              <th>Pilar 2: Ketenangan &amp; Jalan (25%)</th>
+              <td class="winner-cell tnum">+12,1 poin</td>
+              <td class="tnum">+8,4 poin</td>
+              <td class="tnum">+9,2 poin</td>
+            </tr>
+            <tr>
+              <th>Pilar 3: Keamanan Banjir (20%)</th>
+              <td class="winner-cell tnum">+10,4 poin</td>
+              <td class="tnum">+9,6 poin</td>
+              <td class="tnum">+3,8 poin</td>
+            </tr>
+            <tr>
+              <th>Pilar 4: Fasilitas Harian (15%)</th>
+              <td class="tnum">+2,0 poin (3 faskes, 4 sekolah)</td>
+              <td class="tnum">+6,8 poin (5 faskes, 3 halte BST)</td>
+              <td class="winner-cell tnum">+8,5 poin (RS Indriati &amp; ritel)</td>
+            </tr>
+            <tr>
+              <th>Pilar 5: Keterjangkauan (15%)</th>
+              <td class="winner-cell tnum">+4,0 poin</td>
+              <td class="tnum">-2,0 poin</td>
+              <td class="tnum">+1,5 poin</td>
+            </tr>
+            <tr>
+              <th>Catatan Simpul &amp; Perlintasan KA</th>
+              <td>Bebas perlintasan KA langsung ke Jl. Adi Sucipto</td>
+              <td>Waspada antrean KA Pasar Nongko pukul 07.00 WIB</td>
+              <td>Padat di Jl. Ir. Soekarno pukul 17.00 WIB</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="split-bottom" aria-label="Checklist survei lapangan dan ekspor WhatsApp">
+      <!-- Interactive Field Survey Checklist -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+          <h2 style="font-size: 1.0625rem; font-weight: 800; margin: 0;">Checklist Wajib Saat Survei Lapangan</h2>
+          <span id="checkProgressText" class="badge badge-primary tnum">2 / 6 selesai</span>
+        </div>
+        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 4px 0 0;">
+          Centang item yang sudah diperiksa di lokasi. Status checklist otomatis ikut tercantum pada ringkasan WhatsApp.
+        </p>
+
+        <div class="progress-bar" aria-hidden="true">
+          <div id="checkProgressFill" class="progress-fill" style="width: 33%;"></div>
+        </div>
+
+        <div id="checklistContainer"></div>
+
+        <form id="addCheckForm" style="display: flex; gap: 8px; margin-top: 12px;">
+          <label for="newCheckInput" class="sr-only">Tambah catatan survei baru</label>
+          <input id="newCheckInput" class="input" type="text" placeholder="Tambah poin cek sendiri (misal: cek sinyal internet)..." />
+          <button type="submit" class="btn btn-secondary btn-sm">Tambah</button>
+        </form>
+      </div>
+
+      <!-- One-Click WhatsApp Summary Preview -->
+      <div class="card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap;">
+          <div>
+            <h2 style="font-size: 1.0625rem; font-weight: 800; margin: 0;">Pratinjau Ekspor Ringkasan WhatsApp</h2>
+            <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 2px 0 0;">
+              Siap dibagikan ke pasangan, keluarga, atau agen properti sebelum survei.
+            </p>
+          </div>
+          <button id="copyWaBtn" type="button" class="btn btn-primary btn-sm">Salin Teks WA</button>
+        </div>
+
+        <div id="waPreview" class="wa-preview" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("terassolo-theme");
+      const theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeToggle");
+      function sync(t) {
+        btn.textContent = t === "dark" ? "Mode Terang" : "Mode Gelap";
+        btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      }
+      sync(theme);
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("terassolo-theme", next);
+        sync(next);
+      });
+    })();
+
+    const CHECKLIST = [
+      { id: "c1", text: "Coba lewati rute rumah ke SMA Negeri 1 Surakarta pada pukul 06.45 WIB", done: true },
+      { id: "c2", text: "Pastikan dua mobil bisa berpapasan di jalan depan rumah tanpa mundur", done: true },
+      { id: "c3", text: "Tanya tetangga sekitar mengenai riwayat genangan saat hujan deras 2 jam", done: false },
+      { id: "c4", text: "Cek kualitas air PDAM / sumur dan saluran drainase depan rumah", done: false },
+      { id: "c5", text: "Cek suasana malam hari (penerangan jalan & tingkat kebisingan)", done: false },
+      { id: "c6", text: "Konfirmasi legalitas SHM / IMB dan batas lahan langsung ke pemilik atau agen", done: false },
+    ];
+
+    function buildWhatsappText() {
+      const checkLines = CHECKLIST.map((c) => `- [${c.done ? "x" : " "}] ${c.text}`);
+      return [
+        "*Perbandingan 3 Zona Tinggal (TerasSolo Solo Raya)*",
+        "Profil: *Keluarga Muda*",
+        "Titik Tujuan (2): *SMA Negeri 1 Surakarta* + *RS Dr. Moewardi*",
+        "",
+        "1. *Baturan* (Kab. Karanganyar)",
+        "   Skor Hunian: *87/100* | Rata-rata jarak: 4,4 km (~14 mnt) | Relatif Aman Banjir | Biaya: Terjangkau",
+        "   Maps: https://maps.google.com/?q=-7.53910,110.77980",
+        "2. *Kerten / Jajar* (Kota Surakarta)",
+        "   Skor Hunian: *84/100* | Rata-rata jarak: 3,1 km (~11 mnt) | Relatif Aman Banjir | Biaya: Menengah",
+        "   Maps: https://maps.google.com/?q=-7.55420,110.79340",
+        "3. *Madegondo (Solo Baru)* (Kab. Sukoharjo)",
+        "   Skor Hunian: *80/100* | Rata-rata jarak: 5,2 km (~16 mnt) | Waspada Genangan | Biaya: Menengah",
+        "   Maps: https://maps.google.com/?q=-7.60210,110.81420",
+        "",
+        "*Checklist Survei Lapangan:*",
+        ...checkLines,
+      ].join("\n");
+    }
+
+    function renderChecklist() {
+      const container = document.getElementById("checklistContainer");
+      container.innerHTML = "";
+      CHECKLIST.forEach((item) => {
+        const div = document.createElement("div");
+        div.className = `checklist-item ${item.done ? "done" : ""}`;
+        div.innerHTML = `
+          <input type="checkbox" id="${item.id}" ${item.done ? "checked" : ""} />
+          <label for="${item.id}" style="font-size: 0.875rem; line-height: 1.45;">${item.text}</label>
+        `;
+        div.querySelector("input").addEventListener("change", (e) => {
+          item.done = e.target.checked;
+          renderChecklist();
+        });
+        container.appendChild(div);
+      });
+
+      const doneCount = CHECKLIST.filter((c) => c.done).length;
+      const pct = Math.round((doneCount / Math.max(1, CHECKLIST.length)) * 100);
+      document.getElementById("checkProgressText").textContent = `${doneCount} / ${CHECKLIST.length} selesai`;
+      document.getElementById("checkProgressFill").style.width = `${pct}%`;
+      document.getElementById("waPreview").textContent = buildWhatsappText();
+    }
+
+    document.getElementById("addCheckForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const input = document.getElementById("newCheckInput");
+      const val = input.value.trim();
+      if (!val) return;
+      CHECKLIST.push({ id: `c_${Date.now()}`, text: val, done: false });
+      input.value = "";
+      renderChecklist();
+    });
+
+    function copyWa() {
+      const text = buildWhatsappText();
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Ringkasan WhatsApp berhasil disalin ke clipboard."));
+      } else {
+        showToast("Ringkasan siap disalin dari kotak pratinjau.");
+      }
+    }
+
+    function showToast(msg) {
+      const region = document.getElementById("toastRegion");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      region.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    document.getElementById("copyWaBtn").addEventListener("click", copyWa);
+    document.getElementById("copyWaTopBtn").addEventListener("click", copyWa);
+
+    renderChecklist();
+  </script>
+</body>
+</html>

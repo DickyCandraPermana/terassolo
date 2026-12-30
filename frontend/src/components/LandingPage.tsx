@@ -26,6 +26,7 @@ import {
   PROFILE_UI,
 } from "../config/brand";
 import { fetchAnchors, fetchHealth, fetchHexgrid, searchLocations } from "../lib/api";
+import { NaturalSearchBar } from "./NaturalSearchBar";
 import type {
   AnchorPoint,
   AnchorPreset,
@@ -505,6 +506,22 @@ export function LandingPage({
                 ? `Gratis tanpa akun · ${health.total_cells.toLocaleString("id-ID")} zona Solo Raya (${health.kota_cells} Kota Surakarta dan ${health.penyangga_cells.toLocaleString("id-ID")} penyangga) · ${health.total_pois.toLocaleString("id-ID")} titik fasilitas`
                 : "Gratis tanpa akun · Mencakup Kota Surakarta, Solo Baru, Colomadu, Kartasura, Palur, serta Ngemplak"}
             </p>
+
+            <div className="mt-5">
+              <div className="mb-1.5 text-xs font-bold text-slate-900 dark:text-white">
+                Atau langsung ketik kebutuhan hunian dengan bahasa alami
+              </div>
+              <NaturalSearchBar
+                profile={heroProfile}
+                onSelectListing={(listing) =>
+                  onOpenWorkspace({
+                    profile: heroProfile,
+                    anchors: selectedAnchors,
+                    h3Id: listing.h3_id,
+                  })
+                }
+              />
+            </div>
           </div>
 
           {/* Hero Right Card: Live Solo Raya Contrast */}

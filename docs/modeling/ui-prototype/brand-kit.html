@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerasSolo Brand Identity &amp; Art Direction Specimen (v2.0)</title>
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      margin: 0;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-surface); border-bottom: 1px solid var(--border-subtle);
+      height: 64px; display: flex; align-items: center;
+    }
+    .topbar-inner {
+      display: flex; align-items: center; justify-content: space-between; width: 100%;
+    }
+    .lockup {
+      display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text-primary);
+    }
+    .wordmark { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .wordmark em {
+      font-family: var(--font-display); font-style: italic; font-weight: 600; color: var(--primary);
+    }
+    .hero {
+      padding: 64px 0 48px; border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .kicker {
+      font-family: var(--font-mono); font-size: 0.75rem; font-weight: 600;
+      text-transform: uppercase; letter-spacing: 0.08em; color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .display-title {
+      font-family: var(--font-display); font-size: clamp(2.1rem, 4.4vw, 3.4rem);
+      font-weight: 500; line-height: 1.08; letter-spacing: -0.025em; margin: 0 0 18px;
+      max-width: 22ch;
+    }
+    .lead {
+      font-size: 1.05rem; color: var(--text-secondary); line-height: 1.65;
+      max-width: 64ch; margin: 0;
+    }
+    .sec { padding: 52px 0; border-bottom: 1px solid var(--border-subtle); }
+    .sec-head { margin-bottom: 28px; }
+    .sec-title {
+      font-family: var(--font-display); font-size: 1.85rem; font-weight: 500;
+      letter-spacing: -0.02em; margin: 0 0 6px;
+    }
+    .sec-sub { color: var(--text-muted); margin: 0; font-size: 0.95rem; }
+
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+
+    .logo-card {
+      padding: 32px 24px; border-radius: 14px; border: 1px solid var(--border-subtle);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 14px; min-height: 170px;
+    }
+    .logo-card.light-box { background: #F7F5F0; color: #1C1917; border-color: #E5DFD3; }
+    .logo-card.dark-box  { background: #11100E; color: #F5F2EB; border-color: #302C28; }
+    .logo-card.brand-box { background: #B44C2E; color: #FFFFFF; border-color: #963B22; }
+    .logo-caption {
+      font-family: var(--font-mono); font-size: 0.72rem; opacity: 0.75;
+    }
+
+    .swatch-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+    .swatch {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; overflow: hidden; cursor: pointer; transition: transform 140ms ease;
+    }
+    .swatch:hover { transform: translateY(-2px); border-color: var(--primary); }
+    .swatch-fill { height: 76px; }
+    .swatch-meta { padding: 12px 14px; }
+    .swatch-name { font-weight: 700; font-size: 0.88rem; margin-bottom: 3px; }
+    .swatch-hex { font-family: var(--font-mono); font-size: 0.76rem; color: var(--text-muted); }
+
+    .type-row {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 24px; margin-bottom: 14px;
+      display: grid; grid-template-columns: 200px 1fr; gap: 20px; align-items: baseline;
+    }
+    .type-meta { font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); }
+    .sample-display { font-family: var(--font-display); font-size: 2rem; line-height: 1.15; letter-spacing: -0.02em; }
+    .sample-ui { font-family: var(--font-sans); font-size: 1rem; line-height: 1.6; color: var(--text-secondary); }
+    .sample-mono { font-family: var(--font-mono); font-size: 1.05rem; font-variant-numeric: tabular-nums; }
+
+    .map-demo {
+      background: var(--map-bg); border: 1px solid var(--border-subtle);
+      border-radius: 14px; padding: 28px; position: relative; min-height: 240px;
+      display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-around;
+    }
+    .score-pill {
+      display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px;
+      border-radius: 999px; background: var(--bg-surface); border: 1px solid var(--border-strong);
+      box-shadow: var(--shadow-md); font-family: var(--font-mono); font-size: 0.85rem;
+      font-weight: 600; color: var(--text-primary);
+    }
+    .score-pill.active {
+      background: var(--primary); color: var(--on-primary); border-color: var(--primary);
+    }
+    .score-dot { width: 9px; height: 9px; border-radius: 50%; }
+
+    .rule-card {
+      background: var(--bg-surface); border: 1px solid var(--border-subtle);
+      border-radius: 12px; padding: 20px 22px;
+    }
+    .rule-card h3 { margin: 0 0 10px; font-size: 0.95rem; }
+    .rule-card ul { margin: 0; padding-left: 18px; color: var(--text-secondary); line-height: 1.65; font-size: 0.9rem; }
+    .toast {
+      position: fixed; right: 20px; bottom: 20px; background: var(--text-primary);
+      color: var(--bg-surface); padding: 10px 16px; border-radius: 10px;
+      font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: opacity 180ms ease;
+    }
+    .toast.show { opacity: 1; }
+    @media (max-width: 700px) {
+      .type-row { grid-template-columns: 1fr; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="lockup" href="./index.html">
+        <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 2.5L31.4 10.25V25.75L18 33.5L4.6 25.75V10.25L18 2.5Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M9.5 19.5L18 12.5L26.5 19.5" stroke="var(--primary)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.5 24.5H23.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="18" cy="19.5" r="2.2" fill="var(--primary)"/>
+        </svg>
+        <span class="wordmark">Teras<em>Solo</em></span>
+      </a>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <a class="btn btn-secondary" href="./index.html" style="text-decoration:none;">Hub Prototipe</a>
+        <a class="btn btn-primary" href="./01-landing-anchor-first.html" style="text-decoration:none;">Lihat Landing UI</a>
+        <button class="btn btn-secondary" id="themeBtn" type="button">Ganti Tema</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <div class="kicker">Brand Identity &amp; Art Direction v2.0</div>
+      <h1 class="display-title">Otoritas lokal yang jujur, dipadukan presisi kartografi Solo Raya.</h1>
+      <p class="lead">
+        Identitas visual TerasSolo dirancang untuk keluar dari jebakan template portal properti generik (merah Rumah123, teal 99.co, oranye Pinhome, hijau Mamikos). Menggabungkan kehangatan kertas linen, tinta sogan gelap, aksen Terracotta Bata, dan tipografi editorial.
+      </p>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">1. Sistem Emblem &amp; Wordmark (Hex-Teras)</h2>
+        <p class="sec-sub">Geometri heksagon Uber H3 bertemu siluet atap teras minimalis dan satu titik koordinat tujuan.</p>
+      </div>
+      <div class="grid-3">
+        <div class="logo-card light-box">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <svg width="44" height="44" viewBox="0 0 36 36" fill="none">
+              <path d="M18 2.5L31.4 10.25V25.75L18 33.5L4.6 25.75V10.25L18 2.5Z" stroke="#1C1917" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M9.5 19.5L18 12.5L26.5 19.5" stroke="#B44C2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12.5 24.5H23.5" stroke="#1C1917" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="18" cy="19.5" r="2.2" fill="#B44C2E"/>
+            </svg>
+            <span style="font-size:1.7rem;font-weight:800;letter-spacing:-0.02em;">Teras<em style="font-family:var(--font-display);font-style:italic;font-weight:600;color:#B44C2E;">Solo</em></span>
+          </div>
+          <span class="logo-caption">Primary Lockup · Warm Alabaster (#F7F5F0)</span>
+        </div>
+
+        <div class="logo-card dark-box">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <svg width="44" height="44" viewBox="0 0 36 36" fill="none">
+              <path d="M18 2.5L31.4 10.25V25.75L18 33.5L4.6 25.75V10.25L18 2.5Z" stroke="#F5F2EB" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M9.5 19.5L18 12.5L26.5 19.5" stroke="#E06D4B" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12.5 24.5H23.5" stroke="#F5F2EB" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="18" cy="19.5" r="2.2" fill="#E06D4B"/>
+            </svg>
+            <span style="font-size:1.7rem;font-weight:800;letter-spacing:-0.02em;">Teras<em style="font-family:var(--font-display);font-style:italic;font-weight:600;color:#E06D4B;">Solo</em></span>
+          </div>
+          <span class="logo-caption">Dark Mode Lockup · Deep Sogan Night (#11100E)</span>
+        </div>
+
+        <div class="logo-card brand-box">
+          <div style="display:flex;align-items:center;gap:12px;">
+            <svg width="44" height="44" viewBox="0 0 36 36" fill="none">
+              <path d="M18 2.5L31.4 10.25V25.75L18 33.5L4.6 25.75V10.25L18 2.5Z" stroke="#FFFFFF" stroke-width="2.2" stroke-linejoin="round"/>
+              <path d="M9.5 19.5L18 12.5L26.5 19.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M12.5 24.5H23.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="18" cy="19.5" r="2.2" fill="#FFFFFF"/>
+            </svg>
+            <span style="font-size:1.7rem;font-weight:800;letter-spacing:-0.02em;">Teras<em style="font-family:var(--font-display);font-style:italic;font-weight:600;">Solo</em></span>
+          </div>
+          <span class="logo-caption">Monochrome Inverse · Terracotta Bata (#B44C2E)</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">2. Arsitektur Warna (Klik untuk Salin Hex)</h2>
+        <p class="sec-sub">Satu warna voltage utama (Terracotta Bata) + satu aksen otoritas (Deep Pandan) di atas kanvas linen hangat.</p>
+      </div>
+      <div class="swatch-grid" id="swatchGrid"></div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">3. Pasangan Tipografi (Editorial × UI × Data)</h2>
+        <p class="sec-sub">Kontras yang tegas antara judul editorial, teks antarmuka, dan angka metrik spasial.</p>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><strong>DISPLAY SERIF</strong><br/>Newsreader 500<br/>-0.02em tracking</div>
+        <div class="sample-display">Kenali lingkungannya sebelum tanda tangan kontrak di Solo Raya.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><strong>UI &amp; BODY SANS</strong><br/>Plus Jakarta Sans 400-700<br/>1.55 line-height</div>
+        <div class="sample-ui">Bandingkan ketenangan blok permukiman, jarak ke Sungai Bengawan Solo, dan potensi antrean di Perlintasan KA Pasar Nongko dalam satu layar yang tenang.</div>
+      </div>
+      <div class="type-row">
+        <div class="type-meta"><strong>SPATIAL MONO</strong><br/>JetBrains Mono 500-600<br/>tabular-nums</div>
+        <div class="sample-mono">SKOR 84/100 · H3 896528a2127ffff · 2,4 km (~8 mnt) · Rp 685.000.000</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">4. Standar Kartografi &amp; Penanda Peta</h2>
+        <p class="sec-sub">Basemap diredam agar kapsul skor dan harga (Pill Markers) menjadi elemen berkontras tertinggi.</p>
+      </div>
+      <div class="map-demo">
+        <span class="score-pill"><span class="score-dot" style="background:var(--status-good);"></span>86 · Baturan</span>
+        <span class="score-pill active"><span class="score-dot" style="background:#FFFFFF;"></span>Rp 685jt · Terpilih</span>
+        <span class="score-pill"><span class="score-dot" style="background:var(--status-warn);"></span>61 · Waspada KA</span>
+        <span class="score-pill"><span class="score-dot" style="background:var(--status-risk);"></span>42 · Dekat Sungai</span>
+        <span class="score-pill" style="border-color:var(--accent);color:var(--accent);"><span class="score-dot" style="background:var(--accent);"></span>Anchor: SMAN 1 Surakarta</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="sec-head">
+        <h2 class="sec-title">5. Aturan Disiplin Visual (Do vs Don't)</h2>
+      </div>
+      <div class="grid-2">
+        <div class="rule-card">
+          <h3 style="color:var(--status-good-text);">Lakukan (Standar TerasSolo v2.0)</h3>
+          <ul>
+            <li>Gunakan <strong>Terracotta Bata (#B44C2E)</strong> hanya untuk CTA utama, status aktif, dan titik tujuan.</li>
+            <li>Pasangkan judul <code>Newsreader</code> dengan metrik <code>JetBrains Mono</code> bertabular.</li>
+            <li>Gunakan garis <code>1px</code> hangat dan ruang kosong lega agar data kompleks tetap tenang dibaca.</li>
+            <li>Tampilkan alasan skor secara aditif (<code>50 + kontribusi = skor</code>) dengan bahasa warga lokal.</li>
+          </ul>
+        </div>
+        <div class="rule-card">
+          <h3 style="color:var(--status-risk-text);">Hindari (Anti-Slop)</h3>
+          <ul>
+            <li>Hindari palet Teal Tailwind generik (#0F766E) yang identik dengan 99.co.</li>
+            <li>Hindari gradien ungu-biru/cyan, neon glow, dan garis warna dekoratif di sisi kiri kartu.</li>
+            <li>Hindari ikon klise rumah + pin tetesan serta buzzword pemasaran AI.</li>
+            <li>Hindari karakter em-dash di salinan antarmuka pengguna.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">Disalin ke papan klip</div>
+
+  <script>
+    const SWATCHES = [
+      { name: "Warm Alabaster", hex: "#F7F5F0", role: "Canvas Light" },
+      { name: "Pure Linen", hex: "#FFFFFF", role: "Surface Light" },
+      { name: "Deep Sogan", hex: "#1C1917", role: "Ink Primary (15.4:1)" },
+      { name: "Muted Umber", hex: "#57534E", role: "Ink Secondary (7.2:1)" },
+      { name: "Terracotta Bata", hex: "#B44C2E", role: "Primary Signature (5.1:1)" },
+      { name: "Deep Pandan", hex: "#1B4332", role: "Authority Accent (11.2:1)" },
+      { name: "Sage Forest", hex: "#2D6A4F", role: "Map: Sangat Cocok" },
+      { name: "Warm Ochre", hex: "#B45309", role: "Map: Cukup / Waspada" },
+      { name: "Brick Rose", hex: "#BE123C", role: "Map: Perlu Cek Ekstra" },
+      { name: "Deep Sogan Night", hex: "#11100E", role: "Canvas Dark" }
+    ];
+    const grid = document.getElementById("swatchGrid");
+    const toast = document.getElementById("toast");
+    grid.innerHTML = SWATCHES.map(s => `
+      <div class="swatch" onclick="copyHex('${s.hex}')">
+        <div class="swatch-fill" style="background:${s.hex};border-bottom:1px solid var(--border-subtle);"></div>
+        <div class="swatch-meta">
+          <div class="swatch-name">${s.name}</div>
+          <div class="swatch-hex">${s.hex} · ${s.role}</div>
+        </div>
+      </div>
+    `).join("");
+
+    window.copyHex = function(hex) {
+      navigator.clipboard?.writeText(hex);
+      toast.textContent = "Disalin: " + hex;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1400);
+    };
+
+    function applyTheme(t) {
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("terassolo-theme", t);
+    }
+    applyTheme(localStorage.getItem("terassolo-theme") || "light");
+    document.getElementById("themeBtn").onclick = () => {
+      const cur = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(cur === "dark" ? "light" : "dark");
+    };
+  </script>
+</body>
+</html>

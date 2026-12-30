@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerasSolo · Peta Workspace &amp; Area Insight Solo Raya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    body {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+
+    /* Control Strip beneath Topbar */
+    .control-bar {
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 12px 0;
+    }
+    .control-grid {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    .nl-form {
+      display: flex;
+      flex: 1 1 360px;
+      gap: 8px;
+    }
+    .nl-form .input {
+      min-height: 40px;
+      font-size: 0.875rem;
+    }
+    .chip-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .chip-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* Constraint Relaxation Transparent Notice */
+    .relax-banner {
+      background: var(--status-warn-soft);
+      border-bottom: 1px solid var(--status-warn-border);
+      color: var(--status-warn-text);
+      padding: 10px 0;
+      font-size: 0.8125rem;
+    }
+    .relax-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* Main 3-Panel Workspace */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr 410px;
+      min-height: calc(100vh - 180px);
+    }
+
+    /* Left Panel: Top 5 Zones */
+    .zones-panel {
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: calc(100vh - 140px);
+    }
+    .panel-head {
+      padding: 16px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .panel-head h2 {
+      font-size: 0.9375rem;
+      font-weight: 800;
+      margin: 0;
+    }
+    .zone-list {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .zone-item {
+      width: 100%;
+      text-align: left;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas);
+      color: inherit;
+      font-family: inherit;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .zone-item:hover {
+      border-color: var(--primary);
+    }
+    .zone-item[aria-current="true"] {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .zone-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .zone-name {
+      font-size: 0.875rem;
+      font-weight: 800;
+    }
+    .zone-score {
+      font-size: 0.875rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .zone-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .zone-tags {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Center Panel: Stylized H3 Solo Raya Hex Map */
+    .map-stage {
+      position: relative;
+      background: var(--map-bg);
+      overflow: hidden;
+      min-height: 520px;
+      display: flex;
+      flex-direction: column;
+    }
+    .map-svg {
+      width: 100%;
+      height: 100%;
+      min-height: 520px;
+      flex: 1;
+    }
+    .hex-cell {
+      stroke: var(--map-hex-stroke);
+      stroke-width: 2;
+      transition: opacity var(--transition-fast), stroke-width var(--transition-fast);
+      cursor: pointer;
+    }
+    .hex-cell:hover {
+      opacity: 0.92;
+      stroke-width: 3;
+    }
+    .hex-cell.selected {
+      stroke: var(--text-primary);
+      stroke-width: 3.5;
+    }
+    .map-legend {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+    .legend-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+    .map-hud-top {
+      position: absolute;
+      top: 14px;
+      left: 16px;
+      right: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      pointer-events: none;
+    }
+    .map-pill {
+      pointer-events: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Right Panel: Area Insight Inspector Drawer */
+    .inspector-panel {
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-subtle);
+      overflow-y: auto;
+      max-height: calc(100vh - 140px);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .inspector-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .score-box {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .score-big {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      color: var(--primary);
+    }
+    .kpi-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .kpi-mini {
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+    .kpi-mini-lbl {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+    .kpi-mini-val {
+      font-size: 0.875rem;
+      font-weight: 800;
+      margin-top: 2px;
+    }
+
+    /* 5-Pillar Additive Waterfall */
+    .waterfall-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-canvas);
+    }
+    .wf-row {
+      margin-top: 10px;
+    }
+    .wf-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+    .wf-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      overflow: hidden;
+    }
+    .wf-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+    .wf-sub {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* Alert Cards (Bottleneck & Better Alternative) */
+    .warn-card {
+      border: 1px solid var(--status-warn-border);
+      background: var(--status-warn-soft);
+      color: var(--status-warn-text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.8125rem;
+    }
+    .alt-card {
+      border: 1px solid var(--status-good-border);
+      background: var(--status-good-soft);
+      color: var(--status-good-text);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      font-size: 0.8125rem;
+    }
+
+    /* Listing Card */
+    .listing-card {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .listing-price {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+      .zones-panel,
+      .inspector-panel {
+        max-height: none;
+        border-right: none;
+        border-left: none;
+        border-bottom: 1px solid var(--border-subtle);
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke peta dan inspeksi kawasan</a>
+
+  <header class="topbar">
+    <div class="container-wide topbar-inner">
+      <a class="brand-lockup" href="./01-landing-anchor-first.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">TerasSolo</span>
+          <span class="brand-sub">Peta Intelijen Kawasan Solo Raya</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link" href="./01-landing-anchor-first.html">Beranda</a>
+        <a class="nav-link" href="./02-map-workspace-area-insight.html" aria-current="page">Peta Solo Raya</a>
+        <a class="nav-link" href="./03-compare-and-survey-export.html">Bandingkan (<span id="compareCount" class="tnum">3</span>)</a>
+        <a class="nav-link" href="./04-agent-dashboard.html">Portal Agen</a>
+        <a class="nav-link" href="./05-admin-moderation-portal.html">Admin</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">Mode Gelap</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="control-bar" aria-label="Kontrol pencarian dan profil">
+    <div class="container-wide control-grid">
+      <form id="nlSearchForm" class="nl-form">
+        <label for="mapNlInput" class="sr-only">Cari hunian dengan bahasa alami</label>
+        <input
+          id="mapNlInput"
+          class="input"
+          type="search"
+          value="Rumah tenang aman banjir dekat SMA Negeri 1 Surakarta maksimal 750 juta"
+          placeholder="Ketik kriteria: misal rumah dekat UMS Pabelan jalan mobil..."
+        />
+        <button type="submit" class="btn btn-primary btn-sm">Terapkan</button>
+      </form>
+
+      <div class="chip-group">
+        <label for="profileSelect" class="sr-only">Profil pendatang</label>
+        <select id="profileSelect" class="select" style="width: auto; min-height: 40px; font-size: 0.8125rem;">
+          <option value="keluarga_muda">Profil: Keluarga Muda</option>
+          <option value="pekerja_muda">Profil: Profesional / Remote</option>
+          <option value="perantau_awal">Profil: Perantau Awal</option>
+        </select>
+        <span class="chip chip-primary">Anchor 1: SMA Negeri 1 Surakarta</span>
+        <span class="chip">Anchor 2: RS Dr. Moewardi</span>
+        <button id="toggleRelaxDemo" type="button" class="btn btn-secondary btn-sm">Simulasi Relax Filter</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="relaxBanner" class="relax-banner" role="status">
+    <div class="container-wide relax-inner">
+      <div>
+        <strong>Penyesuaian Syarat Otomatis (Constraint Relaxation):</strong>
+        Pencarian ketat radius <code>1,0 km</code> dari SMA Negeri 1 Surakarta dengan luas tanah &ge; 150 m&sup2; menghasilkan 0 unit persis. Radius diperluas bertahap ke <strong>3,5 km</strong> agar kandidat paling mendekati tetap tampil.
+      </div>
+      <button id="closeRelaxBtn" type="button" class="btn btn-secondary btn-sm" style="min-height: 32px;">Tutup Info</button>
+    </div>
+  </div>
+
+  <main id="main-content" class="workspace">
+    <!-- Left Panel: Top 5 Recommended Zones -->
+    <aside class="zones-panel" aria-label="Daftar 5 zona rekomendasi tertinggi">
+      <div class="panel-head">
+        <h2>Top 5 Zona Rekomendasi</h2>
+        <span class="badge badge-primary tnum">2.262 sel</span>
+      </div>
+      <div id="zoneList" class="zone-list"></div>
+      <div style="padding: 12px 16px; margin-top: auto; border-top: 1px solid var(--border-subtle);">
+        <a href="./03-compare-and-survey-export.html" class="btn btn-primary btn-sm" style="width: 100%;">
+          Bandingkan 3 Zona Terpilih
+        </a>
+      </div>
+    </aside>
+
+    <!-- Center Panel: Interactive Stylized H3 Solo Raya Hex Map -->
+    <section class="map-stage" aria-label="Peta interaktif grid heksagonal H3 Solo Raya">
+      <div class="map-hud-top">
+        <div class="map-pill tnum">Grid H3 Res-9 · Respons DuckDB: 42 ms · Parser: LLM JSON Tervalidasi</div>
+        <div class="map-pill">Klik heksagon untuk melihat Area Insight</div>
+      </div>
+
+      <svg id="soloHexMap" class="map-svg" viewBox="0 0 760 560" role="img" aria-label="Peta grid heksagonal Solo Raya dengan titik anchor dan simpul kemacetan">
+        <!-- Simplified Solo Raya Geography: Bengawan Solo & Major Corridors -->
+        <path d="M 520 20 C 545 130, 585 210, 620 310 C 645 385, 610 470, 575 550" fill="none" stroke="var(--map-river)" stroke-width="14" stroke-linecap="round" opacity="0.55" />
+        <text x="615" y="255" font-size="11" font-weight="700" fill="var(--text-muted)">Sungai Bengawan Solo</text>
+
+        <!-- Arteries: Jl. Slamet Riyadi & Ringroad -->
+        <path d="M 70 290 L 340 275 L 555 240 L 700 220" fill="none" stroke="var(--map-road)" stroke-width="7" stroke-linecap="round" />
+        <path d="M 160 95 L 365 270 L 420 490" fill="none" stroke="var(--map-road)" stroke-width="6" stroke-linecap="round" />
+
+        <!-- Region Labels -->
+        <text x="95" y="135" font-size="11" font-weight="800" fill="var(--text-muted)">COLOMADU (KARANGANYAR)</text>
+        <text x="85" y="345" font-size="11" font-weight="800" fill="var(--text-muted)">KARTASURA / UMS (SUKOHARJO)</text>
+        <text x="315" y="195" font-size="11" font-weight="800" fill="var(--text-muted)">KOTA SURAKARTA</text>
+        <text x="365" y="485" font-size="11" font-weight="800" fill="var(--text-muted)">SOLO BARU (GROGOL)</text>
+        <text x="580" y="160" font-size="11" font-weight="800" fill="var(--text-muted)">PALUR / MOJOSONGO</text>
+
+        <!-- Dynamic Hexes Layer -->
+        <g id="hexLayer"></g>
+
+        <!-- Bottleneck / Perlintasan KA Markers -->
+        <g id="bottleneckLayer">
+          <g transform="translate(365, 225)">
+            <circle r="8" fill="#D97706" stroke="#FFFFFF" stroke-width="2" />
+            <text x="12" y="4" font-size="10" font-weight="700" fill="var(--text-primary)">KA Pasar Nongko</text>
+          </g>
+          <g transform="translate(130, 290)">
+            <circle r="8" fill="#D97706" stroke="#FFFFFF" stroke-width="2" />
+            <text x="12" y="4" font-size="10" font-weight="700" fill="var(--text-primary)">Tugu Kartasura</text>
+          </g>
+          <g transform="translate(625, 225)">
+            <circle r="8" fill="#D97706" stroke="#FFFFFF" stroke-width="2" />
+            <text x="-80" y="-12" font-size="10" font-weight="700" fill="var(--text-primary)">Flyover Palur</text>
+          </g>
+        </g>
+
+        <!-- Anchor Pins -->
+        <g id="anchorLayer">
+          <g transform="translate(355, 275)">
+            <circle r="11" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.5" />
+            <text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">A1</text>
+            <text x="15" y="4" font-size="11" font-weight="800" fill="var(--primary)">SMA Negeri 1 Surakarta</text>
+          </g>
+          <g transform="translate(465, 255)">
+            <circle r="11" fill="#0F766E" stroke="#FFFFFF" stroke-width="2.5" />
+            <text y="4" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">A2</text>
+            <text x="15" y="4" font-size="11" font-weight="800" fill="var(--primary)">RS Dr. Moewardi</text>
+          </g>
+        </g>
+      </svg>
+
+      <div class="map-legend" aria-label="Legenda peta skor kecocokan">
+        <div class="legend-row"><span class="legend-swatch" style="background: #059669;"></span> Sangat Cocok (&ge; 70)</div>
+        <div class="legend-row"><span class="legend-swatch" style="background: #D97706;"></span> Cukup Cocok (48 sampai 69)</div>
+        <div class="legend-row"><span class="legend-swatch" style="background: #E11D48;"></span> Perlu Cek Ekstra (&lt; 48 / Rawan Banjir)</div>
+        <div class="legend-row"><span class="legend-swatch" style="background: #0F766E; border-radius: 99px;"></span> Titik Tujuan (Anchor)</div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Area Insight Inspector Drawer -->
+    <aside class="inspector-panel" aria-label="Area Insight Inspector" aria-live="polite">
+      <div class="inspector-head">
+        <div>
+          <span id="inspCode" style="font-size: 0.72rem; font-weight: 800; color: var(--text-muted);" class="tnum">H3 #898d4a1b</span>
+          <h2 id="inspTitle" style="font-size: 1.125rem; font-weight: 800; margin: 2px 0 4px;">Kerten / Jajar</h2>
+          <div id="inspAdmin" style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">Kec. Laweyan, Kota Surakarta</div>
+          <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+            <span id="inspArchetype" class="badge badge-primary">Permukiman Inti Kota</span>
+            <span id="inspFlood" class="badge badge-good">Relatif Aman Banjir</span>
+          </div>
+        </div>
+        <div class="score-box">
+          <div id="inspScore" class="score-big tnum">84</div>
+          <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">dari 100</div>
+        </div>
+      </div>
+
+      <div class="kpi-mini-grid">
+        <div class="kpi-mini">
+          <div class="kpi-mini-lbl">Komuter Rata-rata</div>
+          <div id="inspCommute" class="kpi-mini-val tnum">3,1 km (~11 mnt)</div>
+        </div>
+        <div class="kpi-mini">
+          <div class="kpi-mini-lbl">Biaya Kawasan</div>
+          <div id="inspCost" class="kpi-mini-val">Menengah</div>
+        </div>
+        <div class="kpi-mini">
+          <div class="kpi-mini-lbl">Akses Jalan</div>
+          <div id="inspRoad" class="kpi-mini-val">Kolektor (2 mobil)</div>
+        </div>
+      </div>
+
+      <!-- 5-Pillar Additive Score Waterfall -->
+      <div class="waterfall-card">
+        <div style="display: flex; justify-content: space-between; align-items: baseline; gap: 8px;">
+          <div>
+            <h3 style="font-size: 0.875rem; font-weight: 800; margin: 0;">Kenapa Skor Zona Ini Segini?</h3>
+            <p style="font-size: 0.75rem; color: var(--text-muted); margin: 2px 0 0;">Model aditif: nilai dasar 50 + kontribusi 5 pilar</p>
+          </div>
+          <span id="wfFormula" class="badge badge-neutral tnum">50 + 34 = 84</span>
+        </div>
+        <div id="waterfallBars"></div>
+      </div>
+
+      <!-- Bottleneck / KA Warning Card -->
+      <div id="bottleneckCard" class="warn-card">
+        <strong>Catatan Rute Komuter &amp; Perlintasan KA:</strong>
+        <p id="bottleneckText" style="margin: 4px 0 0;"></p>
+      </div>
+
+      <!-- Better Alternative < 1.5 km -->
+      <div id="altCard" class="alt-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+          <strong>Alternatif Lebih Nyaman (&lt; 1,5 km)</strong>
+          <span id="altShift" class="tnum" style="font-weight: 800;">+5 poin</span>
+        </div>
+        <p id="altDesc" style="margin: 4px 0 10px;"></p>
+        <button id="altJumpBtn" type="button" class="btn btn-secondary btn-sm">Geser ke Zona Alternatif</button>
+      </div>
+
+      <!-- Property Listing Cards with WhatsApp Lead Click Tracking -->
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <h3 style="font-size: 0.9375rem; font-weight: 800; margin: 0;">Listing Tersedia di Sekitar Zona</h3>
+          <span id="leadCounterBadge" class="badge badge-neutral tnum">Klik WA: 14</span>
+        </div>
+        <div id="listingContainer" style="display: flex; flex-direction: column; gap: 10px;"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("terassolo-theme");
+      const theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeToggle");
+      function sync(t) {
+        btn.textContent = t === "dark" ? "Mode Terang" : "Mode Gelap";
+        btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      }
+      sync(theme);
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("terassolo-theme", next);
+        sync(next);
+      });
+    })();
+
+    const ZONES = [
+      {
+        id: "kerten",
+        h3: "898d4a1b32f",
+        name: "Kerten / Jajar",
+        admin: "Kec. Laweyan, Kota Surakarta",
+        cx: 265, cy: 255,
+        score: 84,
+        archetype: "Permukiman Inti Kota",
+        flood: { label: "Relatif Aman Banjir", tone: "good" },
+        commute: "3,1 km (~11 mnt)",
+        cost: "Menengah",
+        road: "Kolektor (2 mobil)",
+        bottleneck: "Rute menuju RS Dr. Moewardi melewati dekat Perlintasan KA Pasar Nongko. Gunakan jalur Jl. Adi Sucipto saat jam 07.00 WIB.",
+        alt: { targetId: "baturan", dist: "1,2 km", gain: "+3 poin", desc: "Geser 1,2 km ke Baturan (Colomadu) untuk lingkungan lebih tenang dengan indikasi biaya lebih hemat." },
+        pillars: [
+          { label: "Akses ke Titik Tujuan", contrib: +11.2, weight: 25, detail: "3,1 km rata-rata ke 2 titik tujuan" },
+          { label: "Ketenangan & Lebar Jalan", contrib: +8.4, weight: 25, detail: "Jalan lingkungan 6 m, jauh dari arteri berat" },
+          { label: "Keamanan Banjir", contrib: +9.6, weight: 20, detail: "940 m dari sungai utama, riwayat aman" },
+          { label: "Fasilitas Harian (1 km)", contrib: +6.8, weight: 15, detail: "5 faskes, 7 sekolah, 3 halte BST" },
+          { label: "Keterjangkauan Biaya", contrib: -2.0, weight: 15, detail: "Zona Menengah dalam batas Kota Surakarta" },
+        ],
+        listings: [
+          { title: "Rumah Minimalis 2 Lantai Jajar", type: "Rumah Tapak · Jual", price: "Rp 735 jt", spec: "LT 112 m2 · LB 90 m2 · 3 KT", agent: "Sari Properti Solo", waClicks: 14 },
+          { title: "Kontrakan Keluarga Kerten Selatan", type: "Kontrakan · Sewa/Thn", price: "Rp 32 jt/thn", spec: "LT 120 m2 · Carport 1 mobil", agent: "Budi Santoso Agen", waClicks: 9 },
+        ],
+      },
+      {
+        id: "baturan",
+        h3: "898d4a1861b",
+        name: "Baturan",
+        admin: "Kec. Colomadu, Kab. Karanganyar",
+        cx: 215, cy: 195,
+        score: 87,
+        archetype: "Suburban Nyaman & Lega",
+        flood: { label: "Relatif Aman Banjir", tone: "good" },
+        commute: "4,4 km (~14 mnt)",
+        cost: "Terjangkau",
+        road: "Lokal Lega (2 mobil)",
+        bottleneck: "Bebas perlintasan sebidang KA langsung menuju Jl. Adi Sucipto. Kepadatan ringan hanya di Simpang Fajar Indah.",
+        alt: null,
+        pillars: [
+          { label: "Akses ke Titik Tujuan", contrib: +8.5, weight: 25, detail: "4,4 km ke SMA Negeri 1 Surakarta" },
+          { label: "Ketenangan & Lebar Jalan", contrib: +12.1, weight: 25, detail: "Blok hunian tenang, kepadatan rendah" },
+          { label: "Keamanan Banjir", contrib: +10.4, weight: 20, detail: "Elevasi aman, > 1,3 km dari sungai" },
+          { label: "Fasilitas Harian (1 km)", contrib: +2.0, weight: 15, detail: "3 faskes, 4 sekolah, minimarket dekat" },
+          { label: "Keterjangkauan Biaya", contrib: +4.0, weight: 15, detail: "Kab. Karanganyar perbatasan, harga lebih lega" },
+        ],
+        listings: [
+          { title: "Rumah Kavling Baturan Asri", type: "Rumah Tapak · Jual", price: "Rp 685 jt", spec: "LT 136 m2 · LB 82 m2 · Jalan 7 m", agent: "Raka Mandiri Properti", waClicks: 21 },
+        ],
+      },
+      {
+        id: "madegondo",
+        h3: "898d4a52047",
+        name: "Madegondo (Solo Baru)",
+        admin: "Kec. Grogol, Kab. Sukoharjo",
+        cx: 395, cy: 405,
+        score: 80,
+        archetype: "Suburban Nyaman & Lega",
+        flood: { label: "Waspada Genangan", tone: "warn" },
+        commute: "5,2 km (~16 mnt)",
+        cost: "Menengah",
+        road: "Kolektor (2 mobil)",
+        bottleneck: "Akses utara melintasi Jl. Ir. Soekarno yang padat pada jam pulang kantor (17.00 sampai 18.30 WIB).",
+        alt: { targetId: "kerten", dist: "1,4 km", gain: "+4 poin", desc: "Geser ke sisi utara (Kerten) jika prioritas utama adalah jarak singkat ke SMA Negeri 1 Surakarta." },
+        pillars: [
+          { label: "Akses ke Titik Tujuan", contrib: +7.0, weight: 25, detail: "5,2 km via koridor Solo Baru" },
+          { label: "Ketenangan & Lebar Jalan", contrib: +9.2, weight: 25, detail: "Klaster perumahan tertata, jalan lebar" },
+          { label: "Keamanan Banjir", contrib: +3.8, weight: 20, detail: "Waspada genangan lokal di sisi timur" },
+          { label: "Fasilitas Harian (1 km)", contrib: +8.5, weight: 15, detail: "RS Indriati, ritel, kuliner sangat lengkap" },
+          { label: "Keterjangkauan Biaya", contrib: +1.5, weight: 15, detail: "Kategori Menengah dengan pilihan tipe luas" },
+        ],
+        listings: [
+          { title: "Rumah Cluster Solo Baru Blok C", type: "Rumah Tapak · Jual", price: "Rp 740 jt", spec: "LT 110 m2 · LB 75 m2 · One Gate", agent: "Nadia Solo Baru", waClicks: 18 },
+        ],
+      },
+      {
+        id: "pabelan",
+        h3: "898d4a19833",
+        name: "Pabelan / Gonilan",
+        admin: "Kec. Kartasura, Kab. Sukoharjo",
+        cx: 175, cy: 295,
+        score: 76,
+        archetype: "Koridor Kampus & Perantau",
+        flood: { label: "Relatif Aman Banjir", tone: "good" },
+        commute: "5,8 km (~18 mnt)",
+        cost: "Terjangkau",
+        road: "Lokal (1-2 mobil)",
+        bottleneck: "Dekat Simpang Tugu Kartasura yang padat pada jam komuter pagi. Pertimbangkan rute dalam via Gonilan.",
+        alt: { targetId: "baturan", dist: "1,4 km", gain: "+11 poin", desc: "Geser 1,4 km ke utara (Baturan) untuk ketenangan keluarga dan jalan akses lebih lebar." },
+        pillars: [
+          { label: "Akses ke Titik Tujuan", contrib: +5.4, weight: 25, detail: "Dekat UMS Pabelan, 5,8 km ke pusat kota" },
+          { label: "Ketenangan & Lebar Jalan", contrib: +2.6, weight: 25, detail: "Aktivitas mahasiswa cukup ramai malam hari" },
+          { label: "Keamanan Banjir", contrib: +8.2, weight: 20, detail: "Relatif aman dari luapan sungai besar" },
+          { label: "Fasilitas Harian (1 km)", contrib: +4.8, weight: 15, detail: "Kuliner harian dan kos sangat melimpah" },
+          { label: "Keterjangkauan Biaya", contrib: +5.0, weight: 15, detail: "Biaya kawasan Terjangkau bagi perantau" },
+        ],
+        listings: [
+          { title: "Paviliun & Kontrakan 2 KT Pabelan", type: "Kontrakan · Sewa/Thn", price: "Rp 22 jt/thn", spec: "LT 84 m2 · Dekat UMS 700 m", agent: "Hendra Properti", waClicks: 11 },
+        ],
+      },
+      {
+        id: "sewu",
+        h3: "898d4a57c0f",
+        name: "Sewu / Sangkrah",
+        admin: "Kec. Jebres, Kota Surakarta",
+        cx: 535, cy: 325,
+        score: 45,
+        archetype: "Permukiman Inti Kota",
+        flood: { label: "Rawan Banjir Tinggi", tone: "risk" },
+        commute: "2,2 km (~9 mnt)",
+        cost: "Terjangkau",
+        road: "Gang / Lokal Sempit",
+        bottleneck: "Berada sangat dekat tanggul Bengawan Solo dan jalur akses sempit menuju Jl. Juanda.",
+        alt: { targetId: "kerten", dist: "1,4 km", gain: "+39 poin", desc: "Geser ke zona aman banjir di luar bantaran sungai untuk keamanan jangka panjang." },
+        pillars: [
+          { label: "Akses ke Titik Tujuan", contrib: +10.2, weight: 25, detail: "2,2 km ke RS Dr. Moewardi" },
+          { label: "Ketenangan & Lebar Jalan", contrib: -6.4, weight: 25, detail: "Jalan gang padat, parkir mobil terbatas" },
+          { label: "Keamanan Banjir", contrib: -14.8, weight: 20, detail: "180 m dari Bengawan Solo, zona rawan tinggi" },
+          { label: "Fasilitas Harian (1 km)", contrib: +4.0, weight: 15, detail: "Dekat pasar tradisional & faskes" },
+          { label: "Keterjangkauan Biaya", contrib: +2.0, weight: 15, detail: "Biaya kawasan lebih rendah" },
+        ],
+        listings: [
+          { title: "Rumah Tua Renovasi Jebres Timur", type: "Rumah Tapak · Jual", price: "Rp 420 jt", spec: "LT 95 m2 · Akses motor / mobil kecil", agent: "Solo Timur Realty", waClicks: 4 },
+        ],
+      },
+    ];
+
+    // Background decorative H3 hexes so the Solo Raya grid looks dense and realistic
+    const BG_HEXES = [
+      { cx: 165, cy: 140, color: "#059669" }, { cx: 265, cy: 155, color: "#059669" },
+      { cx: 315, cy: 205, color: "#059669" }, { cx: 365, cy: 175, color: "#D97706" },
+      { cx: 420, cy: 205, color: "#059669" }, { cx: 475, cy: 185, color: "#D97706" },
+      { cx: 325, cy: 310, color: "#059669" }, { cx: 380, cy: 340, color: "#059669" },
+      { cx: 440, cy: 350, color: "#D97706" }, { cx: 495, cy: 280, color: "#D97706" },
+      { cx: 560, cy: 265, color: "#E11D48" }, { cx: 585, cy: 365, color: "#E11D48" },
+      { cx: 225, cy: 335, color: "#D97706" }, { cx: 285, cy: 365, color: "#059669" },
+      { cx: 340, cy: 430, color: "#059669" }, { cx: 455, cy: 435, color: "#D97706" },
+    ];
+
+    let selectedId = "kerten";
+
+    function hexPoints(cx, cy, r) {
+      const pts = [];
+      for (let i = 0; i < 6; i++) {
+        const angle = (Math.PI / 180) * (60 * i - 30);
+        pts.push(`${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`);
+      }
+      return pts.join(" ");
+    }
+
+    function scoreColor(score) {
+      if (score >= 70) return "#059669";
+      if (score >= 48) return "#D97706";
+      return "#E11D48";
+    }
+
+    function renderMap() {
+      const layer = document.getElementById("hexLayer");
+      layer.innerHTML = "";
+
+      BG_HEXES.forEach((h) => {
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", hexPoints(h.cx, h.cy, 27));
+        poly.setAttribute("fill", h.color);
+        poly.setAttribute("opacity", "0.28");
+        poly.setAttribute("stroke", "var(--map-hex-stroke)");
+        poly.setAttribute("stroke-width", "1.5");
+        layer.appendChild(poly);
+      });
+
+      ZONES.forEach((z) => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        const poly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        poly.setAttribute("points", hexPoints(z.cx, z.cy, 30));
+        poly.setAttribute("fill", scoreColor(z.score));
+        poly.setAttribute("opacity", z.id === selectedId ? "0.92" : "0.72");
+        poly.setAttribute("class", `hex-cell ${z.id === selectedId ? "selected" : ""}`);
+        poly.setAttribute("tabindex", "0");
+        poly.setAttribute("role", "button");
+        poly.setAttribute("aria-label", `Zona ${z.name}, skor cocok ${z.score} dari 100`);
+
+        const selectZone = () => {
+          selectedId = z.id;
+          renderAll();
+        };
+        poly.addEventListener("click", selectZone);
+        poly.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectZone();
+          }
+        });
+
+        const txt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        txt.setAttribute("x", z.cx);
+        txt.setAttribute("y", z.cy + 4);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", "12");
+        txt.setAttribute("font-weight", "800");
+        txt.setAttribute("fill", "#FFFFFF");
+        txt.setAttribute("pointer-events", "none");
+        txt.textContent = z.score;
+
+        const lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        lbl.setAttribute("x", z.cx);
+        lbl.setAttribute("y", z.cy + 42);
+        lbl.setAttribute("text-anchor", "middle");
+        lbl.setAttribute("font-size", "10");
+        lbl.setAttribute("font-weight", "700");
+        lbl.setAttribute("fill", "var(--text-primary)");
+        lbl.setAttribute("pointer-events", "none");
+        lbl.textContent = z.name;
+
+        g.appendChild(poly);
+        g.appendChild(txt);
+        g.appendChild(lbl);
+        layer.appendChild(g);
+      });
+    }
+
+    function renderList() {
+      const list = document.getElementById("zoneList");
+      list.innerHTML = "";
+      ZONES.forEach((z, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "zone-item";
+        btn.setAttribute("aria-current", z.id === selectedId ? "true" : "false");
+        btn.innerHTML = `
+          <div class="zone-item-top">
+            <span class="zone-name">${idx + 1}. ${z.name}</span>
+            <span class="zone-score tnum">${z.score}/100</span>
+          </div>
+          <div class="zone-meta">${z.admin} · ${z.commute}</div>
+          <div class="zone-tags">
+            <span class="badge badge-${z.flood.tone}">${z.flood.label}</span>
+            <span class="badge badge-neutral">${z.cost}</span>
+          </div>
+        `;
+        btn.addEventListener("click", () => {
+          selectedId = z.id;
+          renderAll();
+        });
+        list.appendChild(btn);
+      });
+    }
+
+    function renderInspector() {
+      const z = ZONES.find((item) => item.id === selectedId) || ZONES[0];
+      document.getElementById("inspCode").textContent = `H3 #${z.h3}`;
+      document.getElementById("inspTitle").textContent = z.name;
+      document.getElementById("inspAdmin").textContent = z.admin;
+      document.getElementById("inspArchetype").textContent = z.archetype;
+
+      const floodEl = document.getElementById("inspFlood");
+      floodEl.className = `badge badge-${z.flood.tone}`;
+      floodEl.textContent = z.flood.label;
+
+      document.getElementById("inspScore").textContent = z.score;
+      document.getElementById("inspCommute").textContent = z.commute;
+      document.getElementById("inspCost").textContent = z.cost;
+      document.getElementById("inspRoad").textContent = z.road;
+
+      const diff = z.score - 50;
+      document.getElementById("wfFormula").textContent = `50 ${diff >= 0 ? "+" : "-"} ${Math.abs(diff)} = ${z.score}`;
+
+      const wfEl = document.getElementById("waterfallBars");
+      const maxAbs = Math.max(1, ...z.pillars.map((p) => Math.abs(p.contrib)));
+      wfEl.innerHTML = z.pillars
+        .map((p) => {
+          const pos = p.contrib >= 0;
+          const pct = Math.min(100, Math.max(8, (Math.abs(p.contrib) / maxAbs) * 100));
+          const color = pos ? "var(--status-good)" : "var(--status-risk)";
+          const sign = pos ? "+" : "";
+          return `
+            <div class="wf-row">
+              <div class="wf-head">
+                <span>${p.label}</span>
+                <span class="tnum" style="color: ${color};">${sign}${p.contrib.toFixed(1).replace(".", ",")} poin</span>
+              </div>
+              <div class="wf-track">
+                <div class="wf-fill" style="width: ${pct}%; background: ${color};"></div>
+              </div>
+              <div class="wf-sub">
+                <span>${p.detail}</span>
+                <span class="tnum">Bobot ${p.weight}%</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      document.getElementById("bottleneckText").textContent = z.bottleneck;
+
+      const altCard = document.getElementById("altCard");
+      if (z.alt) {
+        altCard.hidden = false;
+        document.getElementById("altShift").textContent = z.alt.gain;
+        document.getElementById("altDesc").textContent = z.alt.desc;
+        document.getElementById("altJumpBtn").onclick = () => {
+          selectedId = z.alt.targetId;
+          renderAll();
+          showToast(`Berpindah ke zona alternatif: ${ZONES.find((x) => x.id === selectedId).name}`);
+        };
+      } else {
+        altCard.hidden = true;
+      }
+
+      const listEl = document.getElementById("listingContainer");
+      const totalClicks = z.listings.reduce((acc, l) => acc + l.waClicks, 0);
+      document.getElementById("leadCounterBadge").textContent = `Klik WA: ${totalClicks}`;
+
+      listEl.innerHTML = "";
+      z.listings.forEach((l) => {
+        const card = document.createElement("article");
+        card.className = "listing-card";
+        card.innerHTML = `
+          <div style="display: flex; justify-content: space-between; gap: 8px; align-items: start;">
+            <div>
+              <div style="font-size: 0.72rem; font-weight: 700; color: var(--text-muted);">${l.type}</div>
+              <h4 style="font-size: 0.9rem; font-weight: 800; margin: 2px 0;">${l.title}</h4>
+              <div style="font-size: 0.78rem; color: var(--text-secondary);">${l.spec}</div>
+            </div>
+            <span class="listing-price tnum">${l.price}</span>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+            <span style="font-size: 0.75rem; color: var(--text-muted);">Agen: <strong>${l.agent}</strong></span>
+            <button type="button" class="btn btn-primary btn-sm">Hubungi WA (${l.waClicks})</button>
+          </div>
+        `;
+        card.querySelector("button").addEventListener("click", () => {
+          l.waClicks += 1;
+          renderInspector();
+          showToast(`Lead click tercatat untuk "${l.title}" (${l.agent}).`);
+        });
+        listEl.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      renderMap();
+      renderList();
+      renderInspector();
+    }
+
+    function showToast(msg) {
+      const region = document.getElementById("toastRegion");
+      const el = document.createElement("div");
+      el.className = "toast";
+      el.textContent = msg;
+      region.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    document.getElementById("closeRelaxBtn").addEventListener("click", () => {
+      document.getElementById("relaxBanner").hidden = true;
+    });
+
+    document.getElementById("toggleRelaxDemo").addEventListener("click", () => {
+      const b = document.getElementById("relaxBanner");
+      b.hidden = !b.hidden;
+    });
+
+    document.getElementById("nlSearchForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = document.getElementById("mapNlInput").value.toLowerCase();
+      if (q.includes("ums") || q.includes("pabelan") || q.includes("kos")) {
+        selectedId = "pabelan";
+      } else if (q.includes("solo baru") || q.includes("grogol")) {
+        selectedId = "madegondo";
+      } else if (q.includes("colomadu") || q.includes("baturan")) {
+        selectedId = "baturan";
+      } else {
+        selectedId = "kerten";
+      }
+      renderAll();
+      showToast("Query NLP berhasil diterjemahkan ke filter deterministik.");
+    });
+
+    document.getElementById("profileSelect").addEventListener("change", (e) => {
+      const val = e.target.value;
+      if (val === "perantau_awal") selectedId = "pabelan";
+      else if (val === "pekerja_muda") selectedId = "madegondo";
+      else selectedId = "baturan";
+      renderAll();
+      showToast(`Bobot 5 pilar diperbarui untuk profil: ${e.target.selectedOptions[0].text}`);
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

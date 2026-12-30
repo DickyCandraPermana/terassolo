@@ -1,0 +1,363 @@
+{
+  "prompt_count": 35,
+  "total_slots": 109,
+  "matched_slots": 109,
+  "slot_accuracy_pct": 100.0,
+  "hallucinated_listings": 0,
+  "returned_listings_checked": 112,
+  "hallucination_rate_pct": 0.0,
+  "relaxed_queries_count": 16,
+  "avg_latency_ms": 70.06,
+  "details": [
+    {
+      "idx": 1,
+      "query": "Cari tanah minimal 300 m² di Solo dekat SMA 1",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 122.55,
+      "misses": []
+    },
+    {
+      "idx": 2,
+      "query": "Rumah keluarga bebas banjir di Colomadu di bawah 900 juta",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 73.73,
+      "misses": []
+    },
+    {
+      "idx": 3,
+      "query": "Kos murah dekat UNS di bawah 1,2 juta per bulan",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 48.97,
+      "misses": []
+    },
+    {
+      "idx": 4,
+      "query": "Kontrakan keluarga dekat UMS budget 25 juta per tahun",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 51.81,
+      "misses": []
+    },
+    {
+      "idx": 5,
+      "query": "Tanah kavling di Kartasura minimal 350 m2",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 87.23,
+      "misses": []
+    },
+    {
+      "idx": 6,
+      "query": "Rumah dijual di Solo Baru aman banjir",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 3,
+      "latency_ms": 73.6,
+      "misses": []
+    },
+    {
+      "idx": 7,
+      "query": "Cari kos dekat ISI Surakarta di bawah 1 juta/bulan",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 2,
+      "latency_ms": 53.39,
+      "misses": []
+    },
+    {
+      "idx": 8,
+      "query": "Hunian dekat RS Moewardi bebas banjir",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 6,
+      "relaxed": false,
+      "returned_count": 6,
+      "latency_ms": 134.31,
+      "misses": []
+    },
+    {
+      "idx": 9,
+      "query": "Rumah sewa dekat Stasiun Balapan di bawah 35 jt/thn",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 48.79,
+      "misses": []
+    },
+    {
+      "idx": 10,
+      "query": "Cari kontrakan dekat SMA 3 Solo",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 49.36,
+      "misses": []
+    },
+    {
+      "idx": 11,
+      "query": "Rumah dekat SMA 4 Manahan maksimal 1,2 miliar",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 63.26,
+      "misses": []
+    },
+    {
+      "idx": 12,
+      "query": "Tanah di Palur minimal 300 m² di bawah 1 miliar",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 2,
+      "latency_ms": 90.54,
+      "misses": []
+    },
+    {
+      "idx": 13,
+      "query": "Area yang cocok untuk keluarga muda dekat RS JIH",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 10,
+      "relaxed": false,
+      "returned_count": 8,
+      "latency_ms": 50.02,
+      "misses": []
+    },
+    {
+      "idx": 14,
+      "query": "Kawasan tenang di pinggiran jauh dari pusat kota",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 8,
+      "latency_ms": 49.9,
+      "misses": []
+    },
+    {
+      "idx": 15,
+      "query": "Kos mahasiswa dekat Ngoresan bawah 900 rb per bulan",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 50.97,
+      "misses": []
+    },
+    {
+      "idx": 16,
+      "query": "Rumah pekerja remote dekat Bandara Adi Soemarmo",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 84.19,
+      "misses": []
+    },
+    {
+      "idx": 17,
+      "query": "Bandingkan kawasan Mojosongo dan Colomadu",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 8,
+      "latency_ms": 105.66,
+      "misses": []
+    },
+    {
+      "idx": 18,
+      "query": "Rumah dekat SMP 1 Solo aman dari banjir",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 5,
+      "relaxed": false,
+      "returned_count": 5,
+      "latency_ms": 82.56,
+      "misses": []
+    },
+    {
+      "idx": 19,
+      "query": "Kontrakan dekat Terminal Tirtonadi maksimal 20 juta tahunan",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 8,
+      "latency_ms": 51.7,
+      "misses": []
+    },
+    {
+      "idx": 20,
+      "query": "Tanah di Boyolali dekat Bandara luas minimal 400 m2",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 90.98,
+      "misses": []
+    },
+    {
+      "idx": 21,
+      "query": "Cari rumah di Gentan Baki di bawah 700 juta",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 1,
+      "relaxed": false,
+      "returned_count": 1,
+      "latency_ms": 91.76,
+      "misses": []
+    },
+    {
+      "idx": 22,
+      "query": "Rumah dijual dekat RS Indriati Solo Baru",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 2,
+      "latency_ms": 86.76,
+      "misses": []
+    },
+    {
+      "idx": 23,
+      "query": "Sewa rumah dekat RS Kasih Ibu Purwosari",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 3,
+      "relaxed": false,
+      "returned_count": 3,
+      "latency_ms": 64.09,
+      "misses": []
+    },
+    {
+      "idx": 24,
+      "query": "Kos dekat Stasiun Jebres untuk mahasiswa",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 1,
+      "relaxed": false,
+      "returned_count": 1,
+      "latency_ms": 51.43,
+      "misses": []
+    },
+    {
+      "idx": 25,
+      "query": "Rumah dekat Pasar Gede tidak rawan banjir",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 1,
+      "relaxed": false,
+      "returned_count": 1,
+      "latency_ms": 75.78,
+      "misses": []
+    },
+    {
+      "idx": 26,
+      "query": "Cari lahan kavling minimal 250 m² di Karanganyar",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 8,
+      "relaxed": false,
+      "returned_count": 8,
+      "latency_ms": 76.08,
+      "misses": []
+    },
+    {
+      "idx": 27,
+      "query": "Kontrakan dekat Solo Paragon di bawah 30 juta/tahun",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 46.75,
+      "misses": []
+    },
+    {
+      "idx": 28,
+      "query": "Daerah mana yang bebas banjir dekat Balai Kota",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 4,
+      "relaxed": false,
+      "returned_count": 4,
+      "latency_ms": 78.57,
+      "misses": []
+    },
+    {
+      "idx": 29,
+      "query": "Rumah dekat SMA 7 Surakarta budget 850 jt",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 4,
+      "relaxed": false,
+      "returned_count": 4,
+      "latency_ms": 47.03,
+      "misses": []
+    },
+    {
+      "idx": 30,
+      "query": "Tanah di Banyuanyar di bawah 1,5 miliar",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 48.73,
+      "misses": []
+    },
+    {
+      "idx": 31,
+      "query": "Cari rumah di Fajar Indah Jajar bebas banjir",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 2,
+      "relaxed": false,
+      "returned_count": 2,
+      "latency_ms": 107.19,
+      "misses": []
+    },
+    {
+      "idx": 32,
+      "query": "Sewa kontrakan di Sumber maksimal 28 juta setahun",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 50.08,
+      "misses": []
+    },
+    {
+      "idx": 33,
+      "query": "Rumah dekat RS Dr Oen Kandang Sapi",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 7,
+      "relaxed": false,
+      "returned_count": 7,
+      "latency_ms": 47.93,
+      "misses": []
+    },
+    {
+      "idx": 34,
+      "query": "Rekomendasi kawasan penyangga yang tenang dan aman banjir",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 57,
+      "relaxed": false,
+      "returned_count": 8,
+      "latency_ms": 66.9,
+      "misses": []
+    },
+    {
+      "idx": 35,
+      "query": "Kos dekat UMS maksimal 1,5 juta per bulan",
+      "parser_mode": "deterministic_fallback",
+      "exact_match_count": 0,
+      "relaxed": true,
+      "returned_count": 1,
+      "latency_ms": 49.47,
+      "misses": []
+    }
+  ]
+}

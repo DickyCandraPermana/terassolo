@@ -1,27 +1,57 @@
 import type {
   AlternativeResponse,
+  AnchorLandmarkItem,
   AnchorPoint,
   AnchorPreset,
+  AreaMarketSummary,
+  AuthResponse,
+  AvailabilityStatus,
   BoundaryResponse,
   FloodFilterType,
   HealthResponse,
   HexgridResponse,
   InspectResponse,
+  LeadClickResponse,
   MethodologyResponse,
+  ModerationStatus,
+  NLSearchResponse,
+  PricePeriodType,
   ProfileMetadata,
   ProfileType,
+  PropertyListingItem,
+  PropertyType,
   RegionFilterType,
   RoadsResponse,
   SearchResultItem,
+  TransactionType,
+  UserInfo,
 } from "../types/terassolo";
+import { getStoredToken } from "./auth";
 
 const API_BASE = "/api/v1";
+
+function authHeaders(extra?: Record<string, string>): HeadersInit {
+  const token = getStoredToken();
+  return {
+    "Content-Type": "application/json",
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    ...(extra ?? {}),
+  };
+}
 
 async function requestJson<T>(url: string, init?: RequestInit): Promise<T> {
   const res = await fetch(url, init);
   if (!res.ok) {
     const body = await res.text();
-    throw new Error(`API ${res.status}: ${body}`);
+    let message = `API ${res.status}`;
+    try {
+      const parsed = JSON.parse(body);
+      if (typeof parsed?.detail === "string") message = parsed.detail;
+      else message = `${message}: ${body}`;
+    } catch {
+      message = body ? `${message}: ${body}` : message;
+    }
+    throw new Error(message);
   }
   return res.json() as Promise<T>;
 }
@@ -125,4 +155,202 @@ export function searchLocations(
 ): Promise<SearchResultItem[]> {
   const params = new URLSearchParams({ q: query, limit: String(limit) });
   return requestJson(`${API_BASE}/search?${params.toString()}`, { signal });
+}
+
+// ---------------------------------------------------------------------------
+// Auth, NL search, listings, area market summary, agent & admin APIs
+// ---------------------------------------------------------------------------
+
+export function loginAccount(email: string, password: string): Promise<AuthResponse> {
+  return requestJson(`${API_BASE}/auth/login`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+}
+
+export function registerAccount(payload: {
+  email: string;
+  password: string;
+  full_name: string;
+  role: "user" | "agent";
+  phone?: string;
+  agency_name?: string;
+}): Promise<AuthResponse> {
+  return requestJson(`${API_BASE}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+}
+
+export function logoutAccount(): Promise<{ status: string }> {
+  return requestJson(`${API_BASE}/auth/logout`, {
+    method: "POST",
+    headers: authHeaders(),
+  });
+}
+
+export function fetchCurrentUser(signal?: AbortSignal): Promise<UserInfo> {
+  return requestJson(`${API_BASE}/auth/me`, {
+    headers: authHeaders(),
+    signal,
+  });
+}
+
+export function runNlSearch(
+  query: string,
+  profile?: ProfileType,
+  limit = 12,
+  signal?: AbortSignal
+): Promise<NLSearchResponse> {
+  return requestJson(`${API_BASE}/search/nl`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ query, profile: profile ?? null, limit }),
+    signal,
+  });
+}
+
+export function fetchPublicListings(
+  params?: {
+    property_type?: PropertyType;
+    transaction_type?: TransactionType;
+    limit?: number;
+  },
+  signal?: AbortSignal
+): Promise<PropertyListingItem[]> {
+  const qs = new URLSearchParams();
+  if (params?.property_type) qs.set("property_type", params.property_type);
+  if (params?.transaction_type) qs.set("transaction_type", params.transaction_type);
+  qs.set("limit", String(params?.limit ?? 150));
+  return requestJson(`${API_BASE}/listings?${qs.toString()}`, { signal });
+}
+
+export function fetchAreaMarketSummary(
+  h3Id: string,
+  radiusKm = 1.5,
+  signal?: AbortSignal
+): Promise<AreaMarketSummary> {
+  return requestJson(
+    `${API_BASE}/listings/area-summary/${encodeURIComponent(h3Id)}?radius_km=${radiusKm}`,
+    { signal }
+  );
+}
+
+export function recordLeadClick(
+  listingId: string,
+  source = "inspector"
+): Promise<LeadClickResponse> {
+  return requestJson(`${API_BASE}/listings/${encodeURIComponent(listingId)}/lead-click`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify({ source }),
+  });
+}
+
+export function fetchAgentListings(signal?: AbortSignal): Promise<PropertyListingItem[]> {
+  return requestJson(`${API_BASE}/agent/listings`, {
+    headers: authHeaders(),
+    signal,
+  });
+}
+
+export function createAgentListing(payload: {
+  title: string;
+  property_type: PropertyType;
+  transaction_type: TransactionType;
+  price_idr: number;
+  price_period: PricePeriodType;
+  land_area_m2: number;
+  building_area_m2?: number;
+  bedrooms?: number;
+  bathrooms?: number;
+  address_hint?: string;
+  kabupaten_kota: string;
+  lat: number;
+  lon: number;
+  description?: string;
+}): Promise<PropertyListingItem> {
+  return requestJson(`${API_BASE}/agent/listings`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function updateAgentListing(
+  listingId: string,
+  payload: { availability_status?: AvailabilityStatus; price_idr?: number; title?: string }
+): Promise<PropertyListingItem> {
+  return requestJson(`${API_BASE}/agent/listings/${encodeURIComponent(listingId)}`, {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAgentListing(listingId: string): Promise<void> {
+  return requestJson(`${API_BASE}/agent/listings/${encodeURIComponent(listingId)}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
+}
+
+export function fetchAdminListings(
+  moderationStatus?: ModerationStatus,
+  signal?: AbortSignal
+): Promise<PropertyListingItem[]> {
+  const qs = moderationStatus ? `?moderation_status=${moderationStatus}` : "";
+  return requestJson(`${API_BASE}/admin/listings${qs}`, {
+    headers: authHeaders(),
+    signal,
+  });
+}
+
+export function moderateAdminListing(
+  listingId: string,
+  moderationStatus: ModerationStatus,
+  moderationNote = ""
+): Promise<PropertyListingItem> {
+  return requestJson(`${API_BASE}/admin/listings/${encodeURIComponent(listingId)}/moderate`, {
+    method: "PATCH",
+    headers: authHeaders(),
+    body: JSON.stringify({
+      moderation_status: moderationStatus,
+      moderation_note: moderationNote,
+    }),
+  });
+}
+
+export function fetchAdminAnchors(signal?: AbortSignal): Promise<AnchorLandmarkItem[]> {
+  return requestJson(`${API_BASE}/admin/anchors`, {
+    headers: authHeaders(),
+    signal,
+  });
+}
+
+export function createAdminAnchor(payload: {
+  slug: string;
+  name: string;
+  aliases: string[];
+  category: string;
+  sublabel: string;
+  kabupaten_kota: string;
+  lat: number;
+  lon: number;
+  is_verified: boolean;
+}): Promise<AnchorLandmarkItem> {
+  return requestJson(`${API_BASE}/admin/anchors`, {
+    method: "POST",
+    headers: authHeaders(),
+    body: JSON.stringify(payload),
+  });
+}
+
+export function deleteAdminAnchor(anchorId: string): Promise<void> {
+  return requestJson(`${API_BASE}/admin/anchors/${encodeURIComponent(anchorId)}`, {
+    method: "DELETE",
+    headers: authHeaders(),
+  });
 }

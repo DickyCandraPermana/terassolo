@@ -31,10 +31,13 @@ import {
   formatPoiSource,
   PROFILE_UI,
 } from "../config/brand";
+import { fetchAreaMarketSummary, recordLeadClick } from "../lib/api";
+import { formatRupiahShort } from "../lib/auth";
 import { downloadHexKml } from "../lib/kml";
 import type {
   AlternativeResponse,
   AnchorPoint,
+  AreaMarketSummary,
   HexCellSummary,
   InspectResponse,
   ProfileType,
@@ -85,11 +88,32 @@ export function InspectorDrawer({
   onClose,
 }: Props) {
   const [copiedWa, setCopiedWa] = useState(false);
-  const [activeTab, setActiveTab] = useState<"lingkungan" | "fasilitas">("lingkungan");
+  const [activeTab, setActiveTab] = useState<"lingkungan" | "fasilitas" | "properti">("lingkungan");
   const [groupFilter, setGroupFilter] = useState<string>("all");
+  const [areaSummary, setAreaSummary] = useState<AreaMarketSummary | null>(null);
+  const [loadingArea, setLoadingArea] = useState(false);
+  const [clickedCounts, setClickedCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     setGroupFilter("all");
+  }, [inspection?.h3_id]);
+
+  useEffect(() => {
+    if (!inspection?.h3_id) {
+      setAreaSummary(null);
+      return;
+    }
+    const ctrl = new AbortController();
+    setLoadingArea(true);
+    fetchAreaMarketSummary(inspection.h3_id, 1.5, ctrl.signal)
+      .then(setAreaSummary)
+      .catch(() => {
+        /* ignore aborted */
+      })
+      .finally(() => {
+        if (!ctrl.signal.aborted) setLoadingArea(false);
+      });
+    return () => ctrl.abort();
   }, [inspection?.h3_id]);
 
   if (!inspection && !loadingInspect) {
@@ -430,28 +454,39 @@ export function InspectorDrawer({
         </div>
 
         {/* Sub-tabs */}
-        <div className="mt-3 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
+        <div className="mt-3 grid grid-cols-3 gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800">
           <button
             type="button"
             onClick={() => setActiveTab("lingkungan")}
-            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-xs font-bold transition ${
+            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-[11px] font-bold transition ${
               activeTab === "lingkungan"
                 ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
                 : "text-slate-600 dark:text-slate-400"
             }`}
           >
-            Analisis Lingkungan
+            Lingkungan
           </button>
           <button
             type="button"
             onClick={() => setActiveTab("fasilitas")}
-            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-xs font-bold transition ${
+            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-[11px] font-bold transition ${
               activeTab === "fasilitas"
                 ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
                 : "text-slate-600 dark:text-slate-400"
             }`}
           >
-            Fasilitas Sekitar ({inspection.nearby_amenities.length})
+            Fasilitas ({inspection.nearby_amenities.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("properti")}
+            className={`min-h-[40px] md:min-h-[32px] rounded-lg text-[11px] font-bold transition ${
+              activeTab === "properti"
+                ? "bg-white text-slate-900 shadow-xs dark:bg-slate-900 dark:text-white"
+                : "text-slate-600 dark:text-slate-400"
+            }`}
+          >
+            Properti ({areaSummary?.active_count ?? 0})
           </button>
         </div>
       </div>
@@ -671,6 +706,93 @@ export function InspectorDrawer({
               </div>
             </div>
           </>
+        ) : activeTab === "properti" ? (
+          <div className="space-y-3">
+            <div className="rounded-2xl border border-slate-200 bg-white p-3.5 text-xs dark:border-slate-800 dark:bg-slate-900">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-xs font-bold text-slate-900 dark:text-white">
+                  Ringkasan Pasar Radius 1,5 km
+                </h3>
+                <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-bold text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                  Data Dummy Terkalibrasi
+                </span>
+              </div>
+              {loadingArea ? (
+                <div className="flex justify-center py-6">
+                  <Loader2 className="h-5 w-5 animate-spin text-teal-600" aria-hidden="true" />
+                </div>
+              ) : areaSummary ? (
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <div className="rounded-xl bg-stone-50 p-2.5 dark:bg-slate-950">
+                    <div className="text-[10px] font-semibold text-slate-500">Median Harga Jual</div>
+                    <div className="mt-0.5 font-mono text-xs font-extrabold text-teal-700 dark:text-teal-300">
+                      {formatRupiahShort(areaSummary.median_sale_price_idr)}
+                    </div>
+                    <div className="text-[10px] text-slate-400">{areaSummary.sale_count} unit dijual</div>
+                  </div>
+                  <div className="rounded-xl bg-stone-50 p-2.5 dark:bg-slate-950">
+                    <div className="text-[10px] font-semibold text-slate-500">Median Sewa / Tahun</div>
+                    <div className="mt-0.5 font-mono text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                      {formatRupiahShort(areaSummary.median_rent_year_idr, "tahun")}
+                    </div>
+                    <div className="text-[10px] text-slate-400">{areaSummary.rent_count} unit disewa</div>
+                  </div>
+                </div>
+              ) : null}
+            </div>
+
+            {areaSummary && areaSummary.listings.length === 0 ? (
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900">
+                Belum ada listing dummy aktif dalam radius 1,5 km dari zona ini.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {(areaSummary?.listings ?? []).map((item) => {
+                  const clickCount = clickedCounts[item.id] ?? item.lead_clicks_count;
+                  return (
+                    <div
+                      key={item.id}
+                      className="rounded-2xl border border-slate-200 bg-white p-3 text-xs dark:border-slate-800 dark:bg-slate-900"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-bold uppercase text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">
+                          {item.property_type} · {item.transaction_type}
+                        </span>
+                        <span className="font-mono text-xs font-extrabold text-teal-700 dark:text-teal-300">
+                          {formatRupiahShort(item.price_idr, item.price_period)}
+                        </span>
+                      </div>
+                      <h4 className="mt-1.5 font-bold text-slate-900 dark:text-white">{item.title}</h4>
+                      <p className="mt-0.5 text-[10px] text-slate-500">
+                        LT {item.land_area_m2} m² · LB {item.building_area_m2} m² · {item.distance_km ?? "-"} km · {item.agency_name || item.agent_name}
+                      </p>
+                      <div className="mt-2.5 flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-semibold text-slate-500">
+                          {clickCount} klik kontak
+                        </span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            try {
+                              const res = await recordLeadClick(item.id, "inspector");
+                              setClickedCounts((prev) => ({ ...prev, [item.id]: res.total_clicks }));
+                              window.open(res.contact_url, "_blank", "noopener,noreferrer");
+                            } catch {
+                              /* ignore */
+                            }
+                          }}
+                          className="inline-flex min-h-[34px] items-center gap-1 rounded-xl bg-teal-600 px-3 text-[11px] font-bold text-white hover:bg-teal-500"
+                        >
+                          <span>Hubungi Agen</span>
+                          <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
         ) : (
           <div className="space-y-3">
             <div className="flex flex-wrap gap-1.5">

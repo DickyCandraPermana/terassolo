@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertCircle } from "lucide-react";
+import { AdminDashboardModal } from "./components/AdminDashboardModal";
+import { AgentDashboardModal } from "./components/AgentDashboardModal";
+import { AuthModal } from "./components/AuthModal";
 import { CompareModal } from "./components/CompareModal";
 import { InspectorDrawer } from "./components/InspectorDrawer";
 import { LandingPage } from "./components/LandingPage";
 import { MethodologyModal } from "./components/MethodologyModal";
+import { NaturalSearchBar } from "./components/NaturalSearchBar";
 import { SoloHexMap } from "./components/SoloHexMap";
 import { TopControlBar } from "./components/TopControlBar";
 import { isSameAnchor, MAX_ANCHORS } from "./config/brand";
@@ -11,9 +15,12 @@ import {
   fetchBoundary,
   fetchHexgrid,
   fetchOfficialRoads,
+  fetchPublicListings,
   findAlternatives,
   inspectCell,
+  logoutAccount,
 } from "./lib/api";
+import { clearAuthSession, getStoredUser } from "./lib/auth";
 import type {
   AlternativeResponse,
   AnchorPoint,
@@ -21,8 +28,10 @@ import type {
   HexCellSummary,
   InspectResponse,
   ProfileType,
+  PropertyListingItem,
   RegionFilterType,
   SearchResultItem,
+  UserInfo,
 } from "./types/terassolo";
 
 const COMPARE_STORAGE_KEY = "terassolo-compare-v1";
@@ -129,8 +138,15 @@ export function App() {
 
   const [extruded, setExtruded] = useState(true);
   const [showPois, setShowPois] = useState(true);
+  const [showListings, setShowListings] = useState(true);
+  const [listings, setListings] = useState<PropertyListingItem[]>([]);
+  const [listingsNonce, setListingsNonce] = useState(0);
   const [showMethodology, setShowMethodology] = useState(false);
   const [showCompare, setShowCompare] = useState(false);
+  const [currentUser, setCurrentUser] = useState<UserInfo | null>(getStoredUser);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [showAgentModal, setShowAgentModal] = useState(false);
+  const [showAdminModal, setShowAdminModal] = useState(false);
 
   const [savedLocations, setSavedLocations] = useState<InspectResponse[]>(getInitialSaved);
   const [selectedCellId, setSelectedCellId] = useState<string | null>(initialRoute.current.h3Id);
@@ -187,6 +203,12 @@ export function App() {
       .then((res) => setRoadsGeoJson(res.geojson))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    fetchPublicListings({ limit: 150 })
+      .then(setListings)
+      .catch(() => {});
+  }, [listingsNonce]);
 
   useEffect(() => {
     if (view !== "workspace") return;
@@ -372,7 +394,35 @@ export function App() {
             onOpenMethodology={() => setShowMethodology(true)}
             onGoHome={navigateToLanding}
             cellCount={cells.length}
+            currentUser={currentUser}
+            onOpenAuth={() => setShowAuthModal(true)}
+            onLogout={() => {
+              void logoutAccount().catch(() => {});
+              clearAuthSession();
+              setCurrentUser(null);
+              setShowAgentModal(false);
+              setShowAdminModal(false);
+            }}
+            onOpenAgentDashboard={() => setShowAgentModal(true)}
+            onOpenAdminDashboard={() => setShowAdminModal(true)}
           />
+
+          <div className="border-b border-slate-200 bg-white px-4 py-2 dark:border-slate-800 dark:bg-slate-900">
+            <NaturalSearchBar
+              profile={selectedProfile}
+              compact
+              onResult={(res) => {
+                if (res.listings.length > 0) {
+                  setListings(res.listings);
+                  setShowListings(true);
+                }
+              }}
+              onSelectListing={(listing) => {
+                setFocusTarget({ lat: listing.lat, lon: listing.lon, ts: Date.now() });
+                void handleSelectCell(listing.h3_id, true);
+              }}
+            />
+          </div>
 
           {errorMsg && (
             <div className="flex flex-wrap items-center justify-between gap-2 bg-rose-600 px-4 py-2 text-xs font-semibold text-white">
@@ -421,6 +471,9 @@ export function App() {
                 onToggleExtruded={() => setExtruded((e) => !e)}
                 showPois={showPois}
                 onToggleShowPois={() => setShowPois((p) => !p)}
+                listings={listings}
+                showListings={showListings}
+                onToggleShowListings={() => setShowListings((v) => !v)}
                 nearbyAmenities={inspection?.nearby_amenities ?? []}
                 alternative={alternative}
                 boundaryGeoJson={boundaryGeoJson}
@@ -468,6 +521,24 @@ export function App() {
       />
 
       <MethodologyModal open={showMethodology} onClose={() => setShowMethodology(false)} />
+
+      <AuthModal
+        open={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        onAuthenticated={(user) => setCurrentUser(user)}
+      />
+
+      <AgentDashboardModal
+        open={showAgentModal}
+        onClose={() => setShowAgentModal(false)}
+        onChanged={() => setListingsNonce((n) => n + 1)}
+      />
+
+      <AdminDashboardModal
+        open={showAdminModal}
+        onClose={() => setShowAdminModal(false)}
+        onChanged={() => setListingsNonce((n) => n + 1)}
+      />
     </>
   );
 }

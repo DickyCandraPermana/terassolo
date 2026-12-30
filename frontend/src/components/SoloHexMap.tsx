@@ -11,6 +11,7 @@ import {
   Droplets,
   Eye,
   Globe,
+  Home,
   Layers,
   Loader2,
   RotateCcw,
@@ -34,6 +35,7 @@ import type {
   HexCellSummary,
   MapModeType,
   NearbyAmenity,
+  PropertyListingItem,
   RegionFilterType,
 } from "../types/terassolo";
 
@@ -54,6 +56,9 @@ interface Props {
   onToggleExtruded: () => void;
   showPois: boolean;
   onToggleShowPois: () => void;
+  listings: PropertyListingItem[];
+  showListings: boolean;
+  onToggleShowListings: () => void;
   nearbyAmenities: NearbyAmenity[];
   alternative: AlternativeResponse | null;
   boundaryGeoJson: Record<string, unknown> | null;
@@ -182,6 +187,9 @@ export function SoloHexMap({
   onToggleExtruded,
   showPois,
   onToggleShowPois,
+  listings,
+  showListings,
+  onToggleShowListings,
   nearbyAmenities,
   alternative,
   boundaryGeoJson,
@@ -488,6 +496,29 @@ export function SoloHexMap({
       );
     }
 
+    if (showListings && listings.length > 0) {
+      layers.push(
+        new ScatterplotLayer<PropertyListingItem>({
+          id: "dummy-listings-layer",
+          data: listings,
+          pickable: true,
+          radiusMinPixels: 6,
+          radiusMaxPixels: 10,
+          getPosition: (d) => [d.lon, d.lat, 55],
+          getFillColor: (d) =>
+            d.transaction_type === "sewa" ? [5, 150, 105, 240] : [217, 119, 6, 240],
+          getLineColor: [255, 255, 255, 255],
+          stroked: true,
+          lineWidthMinPixels: 1.5,
+          onClick: (info) => {
+            if (info.object) {
+              onSelectRef.current((info.object as PropertyListingItem).h3_id, false);
+            }
+          },
+        })
+      );
+    }
+
     if (showPois && nearbyAmenities.length > 0) {
       layers.push(
         new ScatterplotLayer<NearbyAmenity>({
@@ -540,6 +571,8 @@ export function SoloHexMap({
     theme,
     extruded,
     showPois,
+    listings,
+    showListings,
     nearbyAmenities,
     alternative,
     boundaryGeoJson,
@@ -708,6 +741,16 @@ export function SoloHexMap({
           >
             <Eye className="h-3 w-3" aria-hidden="true" />
             <span>Fasilitas</span>
+          </button>
+          <button
+            type="button"
+            onClick={onToggleShowListings}
+            className={`flex min-h-[30px] items-center gap-1 rounded-lg px-2 text-[11px] font-bold ${
+              showListings ? "bg-amber-50 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200" : "text-slate-500"
+            }`}
+          >
+            <Home className="h-3 w-3" aria-hidden="true" />
+            <span>Listing</span>
           </button>
           <button
             type="button"

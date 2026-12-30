@@ -1,65 +1,135 @@
-# Design System: TerasSolo (Tentative)
+# Brand & Design System: TerasSolo (v2.0)
 
-**Status:** Design Direction Source of Truth (Tentative brand name: `TerasSolo`, centralized in `frontend/src/config/brand.ts`)  
-**Product Scope:** Panduan orientasi dan pemilihan lokasi hunian di Solo Raya bagi pendatang baru dengan 0-knowledge (Landing Page Anchor-First + Interactive Map Workspace + Pencarian Titik Tujuan + Inspeksi Warga Lokal + Perbandingan 2 sampai 3 Zona + Ringkasan WhatsApp & Checklist Survei)
-
----
-
-## 1. Brand Identity, Atmosphere & Anti-Slop Dials
-
-### Positioning
-TerasSolo adalah **beranda pertama pendatang sebelum memilih rumah atau kontrakan di Solo Raya**. Desainnya harus terasa seperti **pemandu lokal yang jujur, hangat, dan menenangkan** untuk keputusan besar pindah kota, bukan kokpit riset GIS gelap penuh jargon statistik.
-
-### Wordmark & Emblem Policy
-- **MVP Placeholder Mark:** Ikon rumah/pin hunian geometris di dalam kotak berujung membulat lembut (`Deep Solo Teal #0F766E`) dipadukan dengan wordmark **TerasSolo** (`Plus Jakarta Sans` ExtraBold).
-- **Fleksibilitas Nama:** Seluruh nama brand, cakupan wilayah Solo Raya, dan kamus bahasa hunian disimpan terpusat di `frontend/src/config/brand.ts`.
-
-### Liveliness & Craft Dials
-- **ENERGY = 2 (Balanced):** Hangat, meyakinkan, dan rapi untuk keputusan tempat tinggal keluarga maupun perantau awal.
-- **RHYTHM = 3 (Varied):** Tiap bagian landing page memiliki komposisi visual berbeda (split hero dengan widget orientasi -> kontras dua kolom -> showcase kasus nyata Solo Raya per profil -> FAQ akordeon -> penutup terfokus).
-- **MOTION = 2 (Purposeful):** Transisi halus pada buka-tutup drawer, perpindahan tab, hover tombol, dan animasi `flyTo` peta. Menghormati `prefers-reduced-motion: reduce`.
+**Status:** Brand & Design System Source of Truth (v2.0, *Editorial Local Authority × Precision Cartography*)  
+**Brand Name:** `TerasSolo` (terpusat di `frontend/src/config/brand.ts`, domain produksi `terassolo.thearinazs.my.id`)  
+**Product Scope:** Panduan orientasi hunian, intelijen kawasan H3, pencarian *natural language* deterministik, dan manajemen *listing* *multi-role* di wilayah aglomerasi Solo Raya.
 
 ---
 
-## 2. Visual Theme & Modes (Light-First + First-Class Dark Mode)
+## 1. Brand Strategy, Positioning & Competitive White Space
 
-- **Light Mode (Default):** Kanvas kertas gading hangat (`Warm Stone #FAFAF8`) dengan permukaan kerja putih bersih (`Pure Paper #FFFFFF`) dan basemap peta terang **Carto Voyager**.
-- **Dark Mode (tersimpan di `localStorage` key `terassolo-theme`):** Kanvas slate malam tenang (`Deep Obsidian #0B1120`) dengan panel elevasi arang (`Elevated Charcoal #0F172A`) dan basemap **Carto Dark Matter**.
+### Positioning Statement
+**TerasSolo** adalah **arsitek dan pemandu lokal yang jujur sebelum seseorang menetap di Solo Raya**. Di antara portal iklan properti yang bising dan kokpit GIS akademik yang dingin, TerasSolo memadukan **otoritas editorial lokal** (*StreetEasy × Monocle*) dengan **presisi kartografi modern** (*Felt × Local Logic × Domain.com.au*).
+
+### Competitive White Space di Indonesia
+Setiap pemain besar properti di Indonesia sudah mengunci spektrum warna dan karakter tertentu:
+
+| Platform | Warna Dominan | Karakter / Persepsi | Celah yang Ditinggalkan |
+| :--- | :--- | :--- | :--- |
+| **Rumah123** | Merah korporat | Iklan baris masif, padat, agresif | Tanpa konteks lingkungan & terlalu bising bagi pendatang baru |
+| **99.co** | Teal / Biru-hijau | Analitik katalog properti umum | Estetika SaaS/portal generik; minim karakter lokal |
+| **Pinhome** | Oranye / Coral | Super-app KPR & jasa rumah tangga | Fokus transaksi/finansial, bukan kecocokan spasial kawasan |
+| **Mamikos** | Hijau terang | Booking kos cepat anak muda | Spesifik kamar kos, tidak memetakan risiko banjir/rute komuter |
+| **TerasSolo (v2.0)** | **Terracotta Bata + Deep Sogan + Warm Alabaster** | **Editorial Local Authority × Precision Cartography** | **Satu-satunya identitas *architectural craft* Solo + peta keputusan berbasis bukti** |
+
+### Brand Personality & Craft Dials
+- **Archetype:** *The Honest Local Architect* (tenang, lugas, hangat, berbasis fakta lapangan, tidak manipulatif).
+- **ENERGY = 2 (Composed & Warm):** Menenangkan untuk keputusan besar pindah kota, tanpa gimmick visual.
+- **RHYTHM = 3 (Editorial Variety):** Kontras tajam antara judul editorial berkarakter dan blok data presisi dengan ruang napas lega (*whitespace*).
+- **MOTION = 2 (Purposeful):** Transisi halus `160ms–240ms` pada *drawer*, tab, *pill hover*, dan `flyTo` peta; menghormati `prefers-reduced-motion: reduce`.
 
 ---
 
-## 3. Color Palette & Semantic Roles
+## 2. Logo System: Hexagonal Teras Emblem & Wordmark
 
-Dibatasi maksimal **2 warna inti + 1 aksen hangat** di luar warna netral dan warna status peta:
+### Konsep Visual (Anti-Klise)
+TerasSolo **tidak** memakai ikon klise "rumah + pin tetesan". Emblem resmi menggabungkan dua elemen identitas inti:
+1. **Geometri Heksagon Uber H3** (simbol grid analisis spasial Solo Raya).
+2. **Siluet Atap Teras / Pendopo Minimalis** di bagian dalam dengan **satu titik koordinat (*anchor dot*)** di tengah.
 
-| Peran | Nama | Light Mode Hex | Dark Mode Hex | Fungsi |
+### Master SVG Emblem (`viewBox="0 0 36 36"`)
+```xml
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 36" fill="none">
+  <!-- Outer H3 Hexagon -->
+  <path d="M18 2.5L31.4 10.25V25.75L18 33.5L4.6 25.75V10.25L18 2.5Z"
+        stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- Architectural Teras / Pendopo Roofline -->
+  <path d="M9.5 19.5L18 12.5L26.5 19.5"
+        stroke="#B44C2E" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12.5 24.5H23.5"
+        stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+  <!-- Anchor Point Dot -->
+  <circle cx="18" cy="19.5" r="2.2" fill="#B44C2E"/>
+</svg>
+```
+
+### Aturan Lockup
+- **Wordmark:** `Teras` (Weight 700, `Plus Jakarta Sans`, warna `--text-primary`) + `Solo` (Weight 500 italic/editorial `Newsreader` atau kontras warna `--primary` Terracotta Bata).
+- **Clearspace minimum:** `0.5 × tinggi emblem` di seluruh sisi.
+- **Ukuran minimum:** `24px` (ikon saja), `28px` tinggi emblem untuk *horizontal lockup*.
+
+---
+
+## 3. Color Architecture (Light-First Linen & Deep Sogan + First-Class Dark Mode)
+
+Prinsip ketat: **1 warna *voltage* utama (Terracotta Bata)** + **1 aksen otoritas struktural (Deep Pandan)** di atas kanvas hangat bertekstur kertas linen, ditambah spektrum status peta yang diredam (*muted cartographic*, tidak pernah neon).
+
+| Peran Semantik | Nama Token | Light Mode (Default) | Dark Mode (`terassolo-theme`) | Fungsi Utama |
 | :--- | :--- | :---: | :---: | :--- |
-| **Core Primary** | Deep Solo Teal | `#0F766E` (hover `#115E59`) | `#14B8A6` | CTA utama, profil aktif, sel terpilih, pin Anchor Point. |
-| **Warm Accent** | Warm Terracotta Amber | `#D97706` | `#F59E0B` | Peringatan kehati-hatian (banjir sedang / bottleneck / cocok moderat). |
-| **Status: Sangat Cocok** | Fresh Emerald | `#059669` | `#10B981` | Menandai zona skor kecocokan tinggi (≥70) dan rekomendasi alternatif. |
-| **Status: Cukup Cocok** | Honey Amber | `#D97706` | `#F59E0B` | Menandai zona kecocokan menengah (48 sampai <70) atau banjir sedang. |
-| **Status: Perlu Cek Ekstra** | Crisp Coral Rose | `#E11D48` | `#FB7185` | Menandai skor rendah (<48) atau zona rawan banjir tinggi. |
-| **Canvas** | Warm Stone / Deep Obsidian | `#FAFAF8` | `#0B1120` | Latar utama halaman. |
-| **Surface** | Pure Paper / Elevated Charcoal | `#FFFFFF` | `#0F172A` | Latar kartu, navbar, dan panel inspeksi. |
+| **Canvas** | Warm Alabaster / Deep Sogan Night | `#F7F5F0` | `#11100E` | Latar halaman utama |
+| **Surface** | Pure Linen / Elevated Sogan | `#FFFFFF` | `#1A1816` | Kartu, navbar, panel melayang, *drawer* |
+| **Subtle Surface** | Warm Sand / Sogan Slate | `#EFECE4` | `#24211E` | Chip netral, header tabel, area sekunder |
+| **Border Hairline** | Warm Limestone / Dark Clay | `#E5DFD3` | `#302C28` | Garis pemisah 1px yang rapi |
+| **Ink Primary** | Deep Sogan Espresso / Warm Ivory | `#1C1917` | `#F5F2EB` | Teks utama & judul editorial |
+| **Ink Secondary** | Muted Umber / Stone Ash | `#57534E` | `#A8A29E` | Teks pendukung, label, metadata |
+| **Primary Signature** | **Terracotta Bata** | `#B44C2E` (hover `#963B22`) | `#E06D4B` (hover `#EA8567`) | CTA utama, *pill* aktif, *anchor dot*, tab terpilih |
+| **Secondary Authority** | **Deep Pandan Forest** | `#1B4332` | `#40916C` | Badge terverifikasi, indikator *official source*, status aman |
+| **Map Status: Sangat Cocok (`>=70`)** | Sage Forest | `#2D6A4F` | `#52B788` | Poligon H3 skor tinggi & saran alternatif |
+| **Map Status: Cukup Cocok (`48–69`)** | Warm Ochre | `#B45309` | `#F59E0B` | Skor moderat, peringatan banjir sedang, bottleneck |
+| **Map Status: Perlu Cek (`<48`)** | Brick Rose | `#BE123C` | `#FB7185` | Skor rendah atau zona rawan banjir tinggi |
 
-**Larangan Warna Keras:**
-- Dilarang memakai gradien ungu-biru atau cyan-ungu ala AI generik.
-- Dilarang memberi efek *neon glow* pada kartu, badge, atau tombol.
-- Dilarang memakai garis vertikal berwarna di sisi kiri kartu (*colored left stripe*) sebagai hiasan.
+### Larangan Visual Keras
+- Dilarang memakai palet *Teal Tailwind* generik (`#0F766E` / `#14B8A6`) agar tidak bertabrakan dengan 99.co.
+- Dilarang memakai gradien ungu-biru/cyan, *neon glow*, *drop-shadow* berat pada setiap kartu, atau garis warna dekoratif di sisi kiri kartu (*colored left stripe*).
+- Semua kombinasi teks/latar wajib memenuhi minimal **WCAG 2.2 AA (`>= 4.5:1` teks normal, `>= 3:1` teks besar/ikon)**.
 
 ---
 
-## 4. Typography & Copywriting Discipline
+## 4. Editorial + Precision Typography System
 
-- **Font Utama:** `Plus Jakarta Sans` (400, 500, 600, 700, 800) dengan `font-variant-numeric: tabular-nums` pada angka skor, jarak, dan tabel perbandingan.
-- **Tanpa tanda hubung panjang (em dash):** Dilarang menulis karakter em dash di teks antarmuka pengguna; gunakan koma, titik, titik dua, atau tanda kurung.
-- **Tanpa buzzword AI:** Dilarang menulis *"AI-Powered"*, *"Revolusioner"*, *"Next-Gen"*, *"Seamless"*.
-- **Berbasis Data Nyata Saja:** Seluruh angka cakupan sel, populasi, bangunan, fasilitas, dan metrik clustering harus diambil langsung dari `terassolo.duckdb` via API.
+TerasSolo menggunakan **3 lapis tipografi** dengan peran tegas (terinspirasi *StreetEasy × Monocle × Felt*):
+
+| Lapis | Font Family | Bobot | Tracking / Fitur | Peran |
+| :--- | :--- | :---: | :--- | :--- |
+| **Display / Editorial** | `Newsreader` (Optical Size Serif) | 500, 600 | `-0.02em`, `line-height: 1.12` | Hero headline, judul seksi landing, judul nama kawasan di Inspector |
+| **UI & Body** | `Plus Jakarta Sans` | 400, 500, 600, 700 | `0` sampai `-0.01em`, `line-height: 1.55` | Navigasi, tombol, deskripsi, form, FAQ, tabel |
+| **Data & Cartography** | `JetBrains Mono` | 500, 600 | `font-variant-numeric: tabular-nums` | Skor `0–100`, jarak `km`, estimasi menit, harga properti, kode `h3_id`, koordinat |
+
+---
+
+## 5. Cartographic & Map UI Standards (*Airbnb × Felt × Local Logic*)
+
+Peta adalah panggung utama TerasSolo, bukan sekadar *embed*:
+1. **Muted Basemap Styling:** Gunakan basemap ringan yang diredam (*Carto Positron / Voyager desaturated* pada Light Mode; *Carto Dark Matter warm-tinted* pada Dark Mode) sehingga label toko kecil tidak menyaingi poligon H3 dan penanda *listing*.
+2. **Score & Price Pill Markers (Bukan Drop-Pin Ramai):** Penanda di peta berbentuk kapsul (*pill*) ringkas bertepi 1px (contoh: `84` untuk skor zona atau `Rp 450jt` untuk *listing*). Saat *hover*, kapsul membesar ringan; saat *active*, berubah menjadi latar **Terracotta Bata (`#B44C2E`)** dengan teks putih.
+3. **Floating Non-Blocking Panels:** Panel *Top Control Bar*, *Constraint Relaxation Banner*, dan *Area Insight Drawer* menggunakan permukaan bersih dengan *hairline border* (`1px solid var(--border-subtle)`) dan elevasi selektif agar geometri peta tetap leluasa.
+4. **Progressive Disclosure untuk Skor 5 Pilar:**
+   - **Level 1 (Scan):** Angka skor `tabular-nums` + warna status (`Sage / Ochre / Brick Rose`).
+   - **Level 2 (Hover):** Ringkasan 1 baris (nama kawasan, jarak ke titik tujuan, status banjir).
+   - **Level 3 (Click / Drawer):** Grafik *waterfall* kontribusi aditif (`50 + Σkontribusi = skor`), peringatan 7 simpul macet/KA, alternatif `< 1,5 km`, dan kartu *listing* dengan tombol kontak WhatsApp.
+
+---
+
+## 6. Voice, Tone & Kamus Bahasa Pendatang
+
+- **Nada Suara:** Jujur, menenangkan, langsung ke inti, seperti teman lokal Solo yang hafal jalan tikus, titik banjir, dan jam macet perlintasan kereta api.
+- **Disiplin Copywriting:**
+  - **Nol *em-dash* (`—`)** di teks UI; gunakan titik dua, koma, titik, atau tanda kurung.
+  - **Nol buzzword AI:** Dilarang menulis *"AI-Powered"*, *"Revolusioner"*, *"Next-Gen"*, *"Seamless"*.
+  - **Berbasis data nyata:** Seluruh angka cakupan (`2.262` sel H3, `25.333` POI, `406.764` bangunan, `675` halte BST) wajib berasal dari `terassolo.duckdb` via API.
 - **Kamus Bahasa Pendatang:**
-  - `fit_score` -> **Skor Cocok (`0` sampai `100`)**
+  - `fit_score` -> **Skor Hunian (`0` sampai `100`)**
   - `anchor_distance_km` & `est_commute_min` -> **Jarak & Estimasi Komuter ke Titik Tujuan**
-  - `flood_risk_level` -> **Kewaspadaan Banjir (`Aman`, `Perlu Cek`, `Rawan Tinggi`)**
+  - `flood_risk_level` -> **Kewaspadaan Banjir (`Relatif Aman`, `Waspada Genangan`, `Rawan Tinggi`)**
   - `cost_tier` -> **Indikasi Biaya Kawasan (`Terjangkau`, `Menengah`, `Menengah Atas`, `Tinggi`)**
   - `archetype_label` -> **Karakter Kawasan**
   - `factor_contributions` -> **Kenapa Skor Zona Ini Segini?**
   - `find_alternatives` -> **Carikan Alternatif Lebih Nyaman (< 1,5 km)**
+
+---
+
+## 7. Spesimen Interaktif & Prototipe Terkait
+
+- **Brand Identity & Art Direction Specimen (v2.0):** [docs/modeling/ui-prototype/brand-kit.html](docs/modeling/ui-prototype/brand-kit.html)
+- **Design System Hub & 5 Layar Prototipe Interaktif:** [docs/modeling/ui-prototype/index.html](docs/modeling/ui-prototype/index.html)
+- **Shared CSS Tokens (v2.0):** [docs/modeling/ui-prototype/tokens.css](docs/modeling/ui-prototype/tokens.css)

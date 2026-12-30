@@ -1,12 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Briefcase,
+  Building2,
   Compass,
   GraduationCap,
   Home,
   Info,
+  LogIn,
+  LogOut,
   Moon,
   Search,
+  ShieldCheck,
   Sun,
   X,
 } from "lucide-react";
@@ -16,6 +20,7 @@ import type {
   AnchorPoint,
   ProfileType,
   SearchResultItem,
+  UserInfo,
 } from "../types/terassolo";
 
 interface Props {
@@ -31,6 +36,11 @@ interface Props {
   onOpenMethodology: () => void;
   onGoHome: () => void;
   cellCount: number;
+  currentUser: UserInfo | null;
+  onOpenAuth: () => void;
+  onLogout: () => void;
+  onOpenAgentDashboard: () => void;
+  onOpenAdminDashboard: () => void;
 }
 
 const PROFILE_ICONS: Record<ProfileType, typeof Home> = {
@@ -52,6 +62,11 @@ export function TopControlBar({
   onOpenMethodology,
   onGoHome,
   cellCount,
+  currentUser,
+  onOpenAuth,
+  onLogout,
+  onOpenAgentDashboard,
+  onOpenAdminDashboard,
 }: Props) {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<SearchResultItem[]>([]);
@@ -243,6 +258,49 @@ export function TopControlBar({
             <Info className="h-3.5 w-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
             <span className="hidden xl:inline">Data &amp; Cara Kerja</span>
           </button>
+
+          {currentUser ? (
+            <div className="flex items-center gap-1.5">
+              {(currentUser.role === "agent" || currentUser.role === "admin") && (
+                <button
+                  type="button"
+                  onClick={onOpenAgentDashboard}
+                  className="flex min-h-[40px] md:min-h-[38px] items-center gap-1 rounded-xl border border-amber-200 bg-amber-50 px-2.5 text-xs font-bold text-amber-800 hover:bg-amber-100 dark:border-amber-500/30 dark:bg-amber-500/15 dark:text-amber-200"
+                >
+                  <Building2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Agen</span>
+                </button>
+              )}
+              {currentUser.role === "admin" && (
+                <button
+                  type="button"
+                  onClick={onOpenAdminDashboard}
+                  className="flex min-h-[40px] md:min-h-[38px] items-center gap-1 rounded-xl border border-teal-200 bg-teal-50 px-2.5 text-xs font-bold text-teal-700 hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
+                >
+                  <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span className="hidden sm:inline">Admin</span>
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={onLogout}
+                title={`Keluar (${currentUser.email})`}
+                aria-label="Keluar akun"
+                className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 hover:bg-rose-50 hover:text-rose-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          ) : (
+            <button
+              type="button"
+              onClick={onOpenAuth}
+              className="flex min-h-[40px] md:min-h-[38px] items-center gap-1.5 rounded-xl border border-teal-200 bg-teal-50 px-2.5 text-xs font-bold text-teal-700 hover:bg-teal-100 dark:border-teal-500/30 dark:bg-teal-500/15 dark:text-teal-300"
+            >
+              <LogIn className="h-3.5 w-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Masuk</span>
+            </button>
+          )}
 
           <button
             type="button"

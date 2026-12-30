@@ -281,3 +281,132 @@ export interface ShiftArrival {
   distanceM: number;
   fitGain: number;
 }
+
+export type UserRole = "user" | "agent" | "admin";
+export type PropertyType = "rumah" | "kontrakan" | "tanah" | "kos";
+export type TransactionType = "jual" | "sewa";
+export type PricePeriodType = "total" | "tahun" | "bulan";
+export type AvailabilityStatus = "tersedia" | "terjual" | "tersewa";
+export type ModerationStatus = "approved" | "pending" | "rejected";
+
+export interface UserInfo {
+  id: string;
+  email: string;
+  full_name: string;
+  role: UserRole;
+  phone: string;
+  agency_name: string;
+  is_active: boolean;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+  user: UserInfo;
+}
+
+export interface AnchorLandmarkItem {
+  id: string;
+  slug: string;
+  name: string;
+  aliases: string[];
+  category: string;
+  sublabel: string;
+  kabupaten_kota: string;
+  lat: number;
+  lon: number;
+  h3_id: string;
+  is_verified: boolean;
+}
+
+export interface PropertyListingItem {
+  id: string;
+  agent_id: string;
+  agent_name: string;
+  agency_name: string;
+  agent_phone: string;
+  title: string;
+  property_type: PropertyType;
+  transaction_type: TransactionType;
+  price_idr: number;
+  price_period: PricePeriodType;
+  land_area_m2: number;
+  building_area_m2: number;
+  bedrooms: number;
+  bathrooms: number;
+  address_hint: string;
+  kabupaten_kota: string;
+  kecamatan_name: string;
+  kelurahan_name: string;
+  lat: number;
+  lon: number;
+  h3_id: string;
+  description: string;
+  contact_url: string;
+  availability_status: AvailabilityStatus;
+  moderation_status: ModerationStatus;
+  moderation_note: string;
+  is_dummy: boolean;
+  lead_clicks_count: number;
+  distance_km: number | null;
+  flood_risk_level: "rendah" | "sedang" | "tinggi" | null;
+  fit_score: number | null;
+}
+
+export interface AreaMarketSummary {
+  h3_id: string;
+  radius_km: number;
+  active_count: number;
+  sale_count: number;
+  rent_count: number;
+  median_sale_price_idr: number | null;
+  median_rent_year_idr: number | null;
+  median_rent_month_idr: number | null;
+  median_price_per_m2_idr: number | null;
+  listings: PropertyListingItem[];
+}
+
+export interface LeadClickResponse {
+  listing_id: string;
+  contact_url: string;
+  total_clicks: number;
+}
+
+export interface ParsedAnchorConstraint {
+  name: string;
+  slug: string | null;
+  max_km: number;
+  lat: number | null;
+  lon: number | null;
+  h3_id: string | null;
+}
+
+export interface ParsedSpatialQuery {
+  intent: "find_listing" | "explore_area" | "compare_area";
+  property_type: PropertyType | null;
+  transaction_type: TransactionType | null;
+  min_land_area_m2: number | null;
+  max_price_idr: number | null;
+  price_period: PricePeriodType | null;
+  avoid_flood_high: boolean;
+  region_filter: RegionFilterType;
+  kabupaten_kota: string | null;
+  profile: ProfileType;
+  far_from_center_ok: boolean;
+  anchors: ParsedAnchorConstraint[];
+}
+
+export interface NLSearchResponse {
+  query: string;
+  parser_mode: "llm_structured" | "deterministic_fallback";
+  parsed: ParsedSpatialQuery;
+  exact_match_count: number;
+  relaxed: boolean;
+  relaxation_steps: string[];
+  relaxation_reason: string;
+  unresolved_anchors: string[];
+  listings: PropertyListingItem[];
+  recommended_cells: HexCellSummary[];
+  latency_ms: number;
+}

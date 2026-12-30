@@ -7,12 +7,20 @@ from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import ValidationError
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session
 
+from backend.db import Base, _resolve_session_factory, get_db, resolve_engine
+from backend.models import AnchorLandmark, User
+from backend.routers import admin as admin_router
+from backend.routers import auth as auth_router
+from backend.routers import listings as listings_router
+from backend.routers import nl_search as nl_search_router
 from backend.schemas import (
     AlternativeRequest,
     AlternativeResponse,
@@ -40,17 +48,29 @@ service = SpatialService(DB_PATH)
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI):
+async def lifespan(app_instance: FastAPI):
+    app_instance.state.spatial_service = service
+    engine = resolve_engine()
+    Base.metadata.create_all(bind=engine)
+    if DB_PATH.exists():
+        factory = _resolve_session_factory()
+        with factory() as db:
+            user_count = int(db.scalar(select(func.count(User.id))) or 0)
+            if user_count == 0:
+                from pipelines.seed_app_db import seed_database
+
+                seed_database(db, duckdb_path=DB_PATH)
     yield
     service.close()
 
 
 app = FastAPI(
     title="TerasSolo API",
-    description="Solo Raya Residential Orientation, Anchor-Aware Fit Scoring & K-Means Archetype API",
-    version="0.1.0",
+    description="Solo Raya Residential Orientation, Anchor-Aware Fit Scoring, Multi-Role Listings & NL Search API",
+    version="0.2.0",
     lifespan=lifespan,
 )
+app.state.spatial_service = service
 
 app.add_middleware(
     CORSMiddleware,
@@ -66,6 +86,11 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth_router.router)
+app.include_router(nl_search_router.router)
+app.include_router(listings_router.router)
+app.include_router(admin_router.router)
+
 
 @app.get("/api/v1/health", response_model=HealthResponse)
 def health() -> HealthResponse:
@@ -80,8 +105,29 @@ def profiles() -> list[ProfileMetadata]:
 
 
 @app.get("/api/v1/anchors", response_model=list[AnchorPreset])
-def anchors() -> list[AnchorPreset]:
-    return service.get_anchor_presets()
+def anchors(db: Session = Depends(get_db)) -> list[AnchorPreset]:
+    base_presets = service.get_anchor_presets()
+    curated = list(
+        db.scalars(
+            select(AnchorLandmark)
+            .where(AnchorLandmark.is_verified.is_(True))
+            .order_by(AnchorLandmark.category, AnchorLandmark.name)
+        ).all()
+    )
+    if not curated:
+        return base_presets
+    return [
+        AnchorPreset(
+            id=a.slug,
+            label=a.name,
+            sublabel=a.sublabel or a.kabupaten_kota,
+            category=a.category,
+            lat=float(a.lat),
+            lon=float(a.lon),
+            h3_id=a.h3_id,
+        )
+        for a in curated
+    ]
 
 
 @app.get("/api/v1/methodology", response_model=MethodologyResponse)
@@ -106,8 +152,59 @@ def official_roads(tier: str = Query(default="major", pattern="^(major|all)$")) 
 def search(
     q: str = Query(default="", max_length=100),
     limit: int = Query(default=8, ge=1, le=20),
+    db: Session = Depends(get_db),
 ) -> list[SearchResultItem]:
-    return service.search_locations(query=q, limit=limit)
+    q_norm = q.strip().lower()
+    curated_hits: list[SearchResultItem] = []
+    curated = list(
+        db.scalars(select(AnchorLandmark).where(AnchorLandmark.is_verified.is_(True))).all()
+    )
+    if not q_norm:
+        curated_hits = [
+            SearchResultItem(
+                kind="preset",
+                label=a.name,
+                sublabel=f"{a.category} · {a.sublabel or a.kabupaten_kota}",
+                h3_id=a.h3_id,
+                lat=float(a.lat),
+                lon=float(a.lon),
+            )
+            for a in curated[:limit]
+        ]
+    else:
+        for a in curated:
+            aliases = []
+            try:
+                aliases = json.loads(a.aliases_json or "[]")
+            except json.JSONDecodeError:
+                pass
+            haystack = " ".join([a.name, a.sublabel, a.kabupaten_kota, *aliases]).lower()
+            if q_norm in haystack:
+                curated_hits.append(
+                    SearchResultItem(
+                        kind="preset",
+                        label=a.name,
+                        sublabel=f"{a.category} · {a.sublabel or a.kabupaten_kota}",
+                        h3_id=a.h3_id,
+                        lat=float(a.lat),
+                        lon=float(a.lon),
+                    )
+                )
+            if len(curated_hits) >= limit:
+                break
+
+    if len(curated_hits) >= limit:
+        return curated_hits[:limit]
+
+    fallback = service.search_locations(query=q, limit=limit)
+    seen = {item.label.lower() for item in curated_hits}
+    for item in fallback:
+        if item.label.lower() not in seen:
+            curated_hits.append(item)
+            seen.add(item.label.lower())
+        if len(curated_hits) >= limit:
+            break
+    return curated_hits[:limit]
 
 
 def _parse_anchors_query(

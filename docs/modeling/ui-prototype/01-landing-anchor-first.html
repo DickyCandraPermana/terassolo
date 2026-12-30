@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TerasSolo · Panduan Lokasi Hunian Solo Raya</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./tokens.css" />
+  <style>
+    /* Hero Split Layout */
+    .hero {
+      padding: 52px 0 44px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 40px;
+      align-items: start;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 3.8vw, 2.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.12;
+      margin-bottom: 16px;
+    }
+    .hero-sub {
+      font-size: 1.0625rem;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin-bottom: 24px;
+      max-width: 54ch;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 28px;
+    }
+    .hero-meta-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
+    .hero-meta-list strong {
+      color: var(--text-primary);
+      font-weight: 800;
+    }
+
+    /* Interactive Anchor-First Orientation Widget */
+    .orient-widget {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-xl);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+    }
+    .widget-title {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+    .widget-sub {
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+    .profile-group {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .profile-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: inherit;
+      transition: border-color var(--transition-fast), background-color var(--transition-fast);
+    }
+    .profile-btn:hover {
+      border-color: var(--border-strong);
+    }
+    .profile-btn[aria-pressed="true"] {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .profile-btn-title {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+    .profile-btn-sub {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+    .profile-desc-box {
+      font-size: 0.8125rem;
+      color: var(--text-secondary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      margin-bottom: 16px;
+    }
+    .anchor-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 10px 0 14px;
+    }
+    .anchor-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      font-size: 0.8125rem;
+      font-weight: 700;
+    }
+    .anchor-chip button {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-weight: 800;
+      padding: 0 2px;
+      min-width: 20px;
+      min-height: 20px;
+    }
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .preset-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: var(--radius-xs);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+    .preset-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .nl-preview {
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+    .nl-preview-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    /* Coverage Proof Strip */
+    .proof-strip {
+      padding: 28px 0;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .proof-cell {
+      padding: 4px 0;
+    }
+    .proof-num {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .proof-label {
+      font-size: 0.8125rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+    .proof-detail {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* 2-Column Contrast Section */
+    .section {
+      padding: 56px 0;
+    }
+    .section-surface {
+      background: var(--bg-surface);
+      border-block: 1px solid var(--border-subtle);
+    }
+    .contrast-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      margin-top: 24px;
+    }
+    .contrast-col {
+      padding: 28px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+    }
+    .contrast-col.highlight {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+    .contrast-col h3 {
+      font-size: 1.125rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .contrast-list {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .contrast-list li {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .contrast-list li:last-child {
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    .contrast-list strong {
+      display: block;
+      color: var(--text-primary);
+      margin-bottom: 2px;
+    }
+
+    /* Real Solo Raya Case Showcase (Asymmetric rhythm) */
+    .cases-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 20px;
+      margin-top: 24px;
+    }
+    .case-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .case-card {
+      background: var(--bg-canvas);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .case-card.lead {
+      background: var(--bg-surface);
+      border-color: var(--border-strong);
+    }
+    .case-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .case-metric-val {
+      font-size: 1.0625rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+    .case-metric-lbl {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* FAQ Accordion */
+    .faq-layout {
+      display: grid;
+      grid-template-columns: 0.9fr 1.3fr;
+      gap: 36px;
+      align-items: start;
+    }
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .faq-item {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+    .faq-trigger {
+      width: 100%;
+      min-height: 52px;
+      padding: 14px 18px;
+      border: none;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      text-align: left;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .faq-trigger:hover {
+      background: var(--bg-subtle);
+    }
+    .faq-panel {
+      padding: 0 18px 16px;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+    .faq-panel[hidden] {
+      display: none;
+    }
+
+    /* Footer */
+    .site-footer {
+      padding: 36px 0;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-links {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-size: 0.875rem;
+    }
+    .footer-links a {
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer-links a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 960px) {
+      .hero-grid,
+      .contrast-grid,
+      .cases-layout,
+      .faq-layout {
+        grid-template-columns: 1fr;
+      }
+      .proof-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    @media (max-width: 600px) {
+      .profile-group {
+        grid-template-columns: 1fr;
+      }
+      .proof-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Lewati ke konten utama</a>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a class="brand-lockup" href="./01-landing-anchor-first.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10.5 12 3l9 7.5" />
+            <path d="M5 9.5V20h14V9.5" />
+            <path d="M9.5 20v-6h5v6" />
+          </svg>
+        </span>
+        <span>
+          <span class="brand-name">TerasSolo</span>
+          <span class="brand-sub">Panduan Lokasi Hunian Solo Raya</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a class="nav-link" href="./01-landing-anchor-first.html" aria-current="page">Beranda</a>
+        <a class="nav-link" href="./02-map-workspace-area-insight.html">Peta Solo Raya</a>
+        <a class="nav-link" href="./03-compare-and-survey-export.html">Bandingkan Zona</a>
+        <a class="nav-link" href="./04-agent-dashboard.html">Portal Agen</a>
+        <a class="nav-link" href="./05-admin-moderation-portal.html">Admin</a>
+        <a class="nav-link" href="./index.html">Hub Prototipe</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <button id="themeToggle" type="button" class="btn btn-secondary btn-sm" aria-pressed="false">
+          Mode Gelap
+        </button>
+        <a href="./02-map-workspace-area-insight.html" class="btn btn-primary btn-sm">Buka Peta</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <h1>Baru pindah ke Solo? Kenali lingkungannya sebelum pilih rumah.</h1>
+          <p class="hero-sub">
+            Mulai dari lokasi kerja, sekolah anak, atau kampus tujuanmu. TerasSolo memetakan ketenangan lingkungan, kewaspadaan banjir, lebar akses jalan, dan hambatan perlintasan kereta di Solo Raya tanpa mengharuskanmu hafal nama kecamatan.
+          </p>
+          <div class="hero-actions">
+            <a href="./02-map-workspace-area-insight.html" class="btn btn-primary">Mulai Cek Zona di Peta</a>
+            <a href="#kasus-nyata" class="btn btn-secondary">Lihat Contoh Solo Raya</a>
+          </div>
+          <div class="hero-meta-list">
+            <span><strong>4 Wilayah:</strong> Surakarta, Sukoharjo, Karanganyar, Boyolali</span>
+            <span><strong>Skor Terbuka:</strong> 5 pilar aditif dari nilai dasar 50</span>
+          </div>
+        </div>
+
+        <aside class="orient-widget" aria-label="Widget orientasi titik tujuan">
+          <h2 class="widget-title">Mulai dari Titik Tujuan Harianmu</h2>
+          <p class="widget-sub">Pilih profil hunian, tambah hingga 4 patokan, atau ketik kebutuhanmu dalam bahasa sehari-hari.</p>
+
+          <div class="profile-group" role="group" aria-label="Pilih profil pendatang">
+            <button type="button" class="profile-btn" data-profile="keluarga_muda" aria-pressed="true">
+              <span class="profile-btn-title">Keluarga Muda</span>
+              <span class="profile-btn-sub">Tenang &amp; jalan mobil</span>
+            </button>
+            <button type="button" class="profile-btn" data-profile="pekerja_muda" aria-pressed="false">
+              <span class="profile-btn-title">Profesional</span>
+              <span class="profile-btn-sub">Komuter singkat</span>
+            </button>
+            <button type="button" class="profile-btn" data-profile="perantau_awal" aria-pressed="false">
+              <span class="profile-btn-title">Perantau Awal</span>
+              <span class="profile-btn-sub">Hemat &amp; dekat BST</span>
+            </button>
+          </div>
+
+          <div id="profileDesc" class="profile-desc-box">
+            <strong>Keluarga Muda (Rumah Tapak / Kontrakan):</strong> Lingkungan tenang dan aman banjir dengan jalan lega untuk mobil menuju sekolah atau faskes.
+          </div>
+
+          <div class="field" style="margin-bottom: 12px;">
+            <label for="nlQueryInput">Tulis kebutuhan hunian (Natural Language Query)</label>
+            <input
+              id="nlQueryInput"
+              class="input"
+              type="search"
+              value="Rumah tenang aman banjir dekat SMA Negeri 1 Surakarta maksimal 750 juta"
+              placeholder="Contoh: kontrakan dekat UMS Pabelan akses jalan mobil"
+            />
+          </div>
+
+          <div>
+            <span style="font-size: 0.78rem; font-weight: 700; color: var(--text-secondary);">Titik Tujuan Aktif (maks. 4 Anchor):</span>
+            <div id="anchorChips" class="anchor-chips" aria-live="polite"></div>
+          </div>
+
+          <div class="preset-row" aria-label="Tambah titik tujuan cepat">
+            <button type="button" class="preset-btn" data-add-anchor="RS Dr. Moewardi">+ RS Dr. Moewardi</button>
+            <button type="button" class="preset-btn" data-add-anchor="UMS Pabelan">+ UMS Pabelan</button>
+            <button type="button" class="preset-btn" data-add-anchor="Stasiun Solo Balapan">+ Solo Balapan</button>
+            <button type="button" class="preset-btn" data-add-anchor="Solo Baru">+ Solo Baru</button>
+          </div>
+
+          <a id="launchMapBtn" href="./02-map-workspace-area-insight.html" class="btn btn-primary" style="width: 100%;">
+            Tampilkan Rekomendasi Zona di Peta
+          </a>
+
+          <div class="nl-preview" aria-live="polite">
+            <strong style="font-size: 0.75rem; color: var(--text-primary);">Parameter Terstruktur (Validasi Skema Deterministik):</strong>
+            <div id="nlParsedTags" class="nl-preview-row"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="proof-strip" aria-label="Cakupan data geospasial Solo Raya">
+      <div class="container proof-grid">
+        <div class="proof-cell">
+          <div class="proof-num tnum">2.262</div>
+          <div class="proof-label">Sel Grid H3 Resolusi 9</div>
+          <div class="proof-detail">469 Surakarta, 1.059 Sukoharjo, 506 Karanganyar, 228 Boyolali</div>
+        </div>
+        <div class="proof-cell">
+          <div class="proof-num tnum">25.333</div>
+          <div class="proof-label">Titik Fasilitas Terdeduplikasi</div>
+          <div class="proof-detail">Overture Maps, Foursquare OS, OpenStreetMap, Geoportal WFS</div>
+        </div>
+        <div class="proof-cell">
+          <div class="proof-num tnum">406.764</div>
+          <div class="proof-label">Tapak Bangunan &amp; 65.666 Jalan</div>
+          <div class="proof-detail">Menilai kepadatan blok dan klasifikasi lebar jalan akses</div>
+        </div>
+        <div class="proof-cell">
+          <div class="proof-num tnum">675</div>
+          <div class="proof-label">Halte BST &amp; 8.938 Poligon RDTR</div>
+          <div class="proof-detail">Acuan resmi Pemkot Surakarta &amp; Perwali No. 24 Tahun 2024</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="contrast-heading">
+      <div class="container">
+        <h2 id="contrast-heading" style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px;">
+          Mengapa Filter Nama Kecamatan Tidak Cukup untuk Pendatang Baru?
+        </h2>
+        <p style="color: var(--text-muted); max-width: 65ch;">
+          Kota Surakarta hanya seluas 46,51 km persegi. Banyak kawasan hunian paling nyaman justru berada di perbatasan Colomadu, Solo Baru, atau Kartasura yang sering terlewat pada portal iklan biasa.
+        </p>
+
+        <div class="contrast-grid">
+          <div class="contrast-col">
+            <h3>Portal Properti Umum</h3>
+            <ul class="contrast-list">
+              <li>
+                <strong>Wajib hafal nama kecamatan atau kelurahan</strong>
+                Memfilter "Kota Surakarta" langsung memotong opsi hunian tenang di Colomadu atau Kartasura yang berjarak 10 menit dari kantor.
+              </li>
+              <li>
+                <strong>Risiko lokal tersembunyi di balik foto interior</strong>
+                Jarak ke anak Sungai Bengawan Solo, jalan sempit satu mobil, dan antrean Perlintasan KA Pasar Nongko baru ketahuan saat survei fisik.
+              </li>
+              <li>
+                <strong>Filter kaku sering berakhir layar kosong</strong>
+                Sedikit saja kriteria luas atau anggaran tidak cocok persis, hasil pencarian langsung nol tanpa saran penyesuaian yang jelas.
+              </li>
+            </ul>
+          </div>
+
+          <div class="contrast-col highlight">
+            <h3>Cara Kerja TerasSolo</h3>
+            <ul class="contrast-list">
+              <li>
+                <strong>Dimulai dari 1 hingga 4 titik tujuan harian</strong>
+                Cukup ketik sekolah, rumah sakit, atau kampus tujuan. Sistem menilai 2.262 sel H3 lintas batas administratif Solo Raya.
+              </li>
+              <li>
+                <strong>Skor aditif transparan + peringatan rute harian</strong>
+                Setiap zona menampilkan rincian 5 pilar, status kewaspadaan banjir, serta peringatan 7 simpul kemacetan dan perlintasan KA.
+              </li>
+              <li>
+                <strong>Constraint Relaxation yang jujur</strong>
+                Jika exact match kosong, sistem melonggarkan radius atau luas secara bertahap dan menampilkan alasan perubahannya secara terbuka.
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="kasus-nyata" class="section section-surface" aria-labelledby="cases-heading">
+      <div class="container">
+        <h2 id="cases-heading" style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px;">
+          Contoh Orientasi Kawasan Nyata di Solo Raya
+        </h2>
+        <p style="color: var(--text-muted); max-width: 65ch;">
+          Setiap profil pendatang menggunakan bobot pilar berbeda sehingga saran zona menyesuaikan prioritas harian masing-masing.
+        </p>
+
+        <div class="cases-layout">
+          <article class="case-card lead">
+            <div>
+              <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px;">
+                <span class="badge badge-primary">Keluarga Muda</span>
+                <span class="badge badge-good">Skor Cocok 84/100</span>
+              </div>
+              <h3 style="font-size: 1.25rem; font-weight: 800; margin-bottom: 8px;">
+                Bekerja dekat RS Dr. Moewardi + Antar Anak ke SMA Negeri 1 Surakarta
+              </h3>
+              <p style="color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 14px;">
+                Zona <strong>Kerten / Jajar (Laweyan)</strong> dan <strong>Baturan (Colomadu)</strong> muncul di peringkat teratas karena jalan lingkungan lebar untuk dua mobil, jauh dari bantaran rawan luapan, serta tetap 12 sampai 16 menit menuju dua titik tujuan sekaligus.
+              </p>
+              <p style="font-size: 0.8125rem; color: var(--text-muted); margin-bottom: 0;">
+                Catatan rute: Rute alternatif menghindari antrean Perlintasan KA Pasar Nongko pada jam masuk sekolah (06.45 sampai 07.30 WIB).
+              </p>
+            </div>
+            <div>
+              <div class="case-metrics">
+                <div>
+                  <div class="case-metric-val tnum">3,2 km</div>
+                  <div class="case-metric-lbl">Rata-rata 2 tujuan</div>
+                </div>
+                <div>
+                  <div class="case-metric-val">Aman Banjir</div>
+                  <div class="case-metric-lbl">&gt; 900 m dari sungai</div>
+                </div>
+                <div>
+                  <div class="case-metric-val">Suburban Lega</div>
+                  <div class="case-metric-lbl">Klaster K-Means</div>
+                </div>
+              </div>
+              <div style="margin-top: 16px;">
+                <a href="./02-map-workspace-area-insight.html" class="btn btn-primary btn-sm">Inspeksi Zona Ini di Peta</a>
+              </div>
+            </div>
+          </article>
+
+          <div class="case-stack">
+            <article class="case-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                  <span class="badge badge-neutral">Profesional / Remote</span>
+                  <span class="badge badge-good">Skor Cocok 81/100</span>
+                </div>
+                <h3 style="font-size: 1.0625rem; font-weight: 800; margin-bottom: 6px;">
+                  Akses Cepat ke Solo Baru &amp; Koridor Bisnis Slamet Riyadi
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0;">
+                  Zona <strong>Madegondo (Grogol, Sukoharjo)</strong> menyeimbangkan waktu komuter 10 menit, akses kuliner harian tinggi, dan biaya kawasan kategori Menengah.
+                </p>
+              </div>
+              <div class="case-metrics">
+                <div>
+                  <div class="case-metric-val tnum">2,6 km</div>
+                  <div class="case-metric-lbl">Ke Solo Baru</div>
+                </div>
+                <div>
+                  <div class="case-metric-val tnum">18 POI</div>
+                  <div class="case-metric-lbl">Faskes &amp; ritel 1 km</div>
+                </div>
+                <div>
+                  <div class="case-metric-val">Menengah</div>
+                  <div class="case-metric-lbl">Indikasi biaya</div>
+                </div>
+              </div>
+            </article>
+
+            <article class="case-card">
+              <div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px;">
+                  <span class="badge badge-neutral">Perantau Awal</span>
+                  <span class="badge badge-good">Skor Cocok 79/100</span>
+                </div>
+                <h3 style="font-size: 1.0625rem; font-weight: 800; margin-bottom: 6px;">
+                  Kontrakan &amp; Kos Hemat dekat UMS Pabelan
+                </h3>
+                <p style="color: var(--text-secondary); font-size: 0.875rem; margin-bottom: 0;">
+                  Zona <strong>Gonilan &amp; Pabelan (Kartasura)</strong> memberi biaya kawasan Terjangkau dan kepadatan warung tinggi, dengan catatan waspada kepadatan Simpang Tugu Kartasura.
+                </p>
+              </div>
+              <div class="case-metrics">
+                <div>
+                  <div class="case-metric-val tnum">1,1 km</div>
+                  <div class="case-metric-lbl">Ke UMS Pabelan</div>
+                </div>
+                <div>
+                  <div class="case-metric-val">Terjangkau</div>
+                  <div class="case-metric-lbl">Indikasi biaya</div>
+                </div>
+                <div>
+                  <div class="case-metric-val">Koridor Kampus</div>
+                  <div class="case-metric-lbl">Klaster K-Means</div>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq-heading">
+      <div class="container faq-layout">
+        <div>
+          <h2 id="faq-heading" style="font-size: 1.5rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px;">
+            Pertanyaan yang Sering Ditanyakan Pendatang
+          </h2>
+          <p style="color: var(--text-muted); font-size: 0.9375rem;">
+            Penjelasan terbuka mengenai cara perhitungan skor, batasan data lintas kabupaten, serta pencegahan halusinasi pada pencarian kalimat alami.
+          </p>
+        </div>
+
+        <div class="faq-list">
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="faq-1">
+              <span>Apakah pencarian bahasa alami bisa memunculkan rumah fiktif?</span>
+              <span aria-hidden="true">-</span>
+            </button>
+            <div id="faq-1" class="faq-panel">
+              Tidak. Model bahasa hanya menerjemahkan kalimat kebutuhanmu ke parameter JSON terstruktur yang divalidasi skema Pydantic (tipe properti, luas, anggaran, titik anchor). Daftar properti dan koordinat selalu diambil secara deterministik dari basis data PostgreSQL dan DuckDB. Jika layanan LLM sedang tidak tersedia, fallback parser berbasis aturan langsung aktif.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-2">
+              <span>Apakah data RDTR dan Halte BST tersedia sampai Sukoharjo dan Karanganyar?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div id="faq-2" class="faq-panel" hidden>
+              Data resmi poligon RDTR, halte BST, dan acuan Nilai Sewa Reklame (Perwali No. 24 Tahun 2024) tersedia penuh di wilayah Kota Surakarta. Untuk kabupaten di sekitar Kota Surakarta (Sukoharjo, Karanganyar, Boyolali), TerasSolo menggunakan proksi data lingkungan yang merata dari Overture Maps, Foursquare OS, OpenStreetMap, WorldPop 2025, dan VIIRS NTL 2025.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-3">
+              <span>Mengapa peta dibagi menjadi grid heksagonal H3, bukan batas kelurahan?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div id="faq-3" class="faq-panel" hidden>
+              Luas kelurahan di Solo Raya sangat timpang, sehingga rata-rata per kelurahan sering menyembunyikan perbedaan antara pinggir jalan arteri yang ramai dan gang permukiman yang tenang di belakangnya. Grid Uber H3 Resolusi 9 (~0,105 km persegi per sel) memastikan perbandingan jarak dan kondisi lingkungan tetap adil antarblok.
+            </div>
+          </div>
+
+          <div class="faq-item">
+            <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="faq-4">
+              <span>Apakah TerasSolo melayani transaksi pembayaran sewa atau jual-beli?</span>
+              <span aria-hidden="true">+</span>
+            </button>
+            <div id="faq-4" class="faq-panel" hidden>
+              Tidak. TerasSolo fokus sebagai panduan orientasi lokasi dan intelijen kawasan sebelum survei lapangan. Setelah menemukan unit yang cocok, kamu dapat menghubungi agen properti secara langsung melalui tombol WhatsApp pada kartu listing.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong style="font-size: 1rem;">TerasSolo</strong>
+        <p style="font-size: 0.8125rem; color: var(--text-muted); margin: 4px 0 0;">
+          Sistem Rekomendasi Hunian &amp; Intelijen Kawasan Solo Raya · Prototipe Tugas Akhir SV UNS (V3424022).
+        </p>
+      </div>
+      <nav class="footer-links" aria-label="Tautan bawah">
+        <a href="./02-map-workspace-area-insight.html">Peta &amp; Area Insight</a>
+        <a href="./03-compare-and-survey-export.html">Bandingkan 3 Zona</a>
+        <a href="./04-agent-dashboard.html">Portal Agen</a>
+        <a href="./05-admin-moderation-portal.html">Konsol Admin</a>
+        <a href="./index.html">Design System Hub</a>
+      </nav>
+    </div>
+  </footer>
+
+  <script>
+    (function initTheme() {
+      const saved = localStorage.getItem("terassolo-theme");
+      const theme = saved === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", theme);
+      const btn = document.getElementById("themeToggle");
+      function sync(t) {
+        btn.textContent = t === "dark" ? "Mode Terang" : "Mode Gelap";
+        btn.setAttribute("aria-pressed", t === "dark" ? "true" : "false");
+      }
+      sync(theme);
+      btn.addEventListener("click", () => {
+        const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+        document.documentElement.setAttribute("data-theme", next);
+        localStorage.setItem("terassolo-theme", next);
+        sync(next);
+      });
+    })();
+
+    const PROFILE_DATA = {
+      keluarga_muda: {
+        title: "Keluarga Muda (Rumah Tapak / Kontrakan)",
+        desc: "Lingkungan tenang dan aman banjir dengan jalan lega untuk mobil menuju sekolah atau faskes.",
+        defaultQuery: "Rumah tenang aman banjir dekat SMA Negeri 1 Surakarta maksimal 750 juta",
+      },
+      pekerja_muda: {
+        title: "Profesional / Remote (Rumah Mungil / Paviliun)",
+        desc: "Waktu tempuh singkat ke lokasi kerja dengan pilihan warung, minimarket, dan transportasi dekat.",
+        defaultQuery: "Kontrakan dekat RS Dr. Moewardi akses cepat maksimal 35 juta per tahun",
+      },
+      perantau_awal: {
+        title: "Perantau Awal (Kontrakan / Kos Adaptasi)",
+        desc: "Biaya kawasan terjangkau dekat kampus dan klaster kos, dengan akses halte BST yang mudah.",
+        defaultQuery: "Kos nyaman dekat UMS Pabelan terjangkau di bawah 1,5 juta per bulan",
+      },
+    };
+
+    let activeProfile = "keluarga_muda";
+    let anchors = ["SMA Negeri 1 Surakarta"];
+
+    const profileBtns = document.querySelectorAll(".profile-btn");
+    const profileDesc = document.getElementById("profileDesc");
+    const nlInput = document.getElementById("nlQueryInput");
+    const anchorChipsEl = document.getElementById("anchorChips");
+    const nlParsedTagsEl = document.getElementById("nlParsedTags");
+
+    function renderAnchors() {
+      anchorChipsEl.innerHTML = "";
+      if (anchors.length === 0) {
+        const span = document.createElement("span");
+        span.style.fontSize = "0.8rem";
+        span.style.color = "var(--text-muted)";
+        span.textContent = "Belum ada titik tujuan. Pilih tombol di bawah.";
+        anchorChipsEl.appendChild(span);
+        return;
+      }
+      anchors.forEach((name) => {
+        const chip = document.createElement("span");
+        chip.className = "anchor-chip";
+        chip.innerHTML = `<span>${name}</span><button type="button" aria-label="Hapus ${name}">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          anchors = anchors.filter((a) => a !== name);
+          renderAnchors();
+          renderParsedPreview();
+        });
+        anchorChipsEl.appendChild(chip);
+      });
+    }
+
+    function renderParsedPreview() {
+      const q = nlInput.value.toLowerCase();
+      const propType = q.includes("kos") ? "kos" : q.includes("kontrak") ? "kontrakan" : q.includes("tanah") ? "tanah_kavling" : "rumah_tapak";
+      const budgetMatch = q.match(/(\d+(?:[.,]\d+)?)\s*(jt|juta|miliar|m\b)/);
+      const budgetText = budgetMatch ? `Anggaran <= ${budgetMatch[1]} ${budgetMatch[2]}` : "Anggaran fleksibel";
+      const floodSafe = q.includes("banjir") || activeProfile === "keluarga_muda" ? "Banjir: Aman" : "Banjir: Semua";
+      const anchorText = anchors.length > 0 ? `Anchor (${anchors.length}): ${anchors.join(", ")}` : "Anchor: Pusat Kota Solo";
+
+      const tags = [
+        `profile: ${activeProfile}`,
+        `type: ${propType}`,
+        budgetText,
+        floodSafe,
+        anchorText,
+      ];
+      nlParsedTagsEl.innerHTML = tags.map((t) => `<span class="badge badge-neutral">${t}</span>`).join("");
+    }
+
+    profileBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeProfile = btn.dataset.profile;
+        profileBtns.forEach((b) => b.setAttribute("aria-pressed", b === btn ? "true" : "false"));
+        const p = PROFILE_DATA[activeProfile];
+        profileDesc.innerHTML = `<strong>${p.title}:</strong> ${p.desc}`;
+        nlInput.value = p.defaultQuery;
+        renderParsedPreview();
+      });
+    });
+
+    document.querySelectorAll("[data-add-anchor]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const val = btn.dataset.addAnchor;
+        if (!anchors.includes(val) && anchors.length < 4) {
+          anchors.push(val);
+          renderAnchors();
+          renderParsedPreview();
+        }
+      });
+    });
+
+    nlInput.addEventListener("input", renderParsedPreview);
+    renderAnchors();
+    renderParsedPreview();
+
+    // FAQ Accordion
+    document.querySelectorAll(".faq-trigger").forEach((trigger) => {
+      trigger.addEventListener("click", () => {
+        const expanded = trigger.getAttribute("aria-expanded") === "true";
+        const panel = document.getElementById(trigger.getAttribute("aria-controls"));
+        trigger.setAttribute("aria-expanded", expanded ? "false" : "true");
+        trigger.querySelector("span:last-child").textContent = expanded ? "+" : "-";
+        panel.hidden = expanded;
+      });
+    });
+  </script>
+</body>
+</html>

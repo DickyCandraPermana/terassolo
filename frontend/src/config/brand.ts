@@ -23,9 +23,9 @@ export const ANCHOR_BADGE_BG = [
 
 export const BRAND = {
   name: "TerasSolo",
-  nameNote: "Nama sementara",
+  nameNote: "Solo Raya",
   city: "Solo Raya",
-  cityFormal: "Surakarta & Penyangga",
+  cityFormal: "Kota Surakarta & Sekitarnya",
   tagline: "Panduan Lokasi Hunian",
   heroHeadline: "Baru pindah ke Solo? Kenali lingkungannya sebelum pilih rumah.",
   heroSubtitle:
@@ -73,7 +73,7 @@ export function formatCostHint(tier: string): {
   if (tier === "Tinggi") return { hint: "Pusat kota atau koridor utama (cenderung tinggi)", tone: "rose" };
   if (tier === "Menengah Atas") return { hint: "Area strategis matang (menengah atas)", tone: "amber" };
   if (tier === "Menengah") return { hint: "Kawasan hunian seimbang (menengah)", tone: "teal" };
-  return { hint: "Area pinggiran atau penyangga (lebih terjangkau)", tone: "emerald" };
+  return { hint: "Area pinggiran sekitar kota (lebih terjangkau)", tone: "emerald" };
 }
 
 export function formatRoadSource(source?: string): string {
